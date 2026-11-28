@@ -9,7 +9,5 @@ select
     dispensacoes_antimicrobiano,
     quantidade_total,
     populacao,
-    dispensacoes_por_mil_habitantes,
-    temperatura_media_c,
-    precipitacao_media_mm
+    dispensacoes_por_mil_habitantes
 from {{ ref('int_venda_mensal_municipio') }}

@@ -48,7 +48,7 @@ models:
         description: CSV do SNGPC que trouxe a linha.
 
   - name: int_venda_mensal_municipio
-    description: Vendas agregadas por mês e município, com população do IBGE e clima do INMET.
+    description: Vendas agregadas por mês e município, com população do IBGE.
     columns:
       - name: id_periodo
         description: Mês no formato AAAAMM.
@@ -72,7 +72,35 @@ models:
         description: População do município no ano da venda; nulo sem estimativa do IBGE.
       - name: dispensacoes_por_mil_habitantes
         description: total_dispensacoes por 1.000 habitantes; nulo sem população.
-      - name: temperatura_media_c
-        description: Temperatura média da UF no mês.
-      - name: precipitacao_media_mm
-        description: Precipitação média da UF no mês.
+
+  - name: int_socioeconomico_municipio
+    description: Vendas do ano por município, com população, PIB, renda e fração de idosos do IBGE.
+    columns:
+      - name: ano
+        description: Ano das vendas.
+        data_tests:
+          - not_null
+      - name: id_municipio
+        description: Município.
+        data_tests:
+          - not_null
+      - name: sigla_uf
+        description: Sigla da UF.
+        data_tests:
+          - not_null
+      - name: regiao
+        description: Região do país.
+      - name: total_dispensacoes
+        description: Dispensações no ano.
+      - name: dispensacoes_antimicrobiano
+        description: Dispensações de antimicrobiano no ano.
+      - name: populacao
+        description: População estimada no ano; nulo sem estimativa do IBGE.
+      - name: pib_mil_reais
+        description: PIB do município no mesmo ano, em mil R$; nulo sem dado do IBGE.
+      - name: ano_renda
+        description: Ano do censo de onde vem a renda (2022).
+      - name: renda_media_per_capita
+        description: Rendimento médio mensal domiciliar per capita, em R$.
+      - name: fracao_populacao_60_mais
+        description: Fração da população com 60 anos ou mais (Censo 2022), entre 0 e 1.

@@ -104,6 +104,47 @@ município (frágil, sujeito a divergência de grafia).
   cada CSV já traz a UF da estação, então `scripts/carregar_inmet.js` agrega direto por
   UF/mês — sem precisar resolver estação → município — e grava em `clima_mensal_uf`
   (`sql/09_clima_mensal_uf.sql`).
+- **Revisão na E4:** a hipótese não se sustentou (correlação temperatura × antimicrobianos fraca e
+  dominada pela queda de abril/2020 na pandemia). A professora apontou isso na avaliação da E3, e a
+  temperatura saiu do painel e dos modelos dbt. A tabela `clima_mensal_uf` e o loader continuam no
+  projeto para manter a carga reproduzível e o histórico da decisão. Números em
+  [`CORRELACOES.md`](CORRELACOES.md).
+
+### 7. IBGE — PIB dos Municípios ✅ incorporada (E4)
+- **URL:** https://sidra.ibge.gov.br/tabela/5938 (API: `servicodados.ibge.gov.br/api/v3/agregados/5938`)
+- **Variável:** 37 — Produto Interno Bruto a preços correntes, em mil R$
+- **Granularidade:** município, anual (2002 a 2023 em 23/11/2026); 5.570 municípios em 2020
+- **Formato/licença:** API REST JSON do SIDRA, dados públicos
+- **Pergunta nova:** municípios e estados com mais atividade econômica dispensam mais por habitante?
+- **Observação:** mede produção do território, não renda de quem mora nele. O PIB per capita é
+  calculado no dbt com a população da tabela 6579, a mesma do per capita de dispensação.
+- **Status:** incorporada. `scripts/carregar_ibge_socioeconomico.js` grava em `ibge_pib_municipio`
+  (`sql/15_ibge_socioeconomico.sql`) pelo `codigo_ibge`; os 48 municípios do SNGPC sem código
+  casado ficam sem PIB, a mesma cobertura da população.
+
+### 8. IBGE — Renda domiciliar per capita (Censo 2022) ✅ incorporada (E4)
+- **URL:** https://sidra.ibge.gov.br/tabela/10295 (API: `servicodados.ibge.gov.br/api/v3/agregados/10295`)
+- **Variável:** 13431 — rendimento nominal médio mensal domiciliar per capita, em R$
+- **Granularidade:** município (N6) e UF (N3), só 2022; 5.570 municípios
+- **Formato/licença:** API REST JSON do SIDRA, dados públicos
+- **Pergunta nova:** a mesma do PIB, com uma medida mais próxima do poder de compra da população.
+- **Observação:** é de 2022 contra vendas de 2020, então serve para o perfil do município, não para
+  tendência no tempo (mesma situação da faixa etária). A tabela 10315, que aparece primeiro na
+  busca, só tem o nível Brasil; a 10295 é a que tem município. A renda da UF vem pronta do IBGE
+  (`ibge_renda_uf`), porque média de renda não se soma a partir dos municípios.
+- **Status:** incorporada junto com o PIB, no mesmo script e no mesmo SQL.
+
+### 9. Ministério da Saúde — Programa Farmácia Popular ⚠️ avaliada, não incorporada
+- **Pergunta nova:** acesso a medicamento subsidiado por município.
+- **Observação:** o programa cobre principalmente hipertensão, diabetes, asma e contraceptivos; o
+  SNGPC cobre controlados e antimicrobianos. São conjuntos de medicamentos quase disjuntos, então a
+  base não completa o volume de dispensação do FarmaData. O que ela daria é um indicador de acesso
+  (farmácias credenciadas por município), útil como variável explicativa numa entrega futura.
+
+### 10. SNIS — Saneamento (água e esgoto) ⏭️ próxima candidata
+- **Pergunta nova:** cobertura de esgoto explica dispensação de antimicrobianos (infecções)?
+- **Observação:** download de planilha, sem API estável. A cobertura de saneamento acompanha a renda,
+  então a análise precisaria controlar pela renda para não medir o mesmo efeito duas vezes.
 
 ## Recomendação para esta entrega
 

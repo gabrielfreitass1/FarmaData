@@ -36,7 +36,8 @@ ANO_RECORTE = int(os.environ.get("ANO_RECORTE", "2020"))
 
 REPETICOES = 5
 
-# Mesma consulta da aba 2 do painel (src/dashboard/app.py, carregar_dados_clima), visão "TODAS".
+# Mesma consulta que a aba 2 do painel usava na E3 (carregar_dados_clima), visão "TODAS".
+# A aba de clima saiu do painel na E4; o benchmark fica como a medição histórica do ADR-005.
 SQL_B = """
 WITH mensal AS (
   SELECT c.sigla_uf, f.id_periodo, c.temp_media_c, c.precipitacao_media_mm, SUM(f.quantidade_vendida) AS vol

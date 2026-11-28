@@ -1,4 +1,4 @@
-.PHONY: up down logs ps psql carga reset carga-sngpc carga-incremental test-idempotencia test-idempotencia-dimensoes simular-atraso reprocessar-janela lakehouse lakehouse-export lakehouse-compact lakehouse-validate lakehouse-bench modelo-dimensional test-scd2 otimizar-performance benchmark-performance checar-freshness test-dbt test-freshness test-freshness-airflow airflow-up airflow-demo airflow-down airflow-backfill airflow-falha airflow-sem-falha test-qualidade dashboard benchmark-painel
+.PHONY: up down logs ps psql carga reset carga-sngpc carga-incremental test-idempotencia test-idempotencia-dimensoes simular-atraso reprocessar-janela lakehouse lakehouse-export lakehouse-compact lakehouse-validate lakehouse-bench modelo-dimensional test-scd2 otimizar-performance benchmark-performance checar-freshness test-dbt test-freshness test-freshness-airflow airflow-up airflow-demo airflow-down airflow-backfill airflow-falha airflow-sem-falha test-qualidade dashboard benchmark-painel carga-socioeconomico correlacao
 
 # Sobe o banco + roda a carga (build implícito, detached)
 up:
@@ -52,6 +52,12 @@ carga-sngpc:
 carga-incremental:
 	docker compose run --rm carga \
 	  sh -c "npm install --omit=dev --silent pg-copy-streams && node scripts/carregar_sngpc.js"
+
+# PIB dos Municípios e renda do Censo 2022 (IBGE) num banco já carregado.
+# Aplica o SQL 15 (idempotente) porque o initdb só roda na primeira subida do volume.
+carga-socioeconomico:
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -q < sql/15_ibge_socioeconomico.sql
+	docker compose run --rm carga node scripts/carregar_ibge_socioeconomico.js
 
 # Prova de idempotência (gera docs/evidencias/idempotencia.txt). Ex.: make test-idempotencia MES=202001
 test-idempotencia:
@@ -146,3 +152,7 @@ dashboard:
 
 benchmark-painel:
 	docker compose run --rm dashboard sh -c "pip install -q -r src/dashboard/requirements.txt duckdb==1.1.3 && python scripts/benchmark_painel.py"
+
+# Correlação da dispensação per capita com PIB e renda (gera docs/evidencias/correlacao_socioeconomica.txt)
+correlacao:
+	docker compose run --rm dashboard sh -c "pip install -q -r src/dashboard/requirements.txt && python scripts/correlacao_socioeconomica.py"

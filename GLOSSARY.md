@@ -31,6 +31,22 @@ A distribuição quantitativa da população residente de um município segregad
 _Avoid_: Perfil de idade geral, censo demográfico genérico.
 
 **Sazonalidade Climática**:
-O padrão cíclico de oscilação na demanda e dispensação de medicamentos associado às flutuações das variáveis meteorológicas de temperatura média e precipitação registradas pelo INMET.
+O padrão cíclico de oscilação na demanda e dispensação de medicamentos associado às flutuações das variáveis meteorológicas de temperatura média e precipitação registradas pelo INMET. Hipótese testada na E3 e retirada na E4, porque a correlação não se sustentou (`docs/CORRELACOES.md`).
 _Avoid_: Variação de estação, tempo meteorológico.
+
+**PIB per capita**:
+O Produto Interno Bruto a preços correntes do município (IBGE, PIB dos Municípios) dividido pela população estimada do mesmo ano. Mede a produção econômica do território, não a renda de quem mora nele: municípios com refinaria, mineração ou hidrelétrica têm PIB per capita alto sem que a população seja rica.
+_Avoid_: Renda do município, riqueza da população.
+
+**Renda Domiciliar per Capita**:
+O rendimento nominal médio mensal dos moradores de um domicílio dividido pelo número de moradores, apurado pelo Censo Demográfico 2022 do IBGE. É a medida mais próxima do poder de compra da população residente.
+_Avoid_: Salário médio, PIB per capita.
+
+**Per Capita de UF**:
+A soma do numerador de todos os municípios da UF dividida pela soma das suas populações. Nunca é a média dos per capita municipais, que daria a um município de 2 mil habitantes o mesmo peso de uma capital.
+_Avoid_: Média dos municípios, per capita médio.
+
+**Correlação de Spearman**:
+A correlação entre as posições (postos) de duas variáveis em vez dos seus valores. Vai de -1 a 1 e não é distorcida por poucos valores extremos, por isso é a medida principal quando PIB e dispensação têm caudas longas.
+_Avoid_: Correlação linear, Pearson.
 

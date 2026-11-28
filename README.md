@@ -3,7 +3,9 @@
 > Projeto da disciplina Sistemas de Bancos de Dados 2 — UnB.  
 > Análise de venda de medicamentos controlados e antimicrobianos no Brasil (SNGPC/Anvisa, ano configurável).
 
-**Pergunta de gestão:** Quais princípios ativos, classes terapêuticas e municípios concentram o maior volume de dispensações no Brasil, e de que forma indicadores demográficos per capita (IBGE População e Faixa Etária), condições clínicas diagnósticas (DATASUS CID-10) e dinâmicas meteorológicas sazonais (INMET Temperatura e Precipitação) explicam os padrões territoriais e os picos de consumo?
+**Pergunta de gestão:** Quais princípios ativos, classes terapêuticas e municípios concentram o maior volume de dispensações no Brasil, e de que forma indicadores demográficos per capita (IBGE População e Faixa Etária), condições clínicas diagnósticas (DATASUS CID-10) e fatores socioeconômicos (IBGE PIB dos Municípios e renda domiciliar per capita do Censo 2022) explicam as diferenças de consumo entre municípios e entre estados?
+
+> Na E4 a hipótese de sazonalidade climática (INMET) foi retirada: a correlação com temperatura não se sustentou. Medição e substituição em [`docs/CORRELACOES.md`](docs/CORRELACOES.md).
 
 ---
 
@@ -44,6 +46,7 @@
 * [Otimização de Performance e Planos de Execução (EXPLAIN)](docs/performance/RELATORIO_PERFORMANCE.md)
 * [Orquestração (Airflow): retry, backfill e evidências](docs/orchestration/README.md)
 * [Bases Públicas Complementares](docs/BASES_PUBLICAS.md)
+* [Correlação Socioeconômica (PIB e renda)](docs/CORRELACOES.md)
 * [Consultas Analíticas](docs/QUERIES.md)
 * [Declaração de Uso de IA](AI-USAGE.md)
 
@@ -91,6 +94,17 @@ make dashboard            # sobe o painel em http://localhost:8501
 
 Decisão e benchmark em [`docs/adr/ADR-005.md`](docs/adr/ADR-005.md).
 
+### Indicadores socioeconômicos (PIB e renda)
+
+O `docker compose up` já carrega o PIB dos Municípios e a renda do Censo 2022. Num banco carregado antes da E4:
+
+```bash
+make carga-socioeconomico   # cria as tabelas do sql/15 e busca PIB e renda na API do IBGE (idempotente)
+make correlacao             # correlação com a dispensação per capita (docs/evidencias/correlacao_socioeconomica.txt)
+```
+
+A aba 2 do painel ("Fatores Socioeconômicos") compara municípios ou estados. Resultados em [`docs/CORRELACOES.md`](docs/CORRELACOES.md).
+
 ### Camada analítica (Delta Lake + Parquet)
 
 Com o banco já carregado:
@@ -119,12 +133,15 @@ FarmaData/
 │   ├── 07_venda_medicamento.sql    # Tabela fato + índices
 │   ├── 08_ibge_populacao_municipio.sql # Estrutura: população por município/ano (IBGE)
 │   ├── 09_clima_mensal_uf.sql      # Estrutura: clima mensal por UF (INMET)
-│   └── 10_ibge_populacao_faixa_etaria_municipio.sql # Estrutura: população por faixa etária/município (IBGE)
+│   ├── 10_ibge_populacao_faixa_etaria_municipio.sql # Estrutura: população por faixa etária/município (IBGE)
+│   └── 15_ibge_socioeconomico.sql  # Estrutura: PIB e renda por município, renda por UF (IBGE)
 ├── scripts/
 │   ├── carregar_cid10.js           # Gera 05_carga_catalogo_cid10.sql
 │   ├── carregar_sngpc.js           # Download + carga dos CSVs SNGPC
 │   ├── carregar_ibge_populacao.js  # codigo_ibge + população por município (IBGE/SIDRA)
 │   ├── carregar_ibge_faixa_etaria.js # População por faixa etária/município (IBGE/SIDRA, Censo 2022)
+│   ├── carregar_ibge_socioeconomico.js # PIB dos Municípios e renda do Censo 2022 (IBGE/SIDRA)
+│   ├── correlacao_socioeconomica.py # Correlação dispensação per capita × PIB/renda
 │   └── carregar_inmet.js           # Clima mensal por UF (INMET, dados históricos por estação)
 ├── docker-compose.yml
 ├── ADR.md                          # Decisão de modelagem
@@ -155,6 +172,8 @@ cid10 ────────────────────────�
 | CID-10 DATASUS | https://datasus.saude.gov.br/transferencia-de-arquivos/ | `scripts/carregar_cid10.js` |
 | População por município (IBGE/SIDRA) | https://servicodados.ibge.gov.br/api/v3/agregados/6579 | `scripts/carregar_ibge_populacao.js` |
 | População por faixa etária/município (IBGE/SIDRA, Censo 2022) | https://servicodados.ibge.gov.br/api/v3/agregados/9514 | `scripts/carregar_ibge_faixa_etaria.js` |
+| PIB dos Municípios (IBGE/SIDRA, tabela 5938, variável 37) | https://sidra.ibge.gov.br/tabela/5938 | `scripts/carregar_ibge_socioeconomico.js` |
+| Renda domiciliar per capita (IBGE/SIDRA, Censo 2022, tabela 10295, variável 13431) | https://sidra.ibge.gov.br/tabela/10295 | `scripts/carregar_ibge_socioeconomico.js` |
 | Clima mensal por UF (INMET) | https://portal.inmet.gov.br/dadoshistoricos | `scripts/carregar_inmet.js` |
 
 ### Bases complementares ao SNGPC
@@ -165,7 +184,10 @@ Levantamento completo em [`BASES_PUBLICAS.md`](BASES_PUBLICAS.md). Status:
 |------|--------|
 | IBGE — população por município | ✅ incorporada |
 | IBGE — população por faixa etária/município | ✅ incorporada |
-| INMET — clima mensal por UF | ✅ incorporada |
+| IBGE — PIB dos Municípios | ✅ incorporada (E4) |
+| IBGE — renda domiciliar per capita (Censo 2022) | ✅ incorporada (E4) |
+| INMET — clima mensal por UF | ✅ carregada; retirada do painel e do dbt na E4 (hipótese refutada) |
+| Farmácia Popular | ⚠️ avaliada, não incorporada (cobre outros medicamentos) |
 | DATASUS/CNES — estabelecimentos de saúde | ⚠️ avaliada, não incorporada (fica para a E3) |
 | DATASUS/SIA-SUS — atendimentos ambulatoriais | ⚠️ avaliada, não incorporada (fica para a E3) |
 | FIRJAN (IFDM) / Atlas Brasil (IDHM) | ⚠️ avaliada, não incorporada (fica para a E3) |

@@ -178,3 +178,51 @@ models:
         description: Precipitação média em mm.
       - name: quantidade_estacoes
         description: Estações com dado no mês (origem qtd_estacoes).
+
+  - name: stg_ibge_pib_municipio
+    description: PIB a preços correntes por município e ano (IBGE, PIB dos Municípios, tabela 5938, variável 37).
+    columns:
+      - name: id_municipio
+        description: Município.
+        data_tests:
+          - not_null
+      - name: ano
+        description: Ano de referência do PIB.
+        data_tests:
+          - not_null
+      - name: pib_mil_reais
+        description: PIB a preços correntes, em mil R$.
+        data_tests:
+          - not_null
+
+  - name: stg_ibge_renda_municipio
+    description: Rendimento nominal médio mensal domiciliar per capita por município (IBGE, Censo 2022, tabela 10295, variável 13431).
+    columns:
+      - name: id_municipio
+        description: Município.
+        data_tests:
+          - not_null
+      - name: ano
+        description: Ano do censo.
+        data_tests:
+          - not_null
+      - name: renda_media_per_capita
+        description: Rendimento médio mensal domiciliar per capita, em R$.
+        data_tests:
+          - not_null
+
+  - name: stg_ibge_renda_uf
+    description: Rendimento nominal médio mensal domiciliar per capita por UF (IBGE, Censo 2022, tabela 10295, variável 13431).
+    columns:
+      - name: sigla_uf
+        description: Sigla da UF.
+        data_tests:
+          - not_null
+      - name: ano
+        description: Ano do censo.
+        data_tests:
+          - not_null
+      - name: renda_media_per_capita
+        description: Rendimento médio mensal domiciliar per capita, em R$.
+        data_tests:
+          - not_null

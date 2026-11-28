@@ -20,9 +20,7 @@ select
     v.dispensacoes_antimicrobiano,
     v.quantidade_total,
     pop.populacao,
-    round(v.total_dispensacoes * 1000.0 / nullif(pop.populacao, 0), 2) as dispensacoes_por_mil_habitantes,
-    cl.temperatura_media_c,
-    cl.precipitacao_media_mm
+    round(v.total_dispensacoes * 1000.0 / nullif(pop.populacao, 0), 2) as dispensacoes_por_mil_habitantes
 from vendas v
 join {{ ref('stg_periodo') }} p
     on p.id_periodo = v.id_periodo
@@ -31,6 +29,3 @@ join {{ ref('int_municipio_com_uf') }} m
 left join {{ ref('stg_ibge_populacao_municipio') }} pop
     on pop.id_municipio = v.id_municipio
    and pop.ano = p.ano
-left join {{ ref('stg_clima_mensal_uf') }} cl
-    on cl.sigla_uf = m.sigla_uf
-   and cl.id_periodo = v.id_periodo
