@@ -20,6 +20,9 @@ documento registra o que foi medido, o que os números mostram e como reproduzir
 - **A hipótese climática da E3 foi refutada.** A correlação nacional com temperatura saiu
   positiva (meses quentes venderam mais), o contrário do que a hipótese previa, e fica fraca
   dentro de cada UF.
+- **O saneamento foi testado e não acrescenta à renda.** Esgoto e água da rede (Censo 2022)
+  andam junto com a renda (0,61). Descontada a renda, a correlação do esgoto com a dispensação cai
+  de 0,48 para 0,10 e a da água vai a zero. Por isso o saneamento não entrou no painel.
 
 ## Como foi medido
 
@@ -258,7 +261,51 @@ renda parecida. É o que o mapa faz. Vermelho é onde olhar primeiro para excess
 falta de acesso a medicamento, ou o SUS atendendo onde o SNGPC não enxerga. Essa comparação é a
 base sugerida para o ETL reverso da issue 5 (lista de municípios para a vigilância sanitária).
 
-## 5. Limitações
+## 5. Saneamento: testado, não acrescenta à renda
+
+A professora sugeriu saneamento ou renda. A renda entrou primeiro; o saneamento foi medido em
+seguida para saber se explicava alguma coisa a mais. A hipótese de saúde seria: menos esgoto,
+mais infecção, mais antimicrobiano.
+
+**Fonte.** Censo 2022 por município, na mesma API do IBGE usada para a renda, sem precisar do
+SNIS (que não tem API estável e organiza os dados por prestador de serviço):
+
+| Tabela SIDRA | Indicador | Municípios |
+|---|---|---|
+| 6805 | % de domicílios com esgoto ligado à rede (rede geral, pluvial ou fossa ligada à rede) | 5.545 |
+| 6803 | % de domicílios ligados à rede geral de água e que a usam como forma principal | 5.562 |
+
+O município típico tem 37,5% dos domicílios com esgoto ligado à rede e 76,7% com água da rede.
+
+**Resultado.** Municípios com mais de 30 mil habitantes (n = 1.118), sem os de dado suspeito:
+
+| | Spearman | Descontando a renda |
+|---|---|---|
+| Dispensações × esgoto | 0,48 | **0,10** |
+| Antimicrobianos × esgoto | 0,51 | **0,13** |
+| Dispensações × água | 0,41 | **−0,01** |
+| Antimicrobianos × água | 0,45 | **0,03** |
+| *Para comparar: dispensações × renda, descontando o esgoto* | 0,68 | **0,56** |
+| *Antimicrobianos × renda, descontando o esgoto* | 0,72 | **0,60** |
+
+Em todos os municípios (n ≈ 4.900) a correlação com a renda é mais fraca (0,28 a 0,37) e sobra um
+pouco mais para o esgoto: 0,17 nas dispensações e 0,24 nos antimicrobianos, ainda fraca.
+
+**Leitura.**
+
+- **O saneamento é, em boa parte, a renda medida de outro jeito.** Os dois têm correlação de 0,61
+  nos municípios maiores. Quase toda a correlação bruta do saneamento desaparece quando a renda é
+  descontada, e a renda mantém a maior parte da sua quando o esgoto é descontado.
+- **O sinal é o contrário da hipótese de saúde.** Onde há mais esgoto ligado à rede se vende
+  mais antimicrobiano, e não menos. Isso combina com urbanização e acesso a farmácia, não com
+  mais doença. É o mesmo padrão da temperatura: a hipótese de saúde não aparece nos dados de
+  venda, porque o SNGPC mede compra, e não doença.
+
+**Decisão.** O saneamento não entrou no banco nem no painel: deixaria a aba 2 mais complexa sem
+trazer informação nova. O teste fica reproduzível na seção [5] da evidência, que lê as duas
+tabelas direto da API do IBGE.
+
+## 6. Limitações
 
 - **Correlação não é causa.** A renda anda junto com urbanização, número de farmácias e de
   médicos, que não foram medidos.
@@ -275,8 +322,10 @@ base sugerida para o ETL reverso da issue 5 (lista de municípios para a vigilâ
   corte de 10 por 1.000 é uma escolha da squad, e vale confirmar esses casos com a Anvisa.
 - **48 municípios sem código IBGE.** O nome no SNGPC não casou com o do IBGE; ficam sem
   população, renda e PIB, e fora das taxas.
-- **Saneamento não foi incorporado.** Com a renda já explicando bem, a cobertura de água e
-  esgoto (SNIS) fica como trabalho futuro; ela tende a acompanhar a renda e acrescentaria pouco.
+- **Saneamento por domicílio, não por qualidade do serviço.** O Censo diz se o domicílio está
+  ligado à rede, não se o esgoto é tratado nem se a água falta. Indicadores de tratamento
+  (SNIS/SINISA) poderiam se comportar diferente, mas não têm API estável e cobrem os municípios
+  de forma desigual.
 
 ## Como reproduzir
 
@@ -287,6 +336,7 @@ make agregados-painel       # agregado por UF, faixa e sexo usado na seção 3
 make dashboard              # abas 2 e 3 do painel, em http://localhost:8501
 ```
 
-O script `scripts/correlacao_socioeconomica.py` calcula as seções 1 e 2. A correlação
+O script `scripts/correlacao_socioeconomica.py` calcula as seções 1, 2 e 5 (o saneamento é lido da API
+do IBGE durante a execução, sem gravar no banco). A correlação
 descontando a renda (seção 3) e o mapa (seção 4) são calculados pelo painel
 (`src/dashboard/app.py`), abas 2 e 3, com as mesmas regras.

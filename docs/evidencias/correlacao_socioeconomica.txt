@@ -1,4 +1,4 @@
-=== Correlação socioeconômica — 2026-11-29T01:43:29+00:00 ===
+=== Correlação socioeconômica — 2026-11-29T06:05:18+00:00 ===
 Ano de recorte das vendas: 2020; renda: Censo 2022; PIB: 2020.
 Spearman = correlação de postos (robusta a valores extremos); Pearson = linear nos valores brutos.
 Leitura por |r|: >= 0,7 forte; >= 0,4 moderada; >= 0,2 fraca; abaixo disso desprezível.
@@ -94,3 +94,26 @@ Renda: correlação positiva em 25 de 25 UFs; mediana 0.406.
 [4] Base de comparação — hipótese da E3 (temperatura × antimicrobianos)
 Nacional, 12 meses (o que o painel da E3 mostrava): Spearman 0.510 (moderada positiva)
 Dentro de cada UF ao longo dos meses: mediana do Spearman 0.252 (fraca positiva), 27 UFs
+
+[5] Saneamento (Censo 2022) — explica a dispensação além da renda?
+Exclui municípios com menos de 10 dispensações / 1.000 hab (dado suspeito, como no painel).
+
+Recorte: todos (municípios com esgoto: 4910)
+                       alvo                                  variável    n  spearman_com_renda  spearman  descontando_renda
+   Dispensações / 1.000 hab     % domicílios com esgoto ligado à rede 4910               0.280     0.290              0.168
+Antimicrobianos / 1.000 hab     % domicílios com esgoto ligado à rede 4910               0.280     0.342              0.240
+   Dispensações / 1.000 hab % domicílios ligados à rede geral de água 4914               0.366     0.238              0.044
+Antimicrobianos / 1.000 hab % domicílios ligados à rede geral de água 4914               0.366     0.275              0.108
+Renda x Dispensações / 1.000 hab: Spearman 0.559; descontando o esgoto 0.520
+Renda x Antimicrobianos / 1.000 hab: Spearman 0.518; descontando o esgoto 0.469
+
+Recorte: população > 30.000 (municípios com esgoto: 1118)
+                       alvo                                  variável    n  spearman_com_renda  spearman  descontando_renda
+   Dispensações / 1.000 hab     % domicílios com esgoto ligado à rede 1118               0.614     0.476              0.104
+Antimicrobianos / 1.000 hab     % domicílios com esgoto ligado à rede 1118               0.614     0.510              0.126
+   Dispensações / 1.000 hab % domicílios ligados à rede geral de água 1118               0.607     0.406             -0.010
+Antimicrobianos / 1.000 hab % domicílios ligados à rede geral de água 1118               0.607     0.453              0.029
+Renda x Dispensações / 1.000 hab: Spearman 0.678; descontando o esgoto 0.555
+Renda x Antimicrobianos / 1.000 hab: Spearman 0.719; descontando o esgoto 0.597
+
+Mediana de domicílios com esgoto ligado à rede: 37.5%; água da rede: 76.7%.

@@ -10,6 +10,9 @@ Mede Pearson e Spearman em três níveis:
   2. UF (27 pontos; per capita = soma/soma, a mesma regra de fct_socioeconomico_uf);
   3. dentro de cada UF (Spearman por estado).
 
+Seção 5: saneamento (Censo 2022, tabelas 6805 e 6803), lido direto da API do IBGE sem
+gravar no banco, para testar se explica a dispensação além da renda (correlação parcial).
+
 Lê o star schema (fato_venda_medicamento + dim_municipio), como o painel, numa única
 varredura agregada por município e mês. As regras de per capita são as mesmas dos
 modelos dbt fct_socioeconomico_municipio e fct_socioeconomico_uf.
@@ -22,8 +25,10 @@ Uso:
 """
 
 import io
+import json
 import math
 import os
+import urllib.request
 from datetime import datetime
 
 import pandas as pd
@@ -51,7 +56,7 @@ GROUP BY m.id_municipio, f.id_periodo
 """
 
 SQL_MUNICIPIOS = """
-SELECT mu.id_municipio, mu.sigla_uf, uf.regiao,
+SELECT mu.id_municipio, mu.codigo_ibge, mu.sigla_uf, uf.regiao,
        pop.populacao, pib.pib_mil_reais, r.renda_media_per_capita,
        idade.pct_60_mais
 FROM municipio mu
@@ -74,6 +79,16 @@ FROM ibge_renda_uf WHERE ano = (SELECT max(ano) FROM ibge_renda_uf)
 """
 
 SQL_CLIMA = "SELECT sigla_uf, id_periodo, temp_media_c FROM clima_mensal_uf"
+
+# Saneamento, Censo 2022 (variável 1000381 = % de domicílios). Lido da API, não do banco:
+# o teste mostrou que acrescenta pouco à renda, então não virou tabela (docs/CORRELACOES.md).
+API_SIDRA = "https://servicodados.ibge.gov.br/api/v3/agregados"
+SANEAMENTO = {
+    # 46290 = rede geral, rede pluvial ou fossa ligada à rede; 72144 = ligado à rede e a usa
+    "pct_esgoto": ("% domicílios com esgoto ligado à rede", 6805, 11558, 46290),
+    "pct_agua": ("% domicílios ligados à rede geral de água", 6803, 1821, 72144),
+}
+MIN_VENDAS_POR_MIL = 10.0  # mesmo corte de dado suspeito do painel (src/dashboard/app.py)
 
 ALVOS = {
     "disp_mil": "Dispensações / 1.000 hab",
@@ -98,6 +113,32 @@ def forca(r):
     a = abs(r)
     nivel = "forte" if a >= 0.7 else "moderada" if a >= 0.4 else "fraca" if a >= 0.2 else "desprezível"
     return f"{nivel} {'positiva' if r > 0 else 'negativa'}"
+
+
+def spearman_parcial(df, y, x, z):
+    """Spearman de y com x descontando z: correlação dos resíduos dos postos regredidos em z."""
+    r = df[[y, x, z]].dropna().rank()
+    if len(r) < 4:
+        return float("nan")
+
+    def residuo(c):
+        b = r[c].cov(r[z]) / r[z].var()
+        return r[c] - (r[c].mean() + b * (r[z] - r[z].mean()))
+
+    return residuo(y).corr(residuo(x))
+
+
+def baixar_saneamento(tabela, classificacao, categoria):
+    url = (f"{API_SIDRA}/{tabela}/periodos/2022/variaveis/1000381?localidades=N6[all]"
+           f"&classificacao={classificacao}[{categoria}]")
+    with urllib.request.urlopen(url, timeout=300) as resp:
+        dados = json.loads(resp.read())
+    valores = {}
+    for serie in dados[0]["resultados"][0]["series"]:
+        v = serie["serie"].get("2022")
+        if v not in (None, "-", "..", "...", "X"):
+            valores[int(serie["localidade"]["id"])] = float(v)
+    return pd.Series(valores, dtype=float)
 
 
 def tabela_correlacoes(df, explicativas):
@@ -219,6 +260,42 @@ def main():
         if r_uf:
             mediana = pd.Series(r_uf).median()
             emitir(f"Dentro de cada UF ao longo dos meses: mediana do Spearman {mediana:.3f} ({forca(mediana)}), {len(r_uf)} UFs")
+
+    # ---------------- Saneamento: explica além da renda? ----------------
+    emitir()
+    emitir("[5] Saneamento (Censo 2022) — explica a dispensação além da renda?")
+    emitir(f"Exclui municípios com menos de {MIN_VENDAS_POR_MIL:.0f} dispensações / 1.000 hab "
+           "(dado suspeito, como no painel).")
+    try:
+        for col, (_, tabela, classif, categ) in SANEAMENTO.items():
+            df[col] = df["codigo_ibge"].map(baixar_saneamento(tabela, classif, categ))
+    except Exception as erro:  # sem rede: o resto da evidência continua valendo
+        emitir(f"API do IBGE indisponível ({erro}); seção não medida.")
+    else:
+        base = df[df["disp_mil"] >= MIN_VENDAS_POR_MIL]
+        recortes = [("todos", base),
+                    (f"população > {POP_MIN_PER_CAPITA:,}".replace(",", "."),
+                     base[base["populacao"] > POP_MIN_PER_CAPITA])]
+        for nome_recorte, g in recortes:
+            emitir()
+            emitir(f"Recorte: {nome_recorte} (municípios com esgoto: {g['pct_esgoto'].notna().sum()})")
+            linhas = []
+            for col, (nome, *_) in SANEAMENTO.items():
+                for alvo, nome_alvo in ALVOS.items():
+                    par = g[[alvo, col]].dropna()
+                    linhas.append((nome_alvo, nome, len(par),
+                                   spearman(g[col], g["renda_pc"]),
+                                   spearman(par[alvo], par[col]),
+                                   spearman_parcial(g, alvo, col, "renda_pc")))
+            emitir(pd.DataFrame(linhas, columns=["alvo", "variável", "n", "spearman_com_renda",
+                                                 "spearman", "descontando_renda"])
+                   .round(3).to_string(index=False))
+            for alvo, nome_alvo in ALVOS.items():
+                emitir(f"Renda x {nome_alvo}: Spearman {spearman(g[alvo], g['renda_pc']):.3f}; "
+                       f"descontando o esgoto {spearman_parcial(g, alvo, 'renda_pc', 'pct_esgoto'):.3f}")
+        emitir()
+        emitir(f"Mediana de domicílios com esgoto ligado à rede: {df['pct_esgoto'].median():.1f}%; "
+               f"água da rede: {df['pct_agua'].median():.1f}%.")
 
     os.makedirs(os.path.dirname(SAIDA), exist_ok=True)
     with open(SAIDA, "w", encoding="utf-8") as f:

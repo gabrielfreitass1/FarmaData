@@ -143,10 +143,13 @@ município (frágil, sujeito a divergência de grafia).
   base não completa o volume de dispensação do FarmaData. O que ela daria é um indicador de acesso
   (farmácias credenciadas por município), útil como variável explicativa numa entrega futura.
 
-### 10. SNIS — Saneamento (água e esgoto) ⏭️ próxima candidata
+### 10. Saneamento (água e esgoto) 🧪 testado na E4, não incorporado
 - **Pergunta nova:** cobertura de esgoto explica dispensação de antimicrobianos (infecções)?
-- **Observação:** download de planilha, sem API estável. A cobertura de saneamento acompanha a renda,
-  então a análise precisaria controlar pela renda para não medir o mesmo efeito duas vezes.
+- **Fonte usada no teste:** Censo 2022, SIDRA tabelas 6805 (esgoto) e 6803 (água), na mesma API do
+  IBGE da renda. O SNIS foi descartado: download de planilha, sem API estável, dados por prestador.
+- **Resultado:** o saneamento acompanha a renda (Spearman 0,61). Descontada a renda, a correlação
+  do esgoto com a dispensação cai de 0,48 para 0,10 e a da água vai a zero, nos municípios com mais
+  de 30 mil habitantes. Detalhes na seção 5 de [CORRELACOES.md](CORRELACOES.md).
 
 ## Recomendação para esta entrega
 
