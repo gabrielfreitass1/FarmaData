@@ -116,6 +116,18 @@ make agregados-painel       # agregados das abas 3 e 4 (sql/16 e sql/17)
 make correlacao             # correlação com a dispensação per capita (docs/evidencias/correlacao_socioeconomica.txt)
 ```
 
+Sem `make` (PowerShell ou cmd), os mesmos passos. O `-f` lê o SQL já montado dentro do container do banco; redirecionar o arquivo pelo PowerShell estraga os acentos:
+
+```powershell
+docker compose exec -T db psql -U postgres -d farmadata -v ON_ERROR_STOP=1 -q -f /docker-entrypoint-initdb.d/15_ibge_socioeconomico.sql
+docker compose run --rm carga node scripts/carregar_ibge_socioeconomico.js
+docker compose exec -T db psql -U postgres -d farmadata -v ON_ERROR_STOP=1 -q -f /docker-entrypoint-initdb.d/16_agregado_perfil_etario.sql -f /docker-entrypoint-initdb.d/17_agregado_portaria_344.sql
+docker compose exec -T db psql -U postgres -d farmadata -c "REFRESH MATERIALIZED VIEW agg_antimicrobiano_uf_faixa_sexo; REFRESH MATERIALIZED VIEW agg_portaria344_municipio_classe;"
+docker compose run --rm dashboard sh -c "pip install -q -r src/dashboard/requirements.txt && python scripts/correlacao_socioeconomica.py"
+```
+
+Se o banco foi criado antes destes arquivos existirem, rode `docker compose up -d db` antes, para o container montar os SQL novos.
+
 A aba 2 do painel ("Renda e consumo") compara municípios ou estados; a aba 3 ("O que explica cada remédio") separa antimicrobianos e psicotrópicos. Resultados em [`docs/CORRELACOES.md`](docs/CORRELACOES.md); dicionário das tabelas novas em [`docs/dicionario/IBGE_SOCIOECONOMICO.md`](docs/dicionario/IBGE_SOCIOECONOMICO.md).
 
 ### Camada analítica (Delta Lake + Parquet)
