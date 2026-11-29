@@ -1,4 +1,4 @@
-.PHONY: up down logs ps psql carga reset carga-sngpc carga-incremental test-idempotencia test-idempotencia-dimensoes simular-atraso reprocessar-janela lakehouse lakehouse-export lakehouse-compact lakehouse-validate lakehouse-bench modelo-dimensional test-scd2 otimizar-performance benchmark-performance checar-freshness test-dbt test-freshness test-freshness-airflow airflow-up airflow-demo airflow-down airflow-backfill airflow-falha airflow-sem-falha test-qualidade dashboard benchmark-painel carga-socioeconomico correlacao
+.PHONY: up down logs ps psql carga reset carga-sngpc carga-incremental test-idempotencia test-idempotencia-dimensoes simular-atraso reprocessar-janela lakehouse lakehouse-export lakehouse-compact lakehouse-validate lakehouse-bench modelo-dimensional test-scd2 otimizar-performance benchmark-performance checar-freshness test-dbt test-freshness test-freshness-airflow airflow-up airflow-demo airflow-down airflow-backfill airflow-falha airflow-sem-falha test-qualidade dashboard benchmark-painel carga-socioeconomico correlacao agregados-painel malhas
 
 # Sobe o banco + roda a carga (build implícito, detached)
 up:
@@ -78,6 +78,14 @@ reprocessar-janela:
 modelo-dimensional:
 	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -c \
 	  "SELECT * FROM aplicar_scd2_municipio(); SELECT carregar_fato_venda_medicamento() AS linhas_carregadas;"
+	$(MAKE) agregados-painel
+
+# Agregados do painel (sql/16): aplica o SQL (idempotente, para bancos criados antes dele)
+# e recalcula a partir da fato. Roda sozinho depois de qualquer reconstrução da fato.
+agregados-painel:
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -q < sql/16_agregado_perfil_etario.sql
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -c \
+	  "REFRESH MATERIALIZED VIEW agg_antimicrobiano_uf_faixa_sexo; SELECT count(*) AS linhas_agregado_perfil_etario FROM agg_antimicrobiano_uf_faixa_sexo;"
 
 # Prova de versionamento SCD2 em dim_municipio (gera docs/evidencias/scd2.txt)
 test-scd2:
@@ -152,6 +160,11 @@ dashboard:
 
 benchmark-painel:
 	docker compose run --rm dashboard sh -c "pip install -q -r src/dashboard/requirements.txt duckdb==1.1.3 && python scripts/benchmark_painel.py"
+
+# Malhas do IBGE para o mapa do painel (data/geo, versionadas). Só precisa rodar de novo
+# se o IBGE mudar a divisão territorial.
+malhas:
+	docker compose run --rm --no-deps dashboard python -I scripts/baixar_malhas_ibge.py
 
 # Correlação da dispensação per capita com PIB e renda (gera docs/evidencias/correlacao_socioeconomica.txt)
 correlacao:
