@@ -1,0 +1,265 @@
+# Correlações: o que explica a dispensação per capita
+
+Issue 2 da E4. A professora apontou na avaliação da E3 que a correlação com temperatura não
+existia e sugeriu procurar variáveis com mais poder explicativo, como renda ou saneamento. Este
+documento registra o que foi medido, o que os números mostram e como reproduzir.
+
+## Resumo
+
+- **A renda domiciliar per capita é o principal fator.** Nos municípios com mais de 30 mil
+  habitantes, o Spearman entre renda e dispensação por 1.000 habitantes é **0,69**, e chega a
+  **0,73** para antimicrobianos. A correlação é positiva dentro de **todas as 25 UFs** com
+  municípios suficientes para calcular.
+- **O PIB per capita explica menos que a renda** (0,52 no mesmo recorte). O PIB mede a riqueza
+  produzida no município; a renda mede o dinheiro que chega às famílias, e o SNGPC só registra
+  venda em farmácia privada, que alguém paga.
+- **A idade é o segundo fator, com efeito próprio.** Municípios com mais idosos consomem mais,
+  e cerca de dois terços desse efeito continuam depois de descontar a renda (0,56 bruto, 0,37
+  descontando a renda). Por paciente, quem tem 80 anos ou mais recebe **4,3 vezes** mais
+  antimicrobiano por habitante que uma criança de 5 a 14 anos.
+- **A hipótese climática da E3 foi refutada.** A correlação nacional com temperatura saiu
+  positiva (meses quentes venderam mais), o contrário do que a hipótese previa, e fica fraca
+  dentro de cada UF.
+
+## Como foi medido
+
+| Item | Escolha |
+|---|---|
+| Vendas | SNGPC/Anvisa 2020, `fato_venda_medicamento` (68,3 milhões de dispensações) |
+| Alvo | Dispensações por 1.000 hab e antimicrobianos por 1.000 hab |
+| Renda | Rendimento nominal médio mensal domiciliar per capita, Censo 2022 (SIDRA, tabela 10295) |
+| PIB | PIB a preços correntes 2020 (SIDRA, tabela 5938) dividido pela população 2020 (tabela 6579) |
+| Idade | População por faixa etária, Censo 2022; idade e sexo do paciente no SNGPC (só antimicrobianos) |
+| Coeficientes | **Spearman** (correlação de postos, robusta a valores extremos) e Pearson |
+| Leitura de \|r\| | ≥ 0,7 forte; ≥ 0,4 moderada; ≥ 0,2 fraca; abaixo disso desprezível |
+| Corte | Municípios com mais de 30 mil habitantes. Abaixo disso, poucas vendas viram taxas extremas. É o mesmo corte do painel |
+| Per capita de UF | Soma das vendas dividida pela soma da população, nunca a média dos per capita municipais. A renda da UF vem pronta do IBGE, porque média de renda não se soma |
+
+Evidência completa: [`evidencias/correlacao_socioeconomica.txt`](evidencias/correlacao_socioeconomica.txt).
+
+## 1. Renda e PIB
+
+### Por município
+
+| Alvo | Variável | Todos (n = 5.040) | Mais de 30 mil hab (n = 1.134) |
+|---|---|---|---|
+| Dispensações / 1.000 hab | **Renda per capita** | 0,575 | **0,689** |
+| Dispensações / 1.000 hab | PIB per capita | 0,424 | 0,523 |
+| Dispensações / 1.000 hab | % da população com 60+ | 0,423 | 0,559 |
+| Dispensações / 1.000 hab | População (log) | -0,034 | -0,038 |
+| Antimicrobianos / 1.000 hab | **Renda per capita** | 0,536 | **0,729** |
+| Antimicrobianos / 1.000 hab | PIB per capita | 0,405 | 0,554 |
+
+Valores de Spearman. O tamanho do município não influencia: cidade grande não consome mais por
+habitante só por ser grande.
+
+### Por estado (n = 27)
+
+| Alvo | Renda | PIB |
+|---|---|---|
+| Dispensações / 1.000 hab | 0,626 | 0,382 |
+| Antimicrobianos / 1.000 hab | 0,682 | 0,435 |
+
+Com 27 pontos o coeficiente oscila mais que entre municípios. Serve como confirmação, não
+como medida principal.
+
+### Dentro de cada estado
+
+A relação poderia ser só "Sul rico contra Nordeste pobre". Não é: dentro de cada uma das 25
+UFs com pelo menos 10 municípios no recorte, os municípios de renda maior também consomem mais
+(Spearman positivo em 25 de 25, mediana 0,41). Os mais fortes são MS (0,60), PA (0,57) e TO
+(0,54); o mais fraco é SC (0,06).
+
+### Por que a renda explica mais que o PIB
+
+O PIB inclui riqueza que não fica com a população: um município com usina, mineradora ou
+refinaria tem PIB per capita alto e famílias de renda média. O SNGPC registra a compra em
+farmácia privada, então o que pesa é o dinheiro no bolso. O DF ilustra o limite das duas
+medidas: tem o maior PIB e a maior renda do país, e só 131 dispensações por 1.000 habitantes,
+porque boa parte da população se trata na rede pública, que o SNGPC não enxerga (ver seção 4).
+
+## 2. Temperatura: a hipótese da E3
+
+A hipótese era que meses mais frios teriam mais dispensação de antimicrobianos (infecções
+respiratórias no inverno).
+
+| Recorte | Spearman | Leitura |
+|---|---|---|
+| Nacional, 12 meses (o que o painel da E3 mostrava) | +0,51 | Moderada **positiva**: meses quentes venderam mais, o contrário da hipótese |
+| Dentro de cada UF, ao longo dos meses (mediana das 27) | +0,25 | Fraca, e também no sentido contrário |
+
+Além do sentido errado, 2020 é um ano distorcido: a queda de abril vem do isolamento da
+pandemia, não do clima. A temperatura saiu do painel e dos modelos dbt na E4. A tabela
+`clima_mensal_uf` e o loader do INMET continuam no projeto para manter a carga reproduzível e o
+histórico da decisão.
+
+## 3. Idade e sexo
+
+### Perfil do paciente
+
+Antimicrobianos vendidos para cada 1.000 pessoas da mesma faixa etária (vendas do SNGPC 2020
+divididas pela população da faixa no Censo 2022):
+
+| Faixa etária | Vendas (milhões) | Por 1.000 hab | % para mulheres |
+|---|---|---|---|
+| 0-4 | 3,13 | 256 | 45% |
+| 5-14 | 2,58 | **98** | 50% |
+| 15-19 | 1,78 | 128 | 58% |
+| 20-29 | 7,54 | 251 | 59% |
+| 30-39 | 9,28 | 301 | 58% |
+| 40-49 | 7,64 | 263 | 57% |
+| 50-59 | 6,60 | 279 | 56% |
+| 60-69 | 5,00 | 286 | 55% |
+| 70-79 | 2,93 | 309 | 55% |
+| 80+ | 1,87 | **416** | 60% |
+
+O consumo tem forma de U: crianças pequenas consomem muito (infecções de ouvido e garganta), o
+consumo cai na idade escolar e sobe até os idosos. Uma pessoa com 80 anos ou mais recebe 4,3
+vezes mais antimicrobiano por habitante que uma criança de 5 a 14 anos.
+
+As mulheres recebem 56% das vendas. A participação é maior na idade adulta, padrão associado a
+infecção urinária, e nos 80+, onde parte do efeito vem de haver mais mulheres que homens nessa
+idade. A tabela de população do IBGE usada aqui não separa por sexo, então esse efeito não pode
+ser descontado.
+
+O volume absoluto se concentra entre 20 e 59 anos porque é onde está a maior parte da
+população. Para comparar idades, vale a coluna por 1.000 habitantes.
+
+### Idade do município, descontando a renda
+
+Municípios com mais idosos tendem a ser também mais ricos (Spearman de 0,46 entre renda e % de
+idosos nos municípios com mais de 30 mil habitantes). Para saber se a idade tem efeito próprio,
+o painel calcula também a **correlação parcial**: a correlação entre idade e consumo depois de
+tirar de ambos o que a renda explica.
+
+| Municípios com mais de 30 mil hab | Bruto | Descontando a renda |
+|---|---|---|
+| Dispensações / 1.000 hab × % de idosos (60+) | 0,56 | **0,37** |
+| Antimicrobianos / 1.000 hab × % de idosos (60+) | 0,53 | **0,32** |
+
+Entre municípios de renda parecida, os mais velhos ainda consomem mais. A renda continua sendo
+o fator principal: descontando a idade, a correlação da renda com as dispensações cai pouco, de
+0,69 para 0,59.
+
+## 4. O mapa: consumo acima ou abaixo do esperado pela renda
+
+A aba 2 do painel tem um mapa do Brasil, por estado ou por município, cuja camada padrão é
+"acima ou abaixo do esperado pela renda". Ele **não mostra quem consome mais**; mostra **quem
+foge do padrão da própria renda**.
+
+### Como é calculado
+
+1. **Reta de tendência.** Os pontos (renda, dispensação por 1.000 hab) recebem a reta que melhor
+   passa por eles, com a renda em escala logarítmica. É a mesma reta do gráfico de dispersão que
+   fica acima do mapa. Para os 27 estados:
+
+   `esperado = -1.311,6 + 513,5 × log10(renda)`
+
+2. **Esperado.** Para cada local, a reta diz quanto ele deveria consumir com a renda que tem.
+3. **Cor.** `(real ÷ esperado − 1) × 100`. Vermelho: consome mais do que a renda explica.
+   Azul: consome menos. Branco: está na reta.
+
+Por município a lógica é a mesma, com a reta ajustada aos municípios com mais de 30 mil
+habitantes do recorte: com o Brasil inteiro, cada município é comparado aos do país; com uma UF
+filtrada, aos do próprio estado. Os municípios abaixo do corte aparecem em cinza.
+
+### Quanto maior a renda, maior a venda esperada, mas cada vez menos
+
+A venda esperada sobe com a renda, mas não na mesma proporção. O que importa é quantas vezes a
+renda aumenta: **cada vez que a renda dobra, a venda esperada sobe cerca de 155 dispensações por
+1.000 habitantes**.
+
+| Renda per capita | Venda esperada (por 1.000 hab) |
+|---|---|
+| R$ 1.000 | ~229 |
+| R$ 2.000 | ~384 (+155) |
+| R$ 3.000 | ~474 (+90) |
+| R$ 4.000 | ~538 (+64) |
+
+Com pouca renda, cada real a mais aumenta a chance de comprar o remédio na farmácia. Com renda
+alta, a pessoa já compra o que precisa, e o consumo para de acompanhar o dinheiro. Por isso a
+renda está em escala logarítmica no gráfico de dispersão.
+
+### Os 27 estados
+
+| UF | Renda per capita | Esperado | Real | Diferença |
+|---|---|---|---|---|
+| PB | R$ 1.098 | 250 | 388 | **+55%** |
+| MG | R$ 1.612 | 336 | 504 | **+50%** |
+| RS | R$ 2.042 | 388 | 573 | **+48%** |
+| RN | R$ 1.247 | 278 | 404 | **+45%** |
+| PR | R$ 1.965 | 380 | 502 | +32% |
+| RO | R$ 1.374 | 300 | 394 | +31% |
+| GO | R$ 1.697 | 347 | 453 | +31% |
+| SC | R$ 2.220 | 407 | 489 | +20% |
+| TO | R$ 1.393 | 303 | 344 | +14% |
+| MT | R$ 1.825 | 363 | 402 | +11% |
+| ES | R$ 1.651 | 341 | 362 | +6% |
+| SE | R$ 1.182 | 266 | 280 | +5% |
+| MS | R$ 1.710 | 349 | 350 | 0% |
+| RR | R$ 1.142 | 259 | 246 | -5% |
+| BA | R$ 1.079 | 246 | 225 | -9% |
+| AC | R$ 1.068 | 244 | 222 | -9% |
+| AP | R$ 1.142 | 259 | 229 | -11% |
+| PE | R$ 1.141 | 258 | 219 | -15% |
+| MA | R$ 900 | 206 | 166 | -19% |
+| SP | R$ 2.093 | 394 | 308 | -22% |
+| PA | R$ 994 | 228 | 171 | -25% |
+| PI | R$ 1.009 | 231 | 166 | -28% |
+| AL | R$ 1.035 | 237 | 164 | -31% |
+| CE | R$ 1.056 | 241 | 155 | -36% |
+| RJ | R$ 1.846 | 366 | 229 | **-37%** |
+| AM | R$ 980 | 224 | 95 | **-58%** |
+| DF | R$ 2.999 | 474 | 131 | **-72%** |
+
+Esperado e real em dispensações por 1.000 habitantes.
+
+O exemplo mais claro: **PB e AM têm quase a mesma renda** (R$ 1.098 e R$ 980), mas **a PB
+consome 4 vezes mais** (388 contra 95). A renda não explica essa diferença, e é ela que o mapa
+torna visível.
+
+### Por que um local foge do padrão (hipóteses, não medidas)
+
+- **Azul pode ser rede pública forte.** O SNGPC só registra farmácia privada. O DF tem a maior
+  renda do país e grande parte da população atendida pelo SUS; o RJ provavelmente segue a mesma
+  lógica.
+- **Azul também pode ser subnotificação.** O consumo do AM é baixo a ponto de valer verificar se
+  as farmácias de lá transmitem tudo ao SNGPC.
+- **Vermelho pode ser população mais velha.** RS e MG têm mais idosos, e a seção 3 mostrou que a
+  idade explica parte do consumo além da renda.
+- **Vermelho também pode ser excesso de uso**, que é o que a vigilância sanitária investigaria.
+
+### O que isso permite decidir
+
+Dispensação per capita alta, sozinha, não indica uso indevido: boa parte dela é acesso, ou seja,
+renda para comprar. Para priorizar fiscalização, o certo é comparar cada local com outros de
+renda parecida. É o que o mapa faz. Vermelho é onde olhar primeiro para excesso; azul pode ser
+falta de acesso a medicamento, ou o SUS atendendo onde o SNGPC não enxerga. Essa comparação é a
+base sugerida para o ETL reverso da issue 5 (lista de municípios para a vigilância sanitária).
+
+## 5. Limitações
+
+- **Correlação não é causa.** A renda anda junto com urbanização, número de farmácias e de
+  médicos, que não foram medidos.
+- **Anos diferentes.** As vendas são de 2020; a renda e a população por faixa etária são do Censo
+  2022. Ambas mudam devagar e servem como perfil do município, mas não são do mesmo ano.
+- **O SNGPC não vê o SUS.** Onde a rede pública é forte, o consumo real é subestimado.
+- **Reta com 27 pontos.** No nível de estado, o mapa serve para ordenar e priorizar, não para
+  afirmar quanto cada estado deveria consumir.
+- **48 municípios sem código IBGE.** O nome no SNGPC não casou com o do IBGE; ficam sem
+  população, renda e PIB, e fora das taxas.
+- **Saneamento não foi incorporado.** Com a renda já explicando bem, a cobertura de água e
+  esgoto (SNIS) fica como trabalho futuro; ela tende a acompanhar a renda e acrescentaria pouco.
+
+## Como reproduzir
+
+```bash
+make carga-socioeconomico   # PIB e renda do IBGE (idempotente)
+make correlacao             # gera docs/evidencias/correlacao_socioeconomica.txt
+make agregados-painel       # agregado por UF, faixa e sexo usado na seção 3
+make dashboard              # abas 2 e 3 do painel, em http://localhost:8501
+```
+
+O script `scripts/correlacao_socioeconomica.py` calcula as seções 1 e 2. A correlação
+descontando a renda (seção 3) e o mapa (seção 4) são calculados pelo painel
+(`src/dashboard/app.py`), abas 2 e 3, com as mesmas regras.

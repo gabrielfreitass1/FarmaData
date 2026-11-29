@@ -1,0 +1,96 @@
+=== Correlação socioeconômica — 2026-11-29T01:43:29+00:00 ===
+Ano de recorte das vendas: 2020; renda: Censo 2022; PIB: 2020.
+Spearman = correlação de postos (robusta a valores extremos); Pearson = linear nos valores brutos.
+Leitura por |r|: >= 0,7 forte; >= 0,4 moderada; >= 0,2 fraca; abaixo disso desprezível.
+
+[1] Município — todos com população (n=5040)
+                       alvo                    variável    n  pearson  spearman   leitura (spearman)
+   Dispensações / 1.000 hab              PIB per capita 5040    0.168     0.424    moderada positiva
+   Dispensações / 1.000 hab Renda domiciliar per capita 5040    0.478     0.575    moderada positiva
+   Dispensações / 1.000 hab             População (log) 5040   -0.069    -0.034 desprezível negativa
+   Dispensações / 1.000 hab             % população 60+ 5040    0.405     0.423    moderada positiva
+Antimicrobianos / 1.000 hab              PIB per capita 5040    0.168     0.405    moderada positiva
+Antimicrobianos / 1.000 hab Renda domiciliar per capita 5040    0.447     0.536    moderada positiva
+Antimicrobianos / 1.000 hab             População (log) 5040    0.152     0.176 desprezível positiva
+Antimicrobianos / 1.000 hab             % população 60+ 5040    0.240     0.263       fraca positiva
+
+[1b] Município — só população > 30.000 (n=1134). mesmo corte do painel
+                       alvo                    variável    n  pearson  spearman   leitura (spearman)
+   Dispensações / 1.000 hab              PIB per capita 1134    0.181     0.523    moderada positiva
+   Dispensações / 1.000 hab Renda domiciliar per capita 1134    0.605     0.689    moderada positiva
+   Dispensações / 1.000 hab             População (log) 1134   -0.105    -0.038 desprezível negativa
+   Dispensações / 1.000 hab             % população 60+ 1134    0.544     0.559    moderada positiva
+Antimicrobianos / 1.000 hab              PIB per capita 1134    0.197     0.554    moderada positiva
+Antimicrobianos / 1.000 hab Renda domiciliar per capita 1134    0.648     0.729       forte positiva
+Antimicrobianos / 1.000 hab             População (log) 1134    0.052     0.117 desprezível positiva
+Antimicrobianos / 1.000 hab             % população 60+ 1134    0.504     0.529    moderada positiva
+
+[2] UF — per capita por soma/soma (n=27; amostra pequena, ler com cautela)
+                       alvo                    variável  n  pearson  spearman leitura (spearman)
+   Dispensações / 1.000 hab              PIB per capita 27    0.180     0.382     fraca positiva
+   Dispensações / 1.000 hab Renda domiciliar per capita 27    0.419     0.626  moderada positiva
+Antimicrobianos / 1.000 hab              PIB per capita 27    0.212     0.435  moderada positiva
+Antimicrobianos / 1.000 hab Renda domiciliar per capita 27    0.443     0.682  moderada positiva
+
+Ranking das UFs por dispensações / 1.000 hab:
+sigla_uf       regiao  disp_mil  pib_pc  renda_pc
+      RS          Sul     572.8 41182.2    2042.1
+      MG      Sudeste     504.4 32135.5    1611.9
+      PR          Sul     501.9 42373.8    1965.1
+      SC          Sul     489.1 48179.0    2220.4
+      GO Centro-Oeste     453.4 31522.0    1697.2
+      RN     Nordeste     404.5 20126.0    1246.7
+      MT Centro-Oeste     401.8 50931.2    1825.3
+      RO        Norte     393.7 28673.9    1374.1
+      PB     Nordeste     388.4 17632.2    1097.8
+      ES      Sudeste     362.3 34066.0    1650.7
+      MS Centro-Oeste     350.2 44025.2    1710.1
+      TO        Norte     344.1 27958.1    1392.6
+      SP      Sudeste     308.5 51386.3    2093.4
+      SE     Nordeste     280.1 19720.8    1181.9
+      RR        Norte     246.4 25981.4    1142.4
+      AP        Norte     229.1 21816.2    1142.2
+      RJ      Sudeste     228.8 43407.5    1846.5
+      BA     Nordeste     225.0 20660.0    1079.2
+      AC        Norte     222.0 18889.6    1067.9
+      PE     Nordeste     219.2 20197.1    1141.0
+      PA        Norte     171.2 28407.2     994.0
+      MA     Nordeste     165.9 15644.1     899.9
+      PI     Nordeste     165.5 17933.1    1009.3
+      AL     Nordeste     164.1 18914.9    1034.9
+      CE     Nordeste     155.4 18429.0    1056.0
+      DF Centro-Oeste     131.4 87016.2    2999.2
+      AM        Norte      95.0 31964.6     979.6
+
+[3] Dentro de cada UF — Spearman com dispensações / 1.000 hab (UFs com >= 10 municípios)
+uf   n  spearman_renda  spearman_pib
+MS  76           0.600         0.206
+PA  79           0.572         0.365
+TO  92           0.542         0.279
+RR  10           0.539         0.552
+RO  51           0.533         0.417
+AC  17           0.522         0.424
+SE  65           0.486         0.080
+MG 828           0.478         0.375
+MA 140           0.472         0.457
+AM  25           0.465         0.584
+CE 168           0.433         0.455
+GO 237           0.427         0.182
+PI 147           0.406         0.397
+SP 630           0.394         0.165
+PB 202           0.393         0.179
+MT 134           0.387         0.183
+PR 390           0.367         0.209
+PE 172           0.317         0.250
+AL  91           0.278        -0.029
+ES  78           0.274         0.104
+BA 387           0.264         0.083
+RS 486           0.244         0.076
+RJ  92           0.231        -0.104
+RN 148           0.170        -0.063
+SC 290           0.056         0.070
+Renda: correlação positiva em 25 de 25 UFs; mediana 0.406.
+
+[4] Base de comparação — hipótese da E3 (temperatura × antimicrobianos)
+Nacional, 12 meses (o que o painel da E3 mostrava): Spearman 0.510 (moderada positiva)
+Dentro de cada UF ao longo dos meses: mediana do Spearman 0.252 (fraca positiva), 27 UFs
