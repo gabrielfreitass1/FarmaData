@@ -141,6 +141,27 @@ Entre municípios de renda parecida, os mais velhos ainda consomem mais. A renda
 o fator principal: descontando a idade, a correlação da renda com as dispensações cai pouco, de
 0,69 para 0,59.
 
+### Estados comparados com a idade ajustada
+
+Um estado com mais idosos consumiria mais só por isso. Para comparar estados de forma justa, a
+aba 3 do painel calcula a taxa **ajustada pela idade** (padronização direta): a taxa que cada
+estado teria se a população dele tivesse a mesma distribuição de idades do Brasil, ou seja, a
+média das suas taxas por faixa ponderada pela população nacional de cada faixa.
+
+| Consomem mais que o Brasil | | Consomem menos que o Brasil | |
+|---|---|---|---|
+| **RS** | **73% acima** | **AM** | **61% abaixo** |
+| PR | 49% acima | CE | 58% abaixo |
+| MG | 40% acima | PI | 57% abaixo |
+| GO | 32% acima | MA | 53% abaixo |
+| RO | 32% acima | AL | 51% abaixo |
+
+Antimicrobianos por 1.000 habitantes, ajustados pela idade. O Brasil tem 245; o RS tem 423 (432
+sem o ajuste). O RS continua em primeiro depois do ajuste: ser um estado mais velho não explica o consumo, ele
+consome mais em todas as idades. Entre os idosos de 80+, são 695 antimicrobianos por 1.000 no RS
+contra 131 no PI, cinco vezes mais. Combinado com a seção 4, em que o RS também aparece 48% acima
+do esperado pela renda, nem a renda nem a idade explicam o RS, e é ali que vale investigar.
+
 ## 4. O mapa: consumo acima ou abaixo do esperado pela renda
 
 A aba 2 do painel tem um mapa do Brasil, por estado ou por município, cuja camada padrão é
@@ -246,6 +267,12 @@ base sugerida para o ETL reverso da issue 5 (lista de municípios para a vigilâ
 - **O SNGPC não vê o SUS.** Onde a rede pública é forte, o consumo real é subestimado.
 - **Reta com 27 pontos.** No nível de estado, o mapa serve para ordenar e priorizar, não para
   afirmar quanto cada estado deveria consumir.
+- **16 municípios com dado suspeito.** Têm mais de 30 mil habitantes e menos de 10 vendas por
+  1.000 hab no ano, menos de 3% da mediana (375). O caso extremo é Luís Correia (PI): 30 mil
+  habitantes e 2 vendas em 2020. O mais provável é que as farmácias desses municípios não tenham
+  enviado os dados ao SNGPC. No painel, eles saem dos rankings de "acima/abaixo do esperado" e
+  ficam cinza no mapa, mas continuam na correlação, para os números deste documento valerem. O
+  corte de 10 por 1.000 é uma escolha da squad, e vale confirmar esses casos com a Anvisa.
 - **48 municípios sem código IBGE.** O nome no SNGPC não casou com o do IBGE; ficam sem
   população, renda e PIB, e fora das taxas.
 - **Saneamento não foi incorporado.** Com a renda já explicando bem, a cobertura de água e

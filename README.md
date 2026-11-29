@@ -47,6 +47,7 @@
 * [Orquestração (Airflow): retry, backfill e evidências](docs/orchestration/README.md)
 * [Bases Públicas Complementares](docs/BASES_PUBLICAS.md)
 * [Correlação Socioeconômica (PIB e renda)](docs/CORRELACOES.md)
+* [Dicionário de dados: indicadores socioeconômicos do IBGE](docs/dicionario/IBGE_SOCIOECONOMICO.md)
 * [Consultas Analíticas](docs/QUERIES.md)
 * [Declaração de Uso de IA](AI-USAGE.md)
 
@@ -84,12 +85,22 @@ ANO_RECORTE=2020
 Com a carga terminada (`docker compose logs -f carga` até o container sair):
 
 ```bash
-make modelo-dimensional   # constrói dim_municipio (SCD2) e fato_venda_medicamento
+make modelo-dimensional   # constrói dim_municipio (SCD2), fato_venda_medicamento e o agregado da aba 3
 make dashboard            # sobe o painel em http://localhost:8501
 ```
 
+O painel tem quatro abas, todas com o filtro de UF da barra lateral:
+
+| Aba | Pergunta |
+|---|---|
+| 1. Territorial & Per Capita | Quais municípios concentram as dispensações, em volume e por habitante? |
+| 2. Renda e consumo | A renda explica onde se compra mais remédio? Mapa de acima/abaixo do esperado pela renda |
+| 3. Idade e sexo | Quem recebe mais antimicrobiano? Curva por idade e mapa por estado ajustado pela idade |
+| 4. Diagnósticos (CID-10) | Para quais diagnósticos se vende antimicrobiano? |
+
 - Sem `make modelo-dimensional`, a fato fica vazia e o painel mostra **ERRO de freshness** em vez dos gráficos (a regra trata tabela nunca construída como ERRO).
-- Na primeira abertura, a aba de clima leva cerca de 50 s (consulta sobre 68 milhões de linhas); depois o cache responde da memória por 1 hora.
+- Na primeira abertura, o painel leva cerca de 1 minuto (consultas sobre 68 milhões de linhas nas abas 1 e 4); depois o cache responde da memória por 1 hora. A aba 3 lê o agregado `agg_antimicrobiano_uf_faixa_sexo` (`sql/16`, `make agregados-painel`); se ele não estiver preenchido, ela faz a conta direto na fato, cerca de 30 s mais devagar.
+- Os mapas usam as malhas do IBGE versionadas em `data/geo/`. Para baixar de novo: `make malhas`.
 - Sem `make` (Windows sem Git Bash/WSL): `docker compose up -d db` e depois `docker compose up dashboard`.
 
 Decisão e benchmark em [`docs/adr/ADR-005.md`](docs/adr/ADR-005.md).
@@ -103,7 +114,7 @@ make carga-socioeconomico   # cria as tabelas do sql/15 e busca PIB e renda na A
 make correlacao             # correlação com a dispensação per capita (docs/evidencias/correlacao_socioeconomica.txt)
 ```
 
-A aba 2 do painel ("Fatores Socioeconômicos") compara municípios ou estados. Resultados em [`docs/CORRELACOES.md`](docs/CORRELACOES.md).
+A aba 2 do painel ("Renda e consumo") compara municípios ou estados. Resultados em [`docs/CORRELACOES.md`](docs/CORRELACOES.md); dicionário das tabelas novas em [`docs/dicionario/IBGE_SOCIOECONOMICO.md`](docs/dicionario/IBGE_SOCIOECONOMICO.md).
 
 ### Camada analítica (Delta Lake + Parquet)
 
