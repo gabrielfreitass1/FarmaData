@@ -13,6 +13,10 @@ Mede Pearson e Spearman em três níveis:
 Seção 5: saneamento (Censo 2022, tabelas 6805 e 6803), lido direto da API do IBGE sem
 gravar no banco, para testar se explica a dispensação além da renda (correlação parcial).
 
+Seção 6: escolaridade (Censo 2022, tabela 10061, em ibge_escolaridade_municipio): o que explica
+cada grupo do SNGPC (antimicrobianos x controlados da Portaria 344), com as mesmas regras da
+aba 3 do painel (correlação múltipla em postos; renda, + idade, + escolaridade).
+
 Lê o star schema (fato_venda_medicamento + dim_municipio), como o painel, numa única
 varredura agregada por município e mês. As regras de per capita são as mesmas dos
 modelos dbt fct_socioeconomico_municipio e fct_socioeconomico_uf.
@@ -31,6 +35,7 @@ import os
 import urllib.request
 from datetime import datetime
 
+import numpy as np
 import pandas as pd
 from sqlalchemy import create_engine, text
 
@@ -58,7 +63,7 @@ GROUP BY m.id_municipio, f.id_periodo
 SQL_MUNICIPIOS = """
 SELECT mu.id_municipio, mu.codigo_ibge, mu.sigla_uf, uf.regiao,
        pop.populacao, pib.pib_mil_reais, r.renda_media_per_capita,
-       idade.pct_60_mais
+       idade.pct_60_mais, esc.pct_sem_instrucao, esc.pct_superior
 FROM municipio mu
 JOIN unidade_federativa uf ON uf.sigla = mu.sigla_uf
 LEFT JOIN ibge_populacao_municipio pop ON pop.id_municipio = mu.id_municipio AND pop.ano = :ano
@@ -71,11 +76,33 @@ LEFT JOIN (
                  / NULLIF(SUM(populacao), 0) AS pct_60_mais
     FROM ibge_populacao_faixa_etaria_municipio GROUP BY id_municipio
 ) idade ON idade.id_municipio = mu.id_municipio
+LEFT JOIN ibge_escolaridade_municipio esc ON esc.id_municipio = mu.id_municipio
+       AND esc.ano = (SELECT max(ano) FROM ibge_escolaridade_municipio)
 """
+
+SQL_CLASSES_344 = "SELECT id_municipio, classe, vendas FROM agg_portaria344_municipio_classe"
+MODELOS = [
+    ("Só a renda", ["renda_pc"]),
+    ("Renda + idade", ["renda_pc", "pct_60_mais"]),
+    ("Renda + idade + escolaridade", ["renda_pc", "pct_60_mais", "pct_sem_instrucao"]),
+]
 
 SQL_RENDA_UF = """
 SELECT sigla_uf, renda_media_per_capita AS renda_uf
 FROM ibge_renda_uf WHERE ano = (SELECT max(ano) FROM ibge_renda_uf)
+"""
+
+# Escolaridade pronta do IBGE por UF e % de 60+ da UF pela população por faixa (mesma regra do painel).
+SQL_ESCOLARIDADE_IDADE_UF = """
+SELECT u.sigla AS sigla_uf, e.pct_sem_instrucao AS sem_instrucao_uf, e.pct_superior AS superior_uf,
+       100.0 * sum(f.populacao) FILTER (WHERE split_part(f.faixa_etaria, ' ', 1)::int >= 60)
+             / nullif(sum(f.populacao), 0) AS pct_60_mais_uf
+FROM unidade_federativa u
+LEFT JOIN ibge_escolaridade_uf e ON e.sigla_uf = u.sigla AND e.ano = (SELECT max(ano) FROM ibge_escolaridade_uf)
+LEFT JOIN municipio m ON m.sigla_uf = u.sigla
+LEFT JOIN ibge_populacao_faixa_etaria_municipio f ON f.id_municipio = m.id_municipio
+       AND f.ano = (SELECT max(ano) FROM ibge_populacao_faixa_etaria_municipio)
+GROUP BY u.sigla, e.pct_sem_instrucao, e.pct_superior
 """
 
 SQL_CLIMA = "SELECT sigla_uf, id_periodo, temp_media_c FROM clima_mensal_uf"
@@ -130,6 +157,17 @@ def spearman_parcial(df, y, x, z):
     return residuo(y).corr(residuo(x))
 
 
+def correlacao_multipla(df, y, xs):
+    """Correlação entre os postos de y e o que uma regressão linear dos postos de xs prevê.
+    Com um fator só é o Spearman em módulo. Mesma conta da aba 3 do painel."""
+    r = df[[y] + xs].dropna().rank()
+    if len(r) < 10:
+        return float("nan")
+    X = np.column_stack([np.ones(len(r))] + [r[x].values for x in xs])
+    previsto = X @ np.linalg.lstsq(X, r[y].values, rcond=None)[0]
+    return float(np.corrcoef(previsto, r[y].values)[0, 1])
+
+
 def baixar_saneamento(tabela, classificacao, categoria):
     url = (f"{API_SIDRA}/{tabela}/periodos/2022/variaveis/1000381?localidades=N6[all]"
            f"&classificacao={classificacao}[{categoria}]")
@@ -168,7 +206,12 @@ def main():
         vendas = pd.read_sql(text(SQL_VENDAS), conn)
         mun = pd.read_sql(text(SQL_MUNICIPIOS), conn, params={"ano": ANO_RECORTE})
         renda_uf = pd.read_sql(text(SQL_RENDA_UF), conn)
+        esc_idade_uf = pd.read_sql(text(SQL_ESCOLARIDADE_IDADE_UF), conn)
         clima = pd.read_sql(text(SQL_CLIMA), conn)
+        try:
+            classes_344 = pd.read_sql(text(SQL_CLASSES_344), conn)
+        except Exception:  # view do sql/17 ainda não criada: a seção 6 sai sem a tabela por classe
+            classes_344 = pd.DataFrame()
 
     if vendas.empty:
         raise SystemExit("fato_venda_medicamento vazia: rode make modelo-dimensional antes.")
@@ -302,6 +345,82 @@ def main():
         emitir()
         emitir(f"Mediana de domicílios com esgoto ligado à rede: {df['pct_esgoto'].median():.1f}%; "
                f"água da rede: {df['pct_agua'].median():.1f}%.")
+
+    # ---------------- Escolaridade: o que explica cada grupo do SNGPC ----------------
+    emitir()
+    emitir("[6] O que explica cada grupo do SNGPC: antimicrobianos x controlados da Portaria 344")
+    if df["pct_sem_instrucao"].notna().sum() == 0:
+        emitir("ibge_escolaridade_municipio vazia (make carga-socioeconomico): seção não medida.")
+    else:
+        m6 = df[(df["populacao"] > POP_MIN_PER_CAPITA) & (df["disp_mil"] >= MIN_VENDAS_POR_MIL)].copy()
+        m6["p344_mil"] = (m6["dispensacoes"] - m6["antimicrobianos"]) * 1000 / m6["populacao"]
+        m6["pct_sem_instrucao"] = m6["pct_sem_instrucao"].astype(float)
+        m6["pct_superior"] = m6["pct_superior"].astype(float)
+        m6 = m6.dropna(subset=["renda_pc", "pct_60_mais", "pct_sem_instrucao"])
+        emitir(f"Municípios com mais de {POP_MIN_PER_CAPITA:,} hab".replace(",", ".")
+               + f", sem os de dado suspeito (< {MIN_VENDAS_POR_MIL:.0f} vendas / 1.000 hab): n={len(m6)}. "
+               "Mesmas regras da aba 3 do painel.")
+        emitir("Correlação múltipla = correlação entre os postos do consumo e o previsto pela regressão dos postos "
+               "dos fatores (com um fator, Spearman em módulo).")
+        linhas6 = [(nome, *(correlacao_multipla(m6, alvo, xs) for alvo in ["anti_mil", "p344_mil", "disp_mil"]))
+                   for nome, xs in MODELOS]
+        emitir(pd.DataFrame(linhas6, columns=["modelo", "antimicrobianos", "portaria_344", "todas"])
+               .round(3).to_string(index=False))
+        emitir(f"Spearman renda x % sem instrução: {spearman(m6['renda_pc'], m6['pct_sem_instrucao']):.3f}; "
+               f"renda x % superior: {spearman(m6['renda_pc'], m6['pct_superior']):.3f}")
+        for alvo, nome in [("p344_mil", "Portaria 344"), ("anti_mil", "antimicrobianos")]:
+            emitir(f"{nome}: bruto x % sem instrução {spearman(m6[alvo], m6['pct_sem_instrucao']):+.3f}; "
+                   f"x % superior {spearman(m6[alvo], m6['pct_superior']):+.3f}; % sem instrução descontando a renda "
+                   f"{spearman_parcial(m6, alvo, 'pct_sem_instrucao', 'renda_pc'):+.3f}")
+        dentro6 = pd.Series([spearman_parcial(g, "p344_mil", "pct_sem_instrucao", "renda_pc")
+                             for _, g in m6.groupby("sigla_uf") if len(g) >= 15]).dropna()
+        emitir(f"Portaria 344 x % sem instrução descontando a renda, dentro das UFs com >= 15 municípios: "
+               f"positiva em {(dentro6 > 0).sum()} de {len(dentro6)}, mediana {dentro6.median():.3f}")
+
+        q = m6.copy()
+        q["faixa_renda"] = pd.qcut(q["renda_pc"].rank(method="first"), 4, labels=False)
+        q["pos"] = q.groupby("faixa_renda")["pct_sem_instrucao"].rank(pct=True)
+        q["grupo"] = np.select([q["pos"] <= 1 / 3, q["pos"] > 2 / 3], ["menos_sem_instrucao", "mais_sem_instrucao"], "meio")
+        t = (q[q["grupo"] != "meio"].pivot_table(index="faixa_renda", columns="grupo", values="p344_mil", aggfunc="median")
+             .join(q.groupby("faixa_renda")["renda_pc"].median().rename("renda_mediana")))
+        t["razao"] = t["mais_sem_instrucao"] / t["menos_sem_instrucao"]
+        emitir()
+        emitir("Mesma renda, escolaridade diferente: Portaria 344 / 1.000 hab (mediana), terço com menos x terço com mais "
+               "adultos sem instrução, em cada quarto de renda")
+        emitir(t[["renda_mediana", "menos_sem_instrucao", "mais_sem_instrucao", "razao"]].round(1).to_string())
+        emitir(f"Razão média: {t['razao'].mean():.2f}")
+
+        # Mesma conta por estado (27 pontos; aba 3 do painel, "Comparar: Estados").
+        e6 = uf.merge(esc_idade_uf, on="sigla_uf", how="left")
+        e6["p344_mil"] = (e6["dispensacoes"] - e6["antimicrobianos"]) * 1000 / e6["populacao"]
+        e6["pct_60_mais"] = e6["pct_60_mais_uf"].astype(float)
+        e6["pct_sem_instrucao"] = e6["sem_instrucao_uf"].astype(float)
+        e6 = e6.dropna(subset=["renda_pc", "pct_60_mais", "pct_sem_instrucao"])
+        emitir()
+        emitir(f"Por estado (n={len(e6)}; per capita soma/soma; renda e escolaridade prontas do IBGE por UF):")
+        linhas_uf = [(nome, *(correlacao_multipla(e6, alvo, xs) for alvo in ["anti_mil", "p344_mil", "disp_mil"]))
+                     for nome, xs in MODELOS]
+        emitir(pd.DataFrame(linhas_uf, columns=["modelo", "antimicrobianos", "portaria_344", "todas"])
+               .round(3).to_string(index=False))
+        emitir(f"Portaria 344 x % sem instrução descontando a renda (UF): "
+               f"{spearman_parcial(e6, 'p344_mil', 'pct_sem_instrucao', 'renda_pc'):+.3f}")
+
+        if classes_344.empty:
+            emitir("agg_portaria344_municipio_classe vazia (make agregados-painel): tabela por classe não medida.")
+        else:
+            cl = classes_344.pivot_table(index="id_municipio", columns="classe", values="vendas", aggfunc="sum", fill_value=0)
+            bc = m6.merge(cl, left_on="id_municipio", right_index=True)
+            linhas_cl = []
+            for classe in cl.columns:
+                bc["_y"] = bc[classe] * 1000 / bc["populacao"]
+                linhas_cl.append((classe, int(bc[classe].sum()), 100 * bc[classe].sum() / bc[list(cl.columns)].sum().sum(),
+                                  correlacao_multipla(bc, "_y", MODELOS[0][1]), correlacao_multipla(bc, "_y", MODELOS[2][1]),
+                                  spearman_parcial(bc, "_y", "pct_sem_instrucao", "renda_pc")))
+            emitir()
+            emitir("Por classe da Portaria 344 (classificação do sql/17):")
+            emitir(pd.DataFrame(linhas_cl, columns=["classe", "vendas", "pct", "so_renda", "renda_idade_escolaridade",
+                                                    "sem_instrucao_descontando_renda"])
+                   .sort_values("vendas", ascending=False).round(3).to_string(index=False))
 
     os.makedirs(os.path.dirname(SAIDA), exist_ok=True)
     with open(SAIDA, "w", encoding="utf-8") as f:

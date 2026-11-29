@@ -17,6 +17,12 @@ documento registra o que foi medido, o que os números mostram e como reproduzir
   e cerca de dois terços desse efeito continuam depois de descontar a renda (0,56 bruto, 0,37
   descontando a renda). Por paciente, quem tem 80 anos ou mais recebe **4,3 vezes** mais
   antimicrobiano por habitante que uma criança de 5 a 14 anos.
+- **Cada tipo de remédio tem um motor diferente, e a escolaridade revela isso.** O SNGPC tem dois
+  grupos: antimicrobianos e os controlados da Portaria 344 (psicotrópicos). A renda explica bem os
+  antimicrobianos (0,72) e pouco os psicotrópicos (0,40). Somando a idade e a escolaridade dos
+  moradores (Censo 2022), os psicotrópicos sobem para **0,67**. Com a mesma renda, os municípios
+  com mais adultos sem estudo compram cerca de **2 vezes** mais psicotrópicos, em 20 de 20 UFs.
+  Ver seção 6 e a aba 3 do painel.
 - **A temperatura não explica o consumo de 2020.** A correlação nacional saiu positiva (meses
   quentes venderam mais), o contrário do que a hipótese da E3 previa, e é fraca dentro de cada
   UF. A queda de abril, causada pelo isolamento, coincide com o começo do frio, então 2020 não
@@ -34,6 +40,7 @@ documento registra o que foi medido, o que os números mostram e como reproduzir
 | Renda | Rendimento nominal médio mensal domiciliar per capita, Censo 2022 (SIDRA, tabela 10295) |
 | PIB | PIB a preços correntes 2020 (SIDRA, tabela 5938) dividido pela população 2020 (tabela 6579) |
 | Idade | População por faixa etária, Censo 2022; idade e sexo do paciente no SNGPC (só antimicrobianos) |
+| Escolaridade | % das pessoas de 25 anos ou mais sem instrução ou com fundamental incompleto, e com superior completo, Censo 2022 (SIDRA, tabela 10061) |
 | Coeficientes | **Spearman** (correlação de postos, robusta a valores extremos) e Pearson |
 | Leitura de \|r\| | Régua de Evans (1996): ≥ 0,8 muito forte; ≥ 0,6 forte; ≥ 0,4 moderada; ≥ 0,2 fraca; abaixo disso muito fraca |
 | Corte | Municípios com mais de 30 mil habitantes. Abaixo disso, poucas vendas viram taxas extremas. É o mesmo corte do painel |
@@ -94,7 +101,7 @@ respiratórias no inverno).
 
 Além do sentido errado, 2020 é um ano distorcido: a queda de abril vem do isolamento da
 pandemia, não do clima, e coincide com o começo do outono. Por isso este ano não permite
-afirmar se o clima influencia o consumo. A temperatura saiu do painel e dos modelos dbt na E4. A tabela `clima_mensal_uf` e o loader do INMET continuam no projeto para
+afirmar se o clima influencia o consumo. A temperatura saiu do painel e dos modelos analíticos do dbt na E4 (intermediate e marts; o staging `stg_clima_mensal_uf` continua, sem nenhum modelo que o use). A tabela `clima_mensal_uf` e o loader do INMET continuam no projeto para
 manter a carga reproduzível e o histórico da decisão.
 
 ## 3. Idade e sexo
@@ -148,7 +155,7 @@ o fator principal: descontando a idade, a correlação da renda com as dispensa�
 ### Estados comparados com a idade ajustada
 
 Um estado com mais idosos consumiria mais só por isso. Para comparar estados de forma justa, a
-aba 3 do painel calcula a taxa **ajustada pela idade** (padronização direta): a taxa que cada
+aba 4 do painel calcula a taxa **ajustada pela idade** (padronização direta): a taxa que cada
 estado teria se a população dele tivesse a mesma distribuição de idades do Brasil, ou seja, a
 média das suas taxas por faixa ponderada pela população nacional de cada faixa.
 
@@ -306,11 +313,115 @@ pouco mais para o esgoto: 0,17 nas dispensações e 0,24 nos antimicrobianos, ai
 trazer informação nova. O teste fica reproduzível na seção [5] da evidência, que lê as duas
 tabelas direto da API do IBGE.
 
-## 6. Limitações
+## 6. Escolaridade: o que explica cada tipo de remédio
+
+O saneamento não deu certo, então procuramos outro indicador do município, no mesmo espírito da
+sugestão da professora, que explicasse algo que a renda não explica. A resposta apareceu quando
+separamos os dois grupos de remédio que o SNGPC registra:
+
+- **antimicrobianos** (antibióticos e afins, RDC 20/2011): 72% das vendas;
+- **controlados da Portaria 344** (calmantes, antidepressivos, remédios para dormir,
+  anticonvulsivantes, opioides…), chamados aqui de **psicotrópicos**: 28% das vendas.
+
+As seções anteriores usam o total, que é dominado pelos antimicrobianos. Separados, os dois
+grupos se comportam de formas diferentes.
+
+**Fonte.** Censo 2022, tabela 10061 do SIDRA: % das pessoas de 25 anos ou mais **sem instrução ou
+com fundamental incompleto**, e com **superior completo**, por município. Carregada em
+`ibge_escolaridade_municipio` pelo mesmo loader da renda, com 99,1% de cobertura (5.040 de 5.088
+municípios com venda).
+
+**Como foi medido.** Municípios com mais de 30 mil habitantes, sem os 16 de dado suspeito
+(n = 1.118). A medida é a **correlação múltipla em postos**: o quanto os fatores, juntos,
+acompanham o consumo dos municípios. Com um fator só, é o próprio Spearman.
+
+| Fatores | Antimicrobianos | Psicotrópicos (Portaria 344) |
+|---|---|---|
+| Só a renda | **0,72** (forte) | 0,40 (moderada) |
+| Renda + idade (% 60+) | 0,75 | 0,52 |
+| Renda + idade + escolaridade | 0,76 | **0,67** (forte) |
+
+- **Antibiótico segue a renda.** A renda sozinha já explica os antimicrobianos, e idade e
+  escolaridade quase não acrescentam (0,72 → 0,76).
+- **Psicotrópico segue a população.** A renda explica pouco (0,40). A idade acrescenta, e a
+  escolaridade acrescenta mais ainda (0,52 → 0,67), chegando ao nível da renda nos antibióticos.
+- **O sinal é o contrário do que se esperaria olhando o bruto.** Sem descontar nada, a correlação
+  entre psicotrópicos e % de adultos sem instrução é zero (+0,01), porque os municípios com menos
+  estudo costumam ser mais pobres. **Com a mesma renda**, ela vira **+0,56**, e é positiva dentro
+  de **20 das 20 UFs** com municípios suficientes (mediana 0,45).
+
+**Por estado** (27 pontos; consumo por soma/soma; renda e escolaridade da UF prontas do IBGE,
+`ibge_escolaridade_uf`), o padrão é o mesmo e ainda mais forte:
+
+| Fatores | Antimicrobianos | Psicotrópicos (Portaria 344) |
+|---|---|---|
+| Só a renda | 0,68 | 0,52 |
+| Renda + idade | 0,69 | 0,65 |
+| Renda + idade + escolaridade | 0,73 | **0,79** |
+
+Descontando a renda, psicotrópicos × % de adultos sem instrução dá **+0,68** entre os estados.
+Entre os estados de renda alta, DF, SP e RJ têm poucos adultos sem estudo e compram poucos
+psicotrópicos (18, 72 e 44 por 1.000 hab); SC, RS e PR têm mais adultos sem estudo e compram
+muito (168, 160 e 138). Com 27 pontos os valores oscilam mais do que entre municípios.
+
+**No mapa.** Comparar o mapa dos psicotrópicos com o mapa cru da escolaridade não funciona: o % de
+adultos sem estudo anda com a pobreza (−0,78 com a renda) e escurece o Nordeste inteiro, que
+compra pouco psicotrópico por falta de renda. Por isso a aba 3 mede **os dois contra o esperado
+pela renda**, com a mesma reta em log10(renda): psicotrópicos acima ou abaixo do esperado, e
+adultos sem estudo acima ou abaixo do esperado. Os dois mapas ficam parecidos (correlação de 0,74
+entre estados e 0,56 entre municípios, calculada pelo painel): AM, RR, AP, SP, RJ e DF em azul
+nos dois; MG, RS, RO e PB em vermelho nos dois.
+
+**Mesma renda, escolaridade diferente.** Os municípios foram divididos em quatro faixas de
+renda. Em cada uma, comparamos o terço com menos adultos sem instrução com o terço com mais
+(psicotrópicos por 1.000 hab, mediana):
+
+| Faixa de renda (renda típica) | Poucos adultos sem estudo | Muitos adultos sem estudo | Razão |
+|---|---|---|---|
+| 1ª, mais pobres (R$ 750) | 63 | 76 | 1,2× |
+| 2ª (R$ 1.134) | 63 | 134 | 2,1× |
+| 3ª (R$ 1.568) | 99 | 203 | 2,1× |
+| 4ª, mais ricos (R$ 1.973) | 69 | 203 | 2,9× |
+
+Em média, com a mesma renda, os municípios com mais adultos sem estudo compram **2,1 vezes** mais
+psicotrópicos por pessoa. Isso não aparece só com a renda.
+
+**Por classe** (classificação pelo princípio ativo, `sql/17`):
+
+| Classe | % dos psicotrópicos | Só a renda | Renda + idade + escolaridade |
+|---|---|---|---|
+| Antidepressivos | 29% | 0,40 | 0,69 |
+| Calmantes e indutores do sono | 16% | 0,24 | 0,64 |
+| Anticonvulsivantes e estabilizadores do humor | 15% | 0,27 | 0,61 |
+| Antipsicóticos | 10% | 0,11 | 0,61 |
+| Opioides | 8% | 0,47 | 0,66 |
+| Remédios para demência | 3% | 0,38 | 0,68 |
+| Emagrecedores e estimulantes | 2% | 0,66 | 0,74 |
+| Outros controlados | 16% | 0,66 | 0,76 |
+
+**Leitura e cuidados.**
+
+- O efeito aparece **em todas as classes**, inclusive opioides e remédios para demência. Se fosse
+  só o uso de calmante como substituto de psicoterapia, apareceria nos calmantes e
+  antidepressivos e não no resto. Por isso **o número é sólido, mas o porquê é hipótese**. A
+  explicação mais provável é o perfil das cidades médias do interior: população menos
+  escolarizada, menos acesso a psicólogo e psiquiatra, mais receita de uso contínuo renovada na
+  atenção básica.
+- Os emagrecedores e estimulantes (sibutramina, metilfenidato) seguem a renda como os
+  antibióticos (0,66): são comprados por quem pode pagar.
+- **Para os antimicrobianos, a escolaridade repete a renda.** O % com superior completo tem
+  correlação de 0,91 com a renda nesses municípios. É por isso que ela não entrou como terceira
+  medida de riqueza na aba 2.
+- As vendas são de 2020; renda, idade e escolaridade, do Censo 2022.
+
+**Onde está.** Aba 3 do painel ("O que explica cada remédio") e seção [6] da evidência. Os números
+desta seção saem do script e do painel com as mesmas regras.
+
+## 7. Limitações
 
 - **Correlação não é causa.** A renda anda junto com urbanização, número de farmácias e de
   médicos, que não foram medidos.
-- **Anos diferentes.** As vendas são de 2020; a renda e a população por faixa etária são do Censo
+- **Anos diferentes.** As vendas são de 2020; a renda, a escolaridade e a população por faixa etária são do Censo
   2022. Ambas mudam devagar e servem como perfil do município, mas não são do mesmo ano.
 - **O SNGPC não vê o SUS.** Onde a rede pública é forte, o consumo real é subestimado.
 - **Reta com 27 pontos.** No nível de estado, o mapa serve para ordenar e priorizar, não para
@@ -322,7 +433,7 @@ tabelas direto da API do IBGE.
   ficam cinza no mapa, mas continuam na correlação, para os números deste documento valerem. O
   corte de 10 por 1.000 é uma escolha da squad, e vale confirmar esses casos com a Anvisa.
 - **48 municípios sem código IBGE.** O nome no SNGPC não casou com o do IBGE; ficam sem
-  população, renda e PIB, e fora das taxas.
+  população, renda, escolaridade e PIB, e fora das taxas.
 - **Saneamento por domicílio, não por qualidade do serviço.** O Censo diz se o domicílio está
   ligado à rede, não se o esgoto é tratado nem se a água falta. Indicadores de tratamento
   (SNIS/SINISA) poderiam se comportar diferente, mas não têm API estável e cobrem os municípios
@@ -331,13 +442,13 @@ tabelas direto da API do IBGE.
 ## Como reproduzir
 
 ```bash
-make carga-socioeconomico   # PIB e renda do IBGE (idempotente)
+make carga-socioeconomico   # PIB, renda e escolaridade do IBGE (idempotente)
+make agregados-painel       # agregados das seções 3 (UF, faixa e sexo) e 6 (classes da Portaria 344)
 make correlacao             # gera docs/evidencias/correlacao_socioeconomica.txt
-make agregados-painel       # agregado por UF, faixa e sexo usado na seção 3
-make dashboard              # abas 2 e 3 do painel, em http://localhost:8501
+make dashboard              # abas 2 a 4 do painel, em http://localhost:8501
 ```
 
-O script `scripts/correlacao_socioeconomica.py` calcula as seções 1, 2 e 5 (o saneamento é lido da API
-do IBGE durante a execução, sem gravar no banco). A correlação
-descontando a renda (seção 3) e o mapa (seção 4) são calculados pelo painel
-(`src/dashboard/app.py`), abas 2 e 3, com as mesmas regras.
+O script `scripts/correlacao_socioeconomica.py` calcula as seções 1, 2, 5 e 6 (o saneamento é
+lido da API do IBGE durante a execução, sem gravar no banco). A correlação descontando a renda
+(seção 3) e o mapa (seção 4) são calculados pelo painel (`src/dashboard/app.py`), abas 2 e 4, com
+as mesmas regras.

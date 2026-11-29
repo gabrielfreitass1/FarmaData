@@ -1,7 +1,8 @@
 """Painel Analítico FarmaData — Inteligência de Dispensação de Medicamentos.
 
 Responde à pergunta central de gestão formulada na E1 e revista na E4:
-Análise territorial, per capita (IBGE), fatores socioeconômicos (PIB e renda, IBGE)
+Análise territorial, per capita (IBGE), fatores socioeconômicos (PIB, renda e escolaridade, IBGE), o que explica
+cada tipo de remédio (antimicrobianos x psicotrópicos, com idade e escolaridade do Censo 2022)
 e perfil etário e por sexo do paciente, com mapa de calor por estado (SNGPC + Censo 2022)
 e clínica (CID-10). A sazonalidade climática (INMET)
 saiu na E4: a correlação com temperatura não se sustentou em 2020 (docs/CORRELACOES.md).
@@ -135,18 +136,24 @@ def carregar_indicadores_socioeconomicos():
     if engine:
         try:
             sql_municipio = """
-            SELECT mu.id_municipio, mu.codigo_ibge, uf.regiao, pib.pib_mil_reais, r.renda_media_per_capita
+            SELECT mu.id_municipio, mu.codigo_ibge, uf.regiao, pib.pib_mil_reais, r.renda_media_per_capita,
+                   e.pct_sem_instrucao, e.pct_superior
             FROM municipio mu
             JOIN unidade_federativa uf ON uf.sigla = mu.sigla_uf
             LEFT JOIN ibge_pib_municipio pib ON pib.id_municipio = mu.id_municipio AND pib.ano = :ano
             LEFT JOIN ibge_renda_municipio r ON r.id_municipio = mu.id_municipio
-                   AND r.ano = (SELECT max(ano) FROM ibge_renda_municipio);
+                   AND r.ano = (SELECT max(ano) FROM ibge_renda_municipio)
+            LEFT JOIN ibge_escolaridade_municipio e ON e.id_municipio = mu.id_municipio
+                   AND e.ano = (SELECT max(ano) FROM ibge_escolaridade_municipio);
             """
             sql_uf = """
-            SELECT u.sigla AS sigla_uf, u.codigo_ibge AS codigo_uf, r.renda_media_per_capita AS renda_uf
+            SELECT u.sigla AS sigla_uf, u.codigo_ibge AS codigo_uf, r.renda_media_per_capita AS renda_uf,
+                   e.pct_sem_instrucao AS sem_instrucao_uf, e.pct_superior AS superior_uf
             FROM unidade_federativa u
             LEFT JOIN ibge_renda_uf r ON r.sigla_uf = u.sigla
-                   AND r.ano = (SELECT max(ano) FROM ibge_renda_uf);
+                   AND r.ano = (SELECT max(ano) FROM ibge_renda_uf)
+            LEFT JOIN ibge_escolaridade_uf e ON e.sigla_uf = u.sigla
+                   AND e.ano = (SELECT max(ano) FROM ibge_escolaridade_uf);
             """
             mun = pd.read_sql(text(sql_municipio), engine, params={"ano": ANO_RECORTE})
             uf = pd.read_sql(text(sql_uf), engine)
@@ -172,12 +179,17 @@ def mock_socioeconomico(df_vendas):
     mun["renda_media_per_capita"] = [2900, 2600, 2300, 2400, 2500, 2700, 2100, 2350, 2200,
                                      3100, 2450, 2150, 2250, 2050, 1950][: len(mun)]
     mun["pib_mil_reais"] = mun["populacao"] * mun["renda_media_per_capita"] * 0.02
-    uf = (mun.groupby("sigla_uf")["renda_media_per_capita"].mean()
-          .rename("renda_uf").reset_index())
+    # Escolaridade simulada: mais superior onde a renda é maior, na ordem de grandeza do Censo 2022.
+    mun["pct_superior"] = (mun["renda_media_per_capita"] / 100).round(1)
+    mun["pct_sem_instrucao"] = (60 - mun["pct_superior"]).round(1)
+    uf = (mun.groupby("sigla_uf")[["renda_media_per_capita", "pct_sem_instrucao", "pct_superior"]].mean()
+          .rename(columns={"renda_media_per_capita": "renda_uf", "pct_sem_instrucao": "sem_instrucao_uf",
+                           "pct_superior": "superior_uf"}).reset_index())
     # Sem banco não há código IBGE: o mapa da aba 2 mostra um aviso em vez de desenhar.
     mun["codigo_ibge"] = np.nan
     uf["codigo_uf"] = np.nan
-    return mun[["id_municipio", "codigo_ibge", "regiao", "pib_mil_reais", "renda_media_per_capita"]], uf
+    return mun[["id_municipio", "codigo_ibge", "regiao", "pib_mil_reais", "renda_media_per_capita",
+                "pct_sem_instrucao", "pct_superior"]], uf
 
 
 DIR_MALHAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "geo")
@@ -225,7 +237,8 @@ def spearman(x, y):
 def leitura_correlacao(r):
     if r is None or pd.isna(r):
         return "Sem dados suficientes"
-    a = abs(r)
+    # Classifica o valor como ele aparece na tela (2 casas), para 0,399 não sair "0,40 (fraca)".
+    a = round(abs(r), 2)
     # Régua de Evans (1996): >= 0,8 muito forte; >= 0,6 forte; >= 0,4 moderada; >= 0,2 fraca.
     nivel = ("muito forte" if a >= 0.8 else "forte" if a >= 0.6 else "moderada" if a >= 0.4
              else "fraca" if a >= 0.2 else "muito fraca")
@@ -373,6 +386,30 @@ def taxa_por_faixa(vendas, pop):
     return (v * 1000 / p).reindex(FAIXAS)
 
 
+@st.cache_data(ttl=3600)
+def carregar_portaria344_classes():
+    # Vendas dos controlados da Portaria 344 por município e classe (sql/17, make agregados-painel).
+    # Sem a view (ou vazia), a aba 3 mostra o resto e avisa que a tabela por classe falta.
+    if engine:
+        try:
+            df = pd.read_sql(text("SELECT id_municipio, classe, vendas FROM agg_portaria344_municipio_classe"), engine)
+            return (df, None) if len(df) else (None, "agg_portaria344_municipio_classe vazia: rode make agregados-painel")
+        except Exception as e:
+            return None, str(e)
+    return None, db_conn_error or "Banco de dados inacessível"
+
+
+def correlacao_multipla(df, y, xs):
+    # Quanto os fatores xs, juntos, acompanham y: correlação entre os postos de y e o que uma
+    # regressão linear dos postos de xs prevê. Com um fator só, é o próprio Spearman (em módulo).
+    r = df[[y] + xs].dropna().rank()
+    if len(r) < 10:
+        return float("nan")
+    X = np.column_stack([np.ones(len(r))] + [r[x].values for x in xs])
+    previsto = X @ np.linalg.lstsq(X, r[y].values, rcond=None)[0]
+    return float(np.corrcoef(previsto, r[y].values)[0, 1])
+
+
 def spearman_parcial(y, x, z):
     # Spearman de y com x depois de tirar de ambos o que z explica (resíduos dos postos).
     # Responde: em municípios de mesma renda (z), a idade (x) ainda acompanha o consumo (y)?
@@ -399,7 +436,7 @@ ORDEM_REGIAO = ["Norte", "Nordeste", "Centro-Oeste", "Sudeste", "Sul"]
 st.title("💊 FarmaData — Inteligência Analítica de Dispensação")
 st.markdown(
     "> **Pergunta Central:** *Quais classes terapêuticas e municípios concentram a demanda, e de que forma "
-    "indicadores demográficos per capita (IBGE), fatores socioeconômicos (PIB e renda, IBGE) e diagnósticos clínicos (CID-10) "
+    "indicadores demográficos per capita (IBGE), fatores socioeconômicos (PIB, renda e escolaridade, IBGE) e diagnósticos clínicos (CID-10) "
     "explicam as diferenças de consumo entre municípios e estados?*"
 )
 
@@ -414,11 +451,12 @@ ufs_disponiveis = ["TODAS"] + sorted(list(df_per_capita["sigla_uf"].unique()))
 uf_filtro = st.sidebar.selectbox("Filtrar por Unidade Federativa (UF):", ufs_disponiveis)
 
 # Abas temáticas
-tab1, tab2, tab3, tab4 = st.tabs([
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "📍 1. Territorial & Per Capita (IBGE)",
     "💰 2. Renda e consumo",
-    "🧓 3. Idade e sexo",
-    "🩺 4. Diagnósticos (CID-10)",
+    "🧠 3. O que explica cada remédio",
+    "🧓 4. Idade e sexo",
+    "🩺 5. Diagnósticos (CID-10)",
 ])
 
 # -----------------------------------------------------------------------------
@@ -498,7 +536,7 @@ with tab1:
     )
 
 # -----------------------------------------------------------------------------
-# Peças comuns das abas 2, 3 e 4
+# Peças comuns das abas 2 a 5
 # Todas seguem o mesmo roteiro: pergunta (título) -> resposta em uma frase -> números
 # grandes -> gráfico principal -> mapa -> "Ver detalhes" (técnico, fechado por padrão).
 # Cores com um significado só no painel inteiro: vermelho = acima, azul = abaixo.
@@ -819,9 +857,352 @@ with tab2:
             )
 
 # -----------------------------------------------------------------------------
-# ABA 3: Quem recebe mais antimicrobiano?
+# ABA 3: O que explica cada tipo de remédio?
+# O SNGPC tem dois grupos: antimicrobianos (RDC 20/2011) e os controlados da Portaria 344
+# (psicotrópicos e afins). A renda explica bem o primeiro e pouco o segundo; a idade e a
+# escolaridade dos moradores (Censo 2022) explicam o segundo. docs/CORRELACOES.md, seção 6.
 # -----------------------------------------------------------------------------
+TIPOS = {"anti_mil": "Antimicrobianos", "p344_mil": "Psicotrópicos (Portaria 344)"}
+MODELOS = [
+    ("Só a renda", ["renda_pc"]),
+    ("Renda + idade", ["renda_pc", "pct_60_mais"]),
+    ("Renda + idade + escolaridade", ["renda_pc", "pct_60_mais", "pct_sem_instrucao"]),
+]
+# Abaixo disso, separar três fatores ao mesmo tempo fica instável: a aba mostra o Brasil.
+MIN_MUNICIPIOS_RECORTE = 30
+GRUPOS_INSTRUCAO = ["Poucos adultos sem estudo", "Muitos adultos sem estudo"]
+FAIXAS_RENDA = ["1ª (mais pobres)", "2ª", "3ª", "4ª (mais ricos)"]
+
+
+def num(v, casas=2):
+    return "—" if pd.isna(v) else f"{v:.{casas}f}".replace(".", ",")
+
+
 with tab3:
+    st.subheader("O que explica cada tipo de remédio?")
+    _, df_pop_faixa3, df_mun_idade3, is_mock_idade3, err_idade3 = carregar_perfil_etario()
+    if is_mock1 or is_mock2 or is_mock_idade3:
+        _, df_pop_faixa3, df_mun_idade3 = mock_perfil_etario(df_per_capita)
+        aviso_demonstracao(err2 or err_idade3 or err1)
+    nivel3 = st.radio("Comparar", ["Municípios", "Estados"], horizontal=True, key="nivel_motor")
+
+    base3 = df_per_capita.merge(df_mun_socio, on="id_municipio", how="left")
+    base3 = base3[base3["populacao"].fillna(0) > 0].copy()
+    for c in ["renda_media_per_capita", "pct_sem_instrucao", "pct_superior"]:
+        base3[c] = pd.to_numeric(base3[c], errors="coerce")
+
+    if nivel3 == "Municípios":
+        motor = base3.merge(df_mun_idade3, on="id_municipio", how="left")
+        motor = motor[motor["populacao"] > POP_MIN_PER_CAPITA].copy()
+        motor["pct_60_mais"] = pd.to_numeric(motor["pct_60_mais"], errors="coerce")
+        motor["renda_pc"] = motor["renda_media_per_capita"]
+        motor["disp_mil"] = motor["dispensacoes"] * 1000 / motor["populacao"]
+        # Dado suspeito (provável falha de envio ao SNGPC, ver MIN_VENDAS_POR_MIL) sai da conta.
+        motor = motor[motor["disp_mil"] >= MIN_VENDAS_POR_MIL]
+        motor["nome"] = motor["nome_municipio"] + " (" + motor["sigla_uf"] + ")"
+        motor["codigo"] = motor["codigo_ibge"]
+    else:
+        # Estados: per capita = soma/soma; renda e escolaridade prontas do IBGE por UF (% não se soma);
+        # % de 60+ da UF a partir da população por faixa do Censo 2022.
+        motor = base3.groupby(["sigla_uf", "regiao"], as_index=False)[
+            ["dispensacoes", "antimicrobianos", "populacao"]].sum()
+        motor = motor.merge(df_uf_renda, on="sigla_uf", how="left")
+        idosos = df_pop_faixa3.assign(idoso=df_pop_faixa3["faixa"].isin(["60-69", "70-79", "80+"]))
+        pct60 = (idosos[idosos["idoso"]].groupby("sigla_uf")["populacao"].sum()
+                 / idosos.groupby("sigla_uf")["populacao"].sum() * 100).rename("pct_60_mais")
+        motor = motor.merge(pct60, on="sigla_uf", how="left")
+        motor["renda_pc"] = pd.to_numeric(motor["renda_uf"], errors="coerce")
+        motor["pct_sem_instrucao"] = pd.to_numeric(motor["sem_instrucao_uf"], errors="coerce")
+        motor["pct_superior"] = pd.to_numeric(motor["superior_uf"], errors="coerce")
+        motor["disp_mil"] = motor["dispensacoes"] * 1000 / motor["populacao"]
+        motor["nome"] = motor["sigla_uf"]
+        motor["codigo"] = motor["codigo_uf"]
+    motor["anti_mil"] = motor["antimicrobianos"] * 1000 / motor["populacao"]
+    motor["p344_mil"] = (motor["dispensacoes"] - motor["antimicrobianos"]) * 1000 / motor["populacao"]
+    motor = motor.dropna(subset=["renda_pc", "pct_60_mais", "pct_sem_instrucao"])
+    motor = motor[motor["renda_pc"] > 0]
+
+    recorte, em_uf = motor, False
+    if nivel3 == "Estados":
+        onde3 = "Entre os estados brasileiros"
+        aviso_filtro("Os 27 estados aparecem e o escolhido ganha contorno amarelo.")
+    else:
+        if uf_filtro != "TODAS":
+            no_uf = motor[motor["sigla_uf"] == uf_filtro]
+            if len(no_uf) >= MIN_MUNICIPIOS_RECORTE:
+                recorte, em_uf = no_uf, True
+                aviso_filtro()
+            else:
+                st.markdown(f"📍 {uf_filtro} tem {len(no_uf)} municípios com mais de {POP_MIN_PER_CAPITA // 1000} mil "
+                            "habitantes, poucos para separar renda, idade e escolaridade ao mesmo tempo: aqui aparece "
+                            "**o Brasil inteiro**. Para ver o estado, escolha **Comparar: Estados**.")
+        onde3 = f"Entre os municípios de {uf_filtro}" if em_uf else "Entre os municípios brasileiros"
+
+    if len(recorte) < 10:
+        st.info("Poucos locais com renda, idade e escolaridade para comparar.")
+    else:
+        r = {tipo: [correlacao_multipla(recorte, tipo, xs) for _, xs in MODELOS] for tipo in TIPOS}
+        ra, rp = r["anti_mil"], r["p344_mil"]
+
+        # A frase só afirma o que os números do recorte sustentam (num estado pode não valer).
+        nivel_r = lambda v: leitura_correlacao(v).split(":")[0].replace("Correlação ", "")
+        renda_segue_anti = ra[0] >= 0.4 and ra[0] - rp[0] >= 0.15
+        populacao_segue_p344 = rp[2] - rp[0] >= 0.1
+        if renda_segue_anti and populacao_segue_p344:
+            titulo = "Antibiótico segue o dinheiro; psicotrópico segue quem é a população."
+        elif populacao_segue_p344:
+            titulo = "Psicotrópico segue quem é a população."
+        else:
+            titulo = "Neste recorte, os dois tipos de remédio se parecem."
+        frase = (f"**{titulo}** {onde3}, a renda acompanha a venda de antimicrobianos em {num(ra[0])} "
+                 f"({nivel_r(ra[0])}) e a de psicotrópicos em {num(rp[0])} ({nivel_r(rp[0])}).")
+        if populacao_segue_p344:
+            frase += (f" Para os psicotrópicos, somar a idade e a escolaridade dos moradores leva a **{num(rp[2])}**: "
+                      "com a mesma renda, onde há mais adultos sem estudo se vende mais calmante, antidepressivo e "
+                      "remédio para dormir.")
+        st.markdown(frase)
+
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Antimicrobianos: só a renda", num(ra[0]), nivel_r(ra[0]), delta_color="off",
+                  help="0 = a renda não acompanha a venda; 1 = acompanha perfeitamente.")
+        k2.metric("Psicotrópicos: só a renda", num(rp[0]), nivel_r(rp[0]), delta_color="off")
+        k3.metric("Psicotrópicos: renda + idade + escolaridade", num(rp[2]),
+                  f"+{num(rp[2] - rp[0])} sobre só a renda", delta_color="off")
+
+        # 1. Quanto cada fator explica
+        st.markdown("#### 1. Quanto cada fator explica")
+        barras = pd.DataFrame([(TIPOS[t], nome, v) for t in TIPOS for (nome, _), v in zip(MODELOS, r[t])],
+                              columns=["tipo", "modelo", "r"])
+        fig_mod = px.bar(
+            barras, x="modelo", y="r", color="tipo", barmode="group", text=barras["r"].map(num),
+            color_discrete_map={TIPOS["anti_mil"]: COR_1, TIPOS["p344_mil"]: COR_2},
+            labels={"modelo": "", "r": "Quanto explica (0 a 1)", "tipo": ""},
+        )
+        fig_mod.update_traces(textposition="outside", marker=dict(cornerradius=4), cliponaxis=False)
+        fig_mod.update_layout(height=380, yaxis=dict(range=[0, 1.05]), bargap=0.3,
+                              legend=dict(orientation="h", y=1.15, x=0))
+        st.plotly_chart(fig_mod, use_container_width=True, key="motor_barras")
+        st.caption(
+            f"Cada barra mostra o quanto os fatores, juntos, acompanham o consumo dos {nivel3.lower()} "
+            "(0 = nada, 1 = tudo). A barra azul quase não muda: a renda já explica os antimicrobianos. A laranja "
+            "sobe: para os psicotrópicos, a idade e a escolaridade acrescentam o que a renda não explica."
+            + (" Com só 27 estados, os valores oscilam mais que entre municípios." if nivel3 == "Estados" else "")
+        )
+
+        if nivel3 == "Municípios":
+            # Mesma renda, escolaridade diferente: 4 faixas de renda; em cada uma, o terço com menos
+            # e o terço com mais adultos sem estudo.
+            q = recorte.copy()
+            q["faixa_renda"] = pd.qcut(q["renda_pc"].rank(method="first"), 4, labels=False)
+            q["pos_instr"] = q.groupby("faixa_renda")["pct_sem_instrucao"].rank(pct=True)
+            q["grupo"] = np.select([q["pos_instr"] <= 1 / 3, q["pos_instr"] > 2 / 3], GRUPOS_INSTRUCAO, "meio")
+            renda_faixa = q.groupby("faixa_renda")["renda_pc"].median()
+            comp = (q[q["grupo"] != "meio"].groupby(["faixa_renda", "grupo"], as_index=False)
+                    .agg(p344=("p344_mil", "median"), n=("p344_mil", "size")))
+            comp["faixa"] = comp["faixa_renda"].map(
+                lambda f: f"{FAIXAS_RENDA[f]}<br>renda típica R$ {fmt_int(renda_faixa[f])}")
+            piv = comp.pivot(index="faixa_renda", columns="grupo", values="p344")
+            razao = (piv[GRUPOS_INSTRUCAO[1]] / piv[GRUPOS_INSTRUCAO[0]]).mean() if piv.shape[1] == 2 else float("nan")
+            k4.metric("Mesma renda, mais adultos sem estudo", f"{num(razao, 1)}×",
+                      "psicotrópicos por pessoa (média das 4 faixas)", delta_color="off")
+
+            st.markdown("#### 2. Mesma renda, escolaridade diferente")
+            ordem_faixas = [comp.loc[comp["faixa_renda"] == f, "faixa"].iloc[0] for f in sorted(comp["faixa_renda"].unique())]
+            fig_q = px.bar(
+                comp, x="faixa", y="p344", color="grupo", barmode="group", text=comp["p344"].round(0).astype(int),
+                category_orders={"grupo": GRUPOS_INSTRUCAO, "faixa": ordem_faixas},
+                color_discrete_map={GRUPOS_INSTRUCAO[0]: "#84b9f3", GRUPOS_INSTRUCAO[1]: "#0f4a96"},
+                hover_data={"n": True, "faixa": False},
+                labels={"faixa": "Faixa de renda dos municípios", "p344": "Psicotrópicos por 1.000 hab (mediana)",
+                        "grupo": "", "n": "Municípios"},
+            )
+            fig_q.update_traces(textposition="outside", marker=dict(cornerradius=4), cliponaxis=False)
+            fig_q.update_layout(height=400, bargap=0.25, legend=dict(orientation="h", y=1.15, x=0))
+            st.plotly_chart(fig_q, use_container_width=True, key="motor_faixas")
+            st.caption(
+                "Os municípios foram divididos em 4 faixas de renda. Dentro de cada faixa, as barras comparam o terço "
+                "com menos adultos sem estudo (claro) com o terço com mais (escuro). A renda é parecida dentro da "
+                "faixa, e mesmo assim o consumo de psicotrópicos muda com a escolaridade."
+            )
+        else:
+            r_par = spearman_parcial(recorte["p344_mil"], recorte["pct_sem_instrucao"], recorte["renda_pc"])
+            k4.metric("Escolaridade × psicotrópicos, descontando a renda", num(r_par), nivel_r(r_par),
+                      delta_color="off", help="Entre estados de renda parecida, os com mais adultos sem estudo "
+                                              "compram mais psicotrópicos?")
+
+            st.markdown("#### 2. Estados: adultos sem estudo × psicotrópicos")
+            est = recorte.copy()
+            est["renda_grupo"] = pd.qcut(est["renda_pc"].rank(method="first"), 3,
+                                         labels=["Renda baixa", "Renda média", "Renda alta"])
+            fig_est = px.scatter(
+                est, x="pct_sem_instrucao", y="p344_mil", color="renda_grupo", text="sigla_uf",
+                category_orders={"renda_grupo": ["Renda baixa", "Renda média", "Renda alta"]},
+                color_discrete_sequence=[COR_1, COR_2, COR_3],
+                hover_data={"renda_pc": ":,.0f", "pct_60_mais": ":.1f", "renda_grupo": False, "sigla_uf": False},
+                labels={"pct_sem_instrucao": "% dos adultos (25+) sem instrução ou com fundamental incompleto",
+                        "p344_mil": "Psicotrópicos por 1.000 hab", "renda_grupo": "Renda (terços dos estados)",
+                        "renda_pc": "Renda por pessoa (R$)", "pct_60_mais": "% com 60+ anos"},
+            )
+            fig_est.update_traces(textposition="top center",
+                                  marker=dict(size=12, line=dict(width=1, color="white")))
+            if uf_filtro != "TODAS":
+                for tr in fig_est.data:
+                    sel = [s == uf_filtro for s in tr.text]
+                    tr.marker.line = dict(width=[3 if s else 1 for s in sel],
+                                          color=[COR_DESTAQUE if s else "white" for s in sel])
+            fig_est.update_layout(height=460, legend=dict(orientation="h", y=1.1, x=0))
+            st.plotly_chart(fig_est, use_container_width=True, key="motor_estados")
+            st.caption(
+                "Compare estados da mesma cor (renda parecida): os que estão mais à direita, com mais adultos sem "
+                "estudo, tendem a ficar mais altos. Ex.: DF, SP e RJ têm renda alta e poucos adultos sem estudo, e "
+                "compram poucos psicotrópicos; SC, RS e PR têm renda alta e mais adultos sem estudo, e compram muito."
+            )
+
+        # 3. O mapa
+        st.markdown("#### 3. Onde se compra mais psicotrópico do que a renda explica")
+        st.markdown(
+            ":red[**Vermelho**] = compra **mais** psicotrópico do que a renda explica; "
+            ":blue[**azul**] = compra **menos**. Compare com o mapa da escolaridade em 'Ver detalhes'."
+        )
+        mp = recorte.copy()
+        b_p, a_p = np.polyfit(np.log10(mp["renda_pc"]), mp["p344_mil"], 1)
+        mp["esperado"] = a_p + b_p * np.log10(mp["renda_pc"])
+        mp["desvio"] = (mp["p344_mil"] / mp["esperado"].where(mp["esperado"] > 0) - 1) * 100
+        malha3 = carregar_malha("municipio" if nivel3 == "Municípios" else "UF")
+        if malha3 is None:
+            st.info("Malhas do IBGE não encontradas em data/geo: rode `make malhas`.")
+        elif mp["codigo"].isna().all():
+            st.info("Mapa indisponível no modo demonstração (sem código IBGE).")
+        else:
+            mp = mp.dropna(subset=["codigo", "desvio"])
+            mp["codigo"] = mp["codigo"].astype(int).astype(str)
+            mp["texto"] = [
+                f"<b>{x['nome']}</b><br><b>{texto_pct(x['desvio'], 'do esperado')}</b>"
+                f"<br>Psicotrópicos: {x['p344_mil']:.0f} por 1.000 hab (esperado pela renda: {x['esperado']:.0f})"
+                f"<br>Adultos sem estudo: {x['pct_sem_instrucao']:.0f}%<br>Renda: R$ {fmt_int(x['renda_pc'])}"
+                for _, x in mp.iterrows()
+            ]
+            cinza3, sel3 = None, None
+            if nivel3 == "Municípios":
+                ids3 = [f["id"] for f in malha3["features"]]
+                if em_uf:
+                    cod_uf3 = df_uf_renda.loc[df_uf_renda["sigla_uf"] == uf_filtro, "codigo_uf"]
+                    if len(cod_uf3) and pd.notna(cod_uf3.iloc[0]):
+                        ids3 = [i for i in ids3 if i[:2] == str(int(cod_uf3.iloc[0]))]
+                cinza3 = sorted(set(ids3) - set(mp["codigo"]))
+            else:
+                sel3 = mp["sigla_uf"].eq(uf_filtro).values
+            lim3 = float(np.nanpercentile(mp["desvio"].abs(), 95)) or 1.0
+            st.plotly_chart(figura_mapa(malha3, mp, "desvio", ESCALA_DIVERGENTE, dict(zmin=-lim3, zmax=lim3, zmid=0),
+                                        barra_em_palavras(lim3, "do esperado"), cinza=cinza3, selecionado=sel3),
+                            use_container_width=True, key="mapa_p344")
+            st.caption("Passe o mouse para ver o consumo, o esperado e a escolaridade."
+                       + (f" Em cinza: municípios com até {POP_MIN_PER_CAPITA // 1000} mil habitantes, sem dado do "
+                          "IBGE ou com dado suspeito." if nivel3 == "Municípios" else ""))
+
+            # A escolaridade crua é quase um mapa da pobreza (anda com a renda). Para comparar com o
+            # mapa da esquerda, que já desconta a renda, ela também é medida contra o esperado pela
+            # renda: mesma reta em log10(renda), mesmo vermelho/azul.
+            b_e, a_e = np.polyfit(np.log10(mp["renda_pc"]), mp["pct_sem_instrucao"], 1)
+            esc = mp.assign(esperado_instr=a_e + b_e * np.log10(mp["renda_pc"]))
+            esc["desvio_instr"] = (esc["pct_sem_instrucao"] / esc["esperado_instr"].where(esc["esperado_instr"] > 0) - 1) * 100
+            esc["texto"] = [
+                f"<b>{x['nome']}</b><br><b>{texto_pct(x['desvio_instr'], 'do esperado')}</b>"
+                f"<br>Adultos sem estudo: {x['pct_sem_instrucao']:.0f}% (esperado pela renda: {x['esperado_instr']:.0f}%)"
+                f"<br>Renda: R$ {fmt_int(x['renda_pc'])}"
+                for _, x in esc.iterrows()
+            ]
+            lim_e = float(np.nanpercentile(esc["desvio_instr"].abs(), 95)) or 1.0
+            r_mapas = spearman(esc["desvio"], esc["desvio_instr"])
+            with st.expander("Ver detalhes: o mapa ao lado do mapa da escolaridade"):
+                st.markdown(
+                    "Os dois mapas descontam a renda: cada local é comparado com o esperado para a renda dele. "
+                    "**Onde os dois têm a mesma cor**, a escolaridade explica o consumo que a renda não explica: "
+                    "vermelho nos dois = mais adultos sem estudo e mais psicotrópico do que a renda prevê."
+                )
+                c_a, c_b = st.columns(2)
+                with c_a:
+                    st.markdown("**Psicotrópicos além do esperado para a renda**")
+                    st.caption("Vermelho = compra mais psicotrópico do que é comum para a renda do lugar.")
+                    st.plotly_chart(figura_mapa(malha3, mp, "desvio", ESCALA_DIVERGENTE,
+                                                dict(zmin=-lim3, zmax=lim3, zmid=0), barra_em_palavras(lim3, "do esperado"),
+                                                cinza=cinza3, selecionado=sel3, altura=420),
+                                    use_container_width=True, key="mapa_p344_lado")
+                with c_b:
+                    st.markdown("**Adultos sem estudo além do esperado para a renda**")
+                    st.caption("Vermelho = mais adultos sem estudo do que é comum para a renda do lugar. Não é onde a "
+                               "escolaridade é mais baixa: o Nordeste tem os maiores %, mas para a renda dele são o esperado.")
+                    st.plotly_chart(figura_mapa(malha3, esc, "desvio_instr", ESCALA_DIVERGENTE,
+                                                dict(zmin=-lim_e, zmax=lim_e, zmid=0), barra_em_palavras(lim_e, "do esperado"),
+                                                cinza=cinza3, selecionado=sel3, altura=420),
+                                    use_container_width=True, key="mapa_escolaridade")
+                st.caption(
+                    f"Correlação entre os dois mapas: {num(r_mapas)} ({nivel_r(r_mapas)}). Sem o ajuste pela renda, o "
+                    "mapa da escolaridade escurece o Nordeste inteiro, porque quase repete o mapa da pobreza, e "
+                    "esconderia a relação."
+                )
+
+        with st.expander("Ver detalhes: cada classe de psicotrópico"):
+            df_classes, err_classes = carregar_portaria344_classes()
+            if df_classes is None:
+                st.info(f"Tabela por classe indisponível ({err_classes}).")
+            else:
+                chave = "id_municipio" if nivel3 == "Municípios" else "sigla_uf"
+                if nivel3 == "Estados":
+                    df_classes = (df_classes.merge(df_per_capita[["id_municipio", "sigla_uf"]], on="id_municipio")
+                                  .groupby(["sigla_uf", "classe"], as_index=False)["vendas"].sum())
+                cl = df_classes.pivot_table(index=chave, columns="classe", values="vendas", aggfunc="sum", fill_value=0)
+                base_cl = recorte[[chave, "populacao", "renda_pc", "pct_60_mais", "pct_sem_instrucao"]].merge(
+                    cl, left_on=chave, right_index=True, how="inner")
+                total_cl = base_cl[cl.columns].sum().sum()
+                linhas = []
+                for classe in cl.columns:
+                    base_cl["_y"] = base_cl[classe] * 1000 / base_cl["populacao"]
+                    linhas.append((classe, base_cl[classe].sum(), 100 * base_cl[classe].sum() / total_cl,
+                                   base_cl[classe].sum() * 1000 / base_cl["populacao"].sum(),
+                                   correlacao_multipla(base_cl, "_y", MODELOS[0][1]),
+                                   correlacao_multipla(base_cl, "_y", MODELOS[2][1])))
+                tab_cl = pd.DataFrame(linhas, columns=["classe", "vendas", "pct", "por_mil", "r_renda", "r_todos"])
+                st.dataframe(
+                    tab_cl.sort_values("vendas", ascending=False), hide_index=True, use_container_width=True,
+                    column_config={
+                        "classe": "Classe",
+                        "vendas": st.column_config.NumberColumn("Vendas", format="%d"),
+                        "pct": st.column_config.NumberColumn("% dos psicotrópicos", format="%.0f%%"),
+                        "por_mil": st.column_config.NumberColumn("Por 1.000 hab", format="%.0f"),
+                        "r_renda": st.column_config.NumberColumn("Só a renda", format="%.2f"),
+                        "r_todos": st.column_config.NumberColumn("Renda + idade + escolaridade", format="%.2f"),
+                    },
+                )
+                st.caption(f"Classes pelo princípio ativo (sql/17). Mesmos {nivel3.lower()} e mesma conta dos "
+                           "gráficos acima.")
+
+        with st.expander("Ver detalhes: como ler e cuidados"):
+            st.markdown(
+                "- **Os dois grupos do SNGPC:** antimicrobianos (antibióticos e afins, RDC 20/2011) e os controlados "
+                "da Portaria 344 (calmantes, antidepressivos, remédios para dormir, anticonvulsivantes, opioides…). "
+                "Os dois exigem receita retida; aqui o segundo grupo é chamado de psicotrópicos.\n"
+                "- **Quanto explica:** correlação entre o consumo (em postos) e o que uma regressão dos fatores "
+                "(também em postos) prevê. Com só a renda, é o Spearman. Leitura (Evans, 1996): ≥ 0,6 forte, "
+                "≥ 0,4 moderada, ≥ 0,2 fraca.\n"
+                "- **Escolaridade:** % das pessoas de 25 anos ou mais sem instrução ou com fundamental incompleto "
+                "(IBGE, Censo 2022, tabela 10061). Idade: % da população com 60 anos ou mais (Censo 2022).\n"
+                + (f"- **Municípios:** mais de {POP_MIN_PER_CAPITA // 1000} mil habitantes, sem os de dado suspeito "
+                   f"(menos de {MIN_VENDAS_POR_MIL:.0f} vendas por 1.000 hab no ano). Foram {len(recorte)} neste recorte.\n"
+                   if nivel3 == "Municípios" else
+                   "- **Estados:** consumo = soma das vendas ÷ soma da população; renda e escolaridade da UF prontas "
+                   "do IBGE (um % de estado não é a média dos municípios). Com 27 pontos, os valores oscilam mais.\n")
+                + "- **Cuidado: correlação não é causa.** O efeito da escolaridade aparece em todas as classes, até em "
+                "opioides e remédios para demência, então não dá para dizer por que acontece. A hipótese mais "
+                "provável é o perfil das cidades médias do interior: menos acesso a psicoterapia e mais receita de "
+                "uso contínuo. As vendas são de 2020; renda, idade e escolaridade, do Censo 2022.\n"
+                "- Números completos em `docs/CORRELACOES.md`, seção 6."
+            )
+
+# -----------------------------------------------------------------------------
+# ABA 4: Quem recebe mais antimicrobiano?
+# -----------------------------------------------------------------------------
+with tab4:
     st.subheader("Quem recebe mais antimicrobiano?")
     df_idade, df_pop_faixa, df_mun_idade, is_mock_idade, err_idade = carregar_perfil_etario()
     if is_mock1 or is_mock_idade:
@@ -1067,9 +1448,9 @@ with tab3:
                        "Correlação de Spearman: 0 = nenhuma relação, 1 = perfeita.")
 
 # -----------------------------------------------------------------------------
-# ABA 4: Para quais diagnósticos se vende antimicrobiano?
+# ABA 5: Para quais diagnósticos se vende antimicrobiano?
 # -----------------------------------------------------------------------------
-with tab4:
+with tab5:
     st.subheader("Para quais diagnósticos se vende antimicrobiano?")
     df_cid, is_mock3, err3 = carregar_dados_clinicos()
     if is_mock3:
@@ -1115,6 +1496,6 @@ st.caption(
     "ficam fora das comparações municipais, porque poucas vendas viram taxas extremas. "
     "**LGPD:** idade, sexo e diagnóstico chegam ao painel só como totais por estado, idade e sexo, e grupos com "
     f"menos de {K_MIN} vendas são suprimidos. "
-    "**Fontes:** SNGPC/Anvisa 2020; IBGE (população 2020, PIB dos Municípios 2020, Censo 2022: renda e idade); "
+    "**Fontes:** SNGPC/Anvisa 2020; IBGE (população 2020, PIB dos Municípios 2020, Censo 2022: renda, idade e escolaridade); "
     "DATASUS (CID-10). FarmaData, Projeto Integrado SBD2, UnB."
 )

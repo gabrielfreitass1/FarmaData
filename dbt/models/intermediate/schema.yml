@@ -104,3 +104,7 @@ models:
         description: Rendimento médio mensal domiciliar per capita, em R$.
       - name: fracao_populacao_60_mais
         description: Fração da população com 60 anos ou mais (Censo 2022), entre 0 e 1.
+      - name: pct_sem_instrucao
+        description: "% das pessoas de 25 anos ou mais sem instrução ou com fundamental incompleto (Censo 2022)."
+      - name: pct_superior
+        description: "% das pessoas de 25 anos ou mais com superior completo (Censo 2022)."

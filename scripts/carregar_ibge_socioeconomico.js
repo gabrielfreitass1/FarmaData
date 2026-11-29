@@ -7,6 +7,8 @@
 //  2. Rendimento médio domiciliar per capita do Censo 2022 (tabela 10295, variável 13431, R$),
 //     por município (N6) e por UF (N3). Sem filtro de classificação a API devolve o "Total"
 //     de sexo, cor ou raça e grupo de idade, que é o valor que interessa.
+//  3. Nível de instrução das pessoas de 25 anos ou mais, Censo 2022 (tabela 10061, variável
+//     1002667 = %): % sem instrução ou com fundamental incompleto e % com superior completo.
 // Idempotente: reexecutar atualiza os valores (ON CONFLICT DO UPDATE).
 
 'use strict';
@@ -21,6 +23,14 @@ const PIB_TABELA = 5938;
 const PIB_VARIAVEL = 37;
 const RENDA_TABELA = 10295;
 const RENDA_VARIAVEL = 13431;
+const ESCOLARIDADE_TABELA = 10061;
+const ESCOLARIDADE_VARIAVEL = 1002667;          // % do total de pessoas de 25 anos ou mais
+const ESCOLARIDADE_IDADE = '58[108866]';        // grupo de idade: 25 anos ou mais
+const SEM_INSTRUCAO = 9493;                     // sem instrução e fundamental incompleto
+const SUPERIOR = 99713;                         // superior completo
+const urlEscolaridade = (categoria, nivel = 'N6') =>
+  `${API}/${ESCOLARIDADE_TABELA}/periodos/${ANO_RENDA}/variaveis/${ESCOLARIDADE_VARIAVEL}` +
+  `?localidades=${nivel}[all]&classificacao=1568[${categoria}]|${ESCOLARIDADE_IDADE}`;
 
 function buscarJSON(url) {
   return new Promise((resolve, reject) => {
@@ -93,15 +103,24 @@ function casarPorMunicipio(municipios, valoresPorCodigo) {
 async function main() {
   const anoPib = await anoPibDisponivel();
   console.log(`===> Buscando PIB ${anoPib} e renda do Censo ${ANO_RENDA} (IBGE/SIDRA)...`);
-  const [pibResp, rendaMunResp, rendaUfResp] = await Promise.all([
+  const [pibResp, rendaMunResp, rendaUfResp, semInstrResp, superiorResp, semInstrUfResp, superiorUfResp] = await Promise.all([
     buscarJSON(`${API}/${PIB_TABELA}/periodos/${anoPib}/variaveis/${PIB_VARIAVEL}?localidades=N6[all]`),
     buscarJSON(`${API}/${RENDA_TABELA}/periodos/${ANO_RENDA}/variaveis/${RENDA_VARIAVEL}?localidades=N6[all]`),
-    buscarJSON(`${API}/${RENDA_TABELA}/periodos/${ANO_RENDA}/variaveis/${RENDA_VARIAVEL}?localidades=N3[all]`)
+    buscarJSON(`${API}/${RENDA_TABELA}/periodos/${ANO_RENDA}/variaveis/${RENDA_VARIAVEL}?localidades=N3[all]`),
+    buscarJSON(urlEscolaridade(SEM_INSTRUCAO)),
+    buscarJSON(urlEscolaridade(SUPERIOR)),
+    buscarJSON(urlEscolaridade(SEM_INSTRUCAO, 'N3')),
+    buscarJSON(urlEscolaridade(SUPERIOR, 'N3'))
   ]);
   const pibPorCodigo = seriePorLocalidade(pibResp, anoPib);
   const rendaPorCodigo = seriePorLocalidade(rendaMunResp, ANO_RENDA);
   const rendaPorCodigoUf = seriePorLocalidade(rendaUfResp, ANO_RENDA);
-  console.log(`[OK] IBGE: ${pibPorCodigo.size} municípios com PIB, ${rendaPorCodigo.size} com renda, ${rendaPorCodigoUf.size} UFs com renda.`);
+  const semInstrPorCodigo = seriePorLocalidade(semInstrResp, ANO_RENDA);
+  const superiorPorCodigo = seriePorLocalidade(superiorResp, ANO_RENDA);
+  const semInstrPorCodigoUf = seriePorLocalidade(semInstrUfResp, ANO_RENDA);
+  const superiorPorCodigoUf = seriePorLocalidade(superiorUfResp, ANO_RENDA);
+  console.log(`[OK] IBGE: ${pibPorCodigo.size} municípios com PIB, ${rendaPorCodigo.size} com renda, ` +
+    `${semInstrPorCodigo.size} com escolaridade, ${rendaPorCodigoUf.size} UFs com renda.`);
 
   const client = new Client({ connectionString: process.env.DATABASE_URL });
   await client.connect();
@@ -119,6 +138,23 @@ async function main() {
     const nRenda = await gravarPorMunicipio(client, 'ibge_renda_municipio', 'renda_media_per_capita', rendaRows, ANO_RENDA);
     console.log(`[OK] ${nPib} municípios com PIB e ${nRenda} com renda gravados.`);
 
+    // Escolaridade: as duas categorias numa linha; só entra o município que tem as duas.
+    const supPorId = new Map(casarPorMunicipio(municipios, superiorPorCodigo));
+    const escRows = casarPorMunicipio(municipios, semInstrPorCodigo)
+      .filter(([id]) => supPorId.has(id))
+      .map(([id, semInstr]) => [id, semInstr, supPorId.get(id)]);
+    for (let i = 0; i < escRows.length; i += 2000) {
+      const parte = escRows.slice(i, i + 2000);
+      await client.query(
+        `INSERT INTO ibge_escolaridade_municipio (id_municipio, ano, pct_sem_instrucao, pct_superior)
+         SELECT id_municipio, $4, sem, sup FROM unnest($1::int[], $2::numeric[], $3::numeric[]) AS v(id_municipio, sem, sup)
+         ON CONFLICT (id_municipio, ano) DO UPDATE
+           SET pct_sem_instrucao = EXCLUDED.pct_sem_instrucao, pct_superior = EXCLUDED.pct_superior`,
+        [parte.map((p) => p[0]), parte.map((p) => p[1]), parte.map((p) => p[2]), ANO_RENDA]
+      );
+    }
+    console.log(`[OK] ${escRows.length} municípios com escolaridade gravados.`);
+
     const { rows: ufs } = await client.query('SELECT sigla, codigo_ibge FROM unidade_federativa');
     const ufRows = ufs
       .filter((u) => rendaPorCodigoUf.has(u.codigo_ibge))
@@ -130,6 +166,17 @@ async function main() {
       [ufRows.map((u) => u[0]), ufRows.map((u) => u[1]), ANO_RENDA]
     );
     console.log(`[OK] ${ufRows.length} UFs com renda gravadas.`);
+
+    const escUf = ufs.filter((u) => semInstrPorCodigoUf.has(u.codigo_ibge) && superiorPorCodigoUf.has(u.codigo_ibge));
+    await client.query(
+      `INSERT INTO ibge_escolaridade_uf (sigla_uf, ano, pct_sem_instrucao, pct_superior)
+       SELECT sigla_uf, $4, sem, sup FROM unnest($1::char(2)[], $2::numeric[], $3::numeric[]) AS v(sigla_uf, sem, sup)
+       ON CONFLICT (sigla_uf, ano) DO UPDATE
+         SET pct_sem_instrucao = EXCLUDED.pct_sem_instrucao, pct_superior = EXCLUDED.pct_superior`,
+      [escUf.map((u) => u.sigla), escUf.map((u) => semInstrPorCodigoUf.get(u.codigo_ibge)),
+        escUf.map((u) => superiorPorCodigoUf.get(u.codigo_ibge)), ANO_RENDA]
+    );
+    console.log(`[OK] ${escUf.length} UFs com escolaridade gravadas.`);
 
     // Cobertura: municípios que têm venda mas ficaram sem indicador (sem codigo_ibge
     // casado ou ausentes no IBGE). Ficam com per capita nulo nos marts, não somem.

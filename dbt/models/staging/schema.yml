@@ -211,6 +211,46 @@ models:
         data_tests:
           - not_null
 
+  - name: stg_ibge_escolaridade_municipio
+    description: Nível de instrução das pessoas de 25 anos ou mais por município (IBGE, Censo 2022, tabela 10061, variável 1002667).
+    columns:
+      - name: id_municipio
+        description: Município.
+        data_tests:
+          - not_null
+      - name: ano
+        description: Ano do censo.
+        data_tests:
+          - not_null
+      - name: pct_sem_instrucao
+        description: "% das pessoas de 25 anos ou mais sem instrução ou com fundamental incompleto (categoria 9493)."
+        data_tests:
+          - not_null
+      - name: pct_superior
+        description: "% das pessoas de 25 anos ou mais com superior completo (categoria 99713)."
+        data_tests:
+          - not_null
+
+  - name: stg_ibge_escolaridade_uf
+    description: Nível de instrução das pessoas de 25 anos ou mais por UF (IBGE, Censo 2022, tabela 10061, variável 1002667).
+    columns:
+      - name: sigla_uf
+        description: Sigla da UF.
+        data_tests:
+          - not_null
+      - name: ano
+        description: Ano do censo.
+        data_tests:
+          - not_null
+      - name: pct_sem_instrucao
+        description: "% das pessoas de 25 anos ou mais sem instrução ou com fundamental incompleto."
+        data_tests:
+          - not_null
+      - name: pct_superior
+        description: "% das pessoas de 25 anos ou mais com superior completo."
+        data_tests:
+          - not_null
+
   - name: stg_ibge_renda_uf
     description: Rendimento nominal médio mensal domiciliar per capita por UF (IBGE, Censo 2022, tabela 10295, variável 13431).
     columns:

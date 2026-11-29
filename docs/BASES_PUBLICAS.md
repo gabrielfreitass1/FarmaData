@@ -108,7 +108,8 @@ município (frágil, sujeito a divergência de grafia).
   antimicrobianos saiu positiva (Spearman 0,51: meses quentes venderam mais, o contrário do
   previsto), dentro de cada UF ela é fraca (mediana 0,31), e a série de 2020 é distorcida pela queda
   de abril na pandemia. A professora apontou isso na avaliação da E3, e a
-  temperatura saiu do painel e dos modelos dbt. A tabela `clima_mensal_uf` e o loader continuam no
+  temperatura saiu do painel e dos modelos analíticos do dbt (intermediate e marts; o staging
+  `stg_clima_mensal_uf` continua, sem nenhum modelo que o use). A tabela `clima_mensal_uf` e o loader continuam no
   projeto para manter a carga reproduzível e o histórico da decisão. Números em
   [`CORRELACOES.md`](CORRELACOES.md).
 
@@ -150,6 +151,24 @@ município (frágil, sujeito a divergência de grafia).
 - **Resultado:** o saneamento acompanha a renda (Spearman 0,61). Descontada a renda, a correlação
   do esgoto com a dispensação cai de 0,48 para 0,10 e a da água vai a zero, nos municípios com mais
   de 30 mil habitantes. Detalhes na seção 5 de [CORRELACOES.md](CORRELACOES.md).
+
+### 11. IBGE — Escolaridade dos adultos (Censo 2022) ✅ incorporada (E4), no lugar do saneamento
+- **URL:** https://sidra.ibge.gov.br/tabela/10061 (API: `servicodados.ibge.gov.br/api/v3/agregados/10061`)
+- **Variável:** 1002667 — % das pessoas de 25 anos ou mais, por nível de instrução; usadas as
+  categorias "sem instrução e fundamental incompleto" (9493) e "superior completo" (99713)
+- **Granularidade:** município (N6), só 2022; 5.570 municípios
+- **Formato/licença:** API REST JSON do SIDRA, dados públicos
+- **Pergunta nova:** o que explica cada grupo do SNGPC? A renda explica bem os antimicrobianos
+  (0,72) e pouco os controlados da Portaria 344 (0,40); somando idade e escolaridade, os
+  controlados chegam a 0,67. Com a mesma renda, municípios com mais adultos sem estudo compram
+  cerca de 2 vezes mais psicotrópicos, em 20 de 20 UFs.
+- **Observação:** para os antimicrobianos, a escolaridade repete a renda (% com superior completo
+  tem correlação de 0,91 com a renda). O efeito nos psicotrópicos aparece em todas as classes, então
+  o porquê é hipótese (perfil das cidades médias do interior), não medida.
+- **Status:** incorporada no mesmo script e no mesmo SQL da renda (`ibge_escolaridade_municipio` e,
+  pronta do IBGE por UF, `ibge_escolaridade_uf`),
+  com staging e colunas novas no dbt e a aba 3 do painel. Detalhes na seção 6 de
+  [CORRELACOES.md](CORRELACOES.md).
 
 ## Recomendação para esta entrega
 

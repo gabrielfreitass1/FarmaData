@@ -80,12 +80,15 @@ modelo-dimensional:
 	  "SELECT * FROM aplicar_scd2_municipio(); SELECT carregar_fato_venda_medicamento() AS linhas_carregadas;"
 	$(MAKE) agregados-painel
 
-# Agregados do painel (sql/16): aplica o SQL (idempotente, para bancos criados antes dele)
-# e recalcula a partir da fato. Roda sozinho depois de qualquer reconstrução da fato.
+# Agregados do painel (sql/16 e sql/17): aplica o SQL (idempotente, para bancos criados antes
+# dele) e recalcula a partir da fato. Roda sozinho depois de qualquer reconstrução da fato.
 agregados-painel:
 	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -q < sql/16_agregado_perfil_etario.sql
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -q < sql/17_agregado_portaria_344.sql
 	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -c \
 	  "REFRESH MATERIALIZED VIEW agg_antimicrobiano_uf_faixa_sexo; SELECT count(*) AS linhas_agregado_perfil_etario FROM agg_antimicrobiano_uf_faixa_sexo;"
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -c \
+	  "REFRESH MATERIALIZED VIEW agg_portaria344_municipio_classe; SELECT classe, sum(vendas) AS vendas FROM agg_portaria344_municipio_classe GROUP BY 1 ORDER BY 2 DESC;"
 
 # Prova de versionamento SCD2 em dim_municipio (gera docs/evidencias/scd2.txt)
 test-scd2:

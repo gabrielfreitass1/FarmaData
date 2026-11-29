@@ -3,7 +3,7 @@
 > Projeto da disciplina Sistemas de Bancos de Dados 2 — UnB.  
 > Análise de venda de medicamentos controlados e antimicrobianos no Brasil (SNGPC/Anvisa, ano configurável).
 
-**Pergunta de gestão:** Quais princípios ativos, classes terapêuticas e municípios concentram o maior volume de dispensações no Brasil, e de que forma indicadores demográficos per capita (IBGE População e Faixa Etária), condições clínicas diagnósticas (DATASUS CID-10) e fatores socioeconômicos (IBGE PIB dos Municípios e renda domiciliar per capita do Censo 2022) explicam as diferenças de consumo entre municípios e entre estados?
+**Pergunta de gestão:** Quais princípios ativos, classes terapêuticas e municípios concentram o maior volume de dispensações no Brasil, e de que forma indicadores demográficos per capita (IBGE População e Faixa Etária), condições clínicas diagnósticas (DATASUS CID-10) e fatores socioeconômicos (IBGE PIB dos Municípios e renda e escolaridade do Censo 2022) explicam as diferenças de consumo entre municípios e entre estados?
 
 > Na E4 a hipótese de sazonalidade climática (INMET) foi retirada: a correlação com temperatura não se sustentou. Medição e substituição em [`docs/CORRELACOES.md`](docs/CORRELACOES.md).
 
@@ -46,7 +46,7 @@
 * [Otimização de Performance e Planos de Execução (EXPLAIN)](docs/performance/RELATORIO_PERFORMANCE.md)
 * [Orquestração (Airflow): retry, backfill e evidências](docs/orchestration/README.md)
 * [Bases Públicas Complementares](docs/BASES_PUBLICAS.md)
-* [Correlação Socioeconômica (PIB e renda)](docs/CORRELACOES.md)
+* [Correlação Socioeconômica (PIB, renda e escolaridade)](docs/CORRELACOES.md)
 * [Dicionário de dados: indicadores socioeconômicos do IBGE](docs/dicionario/IBGE_SOCIOECONOMICO.md)
 * [Consultas Analíticas](docs/QUERIES.md)
 * [Declaração de Uso de IA](AI-USAGE.md)
@@ -85,36 +85,38 @@ ANO_RECORTE=2020
 Com a carga terminada (`docker compose logs -f carga` até o container sair):
 
 ```bash
-make modelo-dimensional   # constrói dim_municipio (SCD2), fato_venda_medicamento e o agregado da aba 3
+make modelo-dimensional   # constrói dim_municipio (SCD2), fato_venda_medicamento e os agregados das abas 3 e 4
 make dashboard            # sobe o painel em http://localhost:8501
 ```
 
-O painel tem quatro abas, todas com o filtro de UF da barra lateral:
+O painel tem cinco abas, todas com o filtro de UF da barra lateral:
 
 | Aba | Pergunta |
 |---|---|
 | 1. Territorial & Per Capita | Quais municípios concentram as dispensações, em volume e por habitante? |
 | 2. Renda e consumo | A renda explica onde se compra mais remédio? Mapa de acima/abaixo do esperado pela renda |
-| 3. Idade e sexo | Quem recebe mais antimicrobiano? Curva por idade e mapa por estado ajustado pela idade |
-| 4. Diagnósticos (CID-10) | Para quais diagnósticos se vende antimicrobiano? |
+| 3. O que explica cada remédio | Antibiótico segue a renda; psicotrópico (Portaria 344) segue a idade e a escolaridade. Compara municípios ou estados, com mapa |
+| 4. Idade e sexo | Quem recebe mais antimicrobiano? Curva por idade e mapa por estado ajustado pela idade |
+| 5. Diagnósticos (CID-10) | Para quais diagnósticos se vende antimicrobiano? |
 
 - Sem `make modelo-dimensional`, a fato fica vazia e o painel mostra **ERRO de freshness** em vez dos gráficos (a regra trata tabela nunca construída como ERRO).
-- Na primeira abertura, o painel leva cerca de 1 minuto (consultas sobre 68 milhões de linhas nas abas 1 e 4); depois o cache responde da memória por 1 hora. A aba 3 lê o agregado `agg_antimicrobiano_uf_faixa_sexo` (`sql/16`, `make agregados-painel`); se ele não estiver preenchido, ela faz a conta direto na fato, cerca de 30 s mais devagar.
+- Na primeira abertura, o painel leva cerca de 1 minuto (consultas sobre 68 milhões de linhas nas abas 1 e 5); depois o cache responde da memória por 1 hora. A aba 4 lê o agregado `agg_antimicrobiano_uf_faixa_sexo` (`sql/16`) e a tabela por classe da aba 3 lê `agg_portaria344_municipio_classe` (`sql/17`), os dois preenchidos por `make agregados-painel`. Sem o primeiro, a aba 4 faz a conta direto na fato, cerca de 30 s mais devagar; sem o segundo, a aba 3 mostra tudo menos a tabela por classe.
 - Os mapas usam as malhas do IBGE versionadas em `data/geo/`. Para baixar de novo: `make malhas`.
 - Sem `make` (Windows sem Git Bash/WSL): `docker compose up -d db` e depois `docker compose up dashboard`.
 
 Decisão e benchmark em [`docs/adr/ADR-005.md`](docs/adr/ADR-005.md).
 
-### Indicadores socioeconômicos (PIB e renda)
+### Indicadores socioeconômicos (PIB, renda e escolaridade)
 
-O `docker compose up` já carrega o PIB dos Municípios e a renda do Censo 2022. Num banco carregado antes da E4:
+O `docker compose up` já carrega o PIB dos Municípios e a renda e a escolaridade do Censo 2022. Num banco carregado antes da E4:
 
 ```bash
-make carga-socioeconomico   # cria as tabelas do sql/15 e busca PIB e renda na API do IBGE (idempotente)
+make carga-socioeconomico   # cria as tabelas do sql/15 e busca PIB, renda e escolaridade na API do IBGE (idempotente)
+make agregados-painel       # agregados das abas 3 e 4 (sql/16 e sql/17)
 make correlacao             # correlação com a dispensação per capita (docs/evidencias/correlacao_socioeconomica.txt)
 ```
 
-A aba 2 do painel ("Renda e consumo") compara municípios ou estados. Resultados em [`docs/CORRELACOES.md`](docs/CORRELACOES.md); dicionário das tabelas novas em [`docs/dicionario/IBGE_SOCIOECONOMICO.md`](docs/dicionario/IBGE_SOCIOECONOMICO.md).
+A aba 2 do painel ("Renda e consumo") compara municípios ou estados; a aba 3 ("O que explica cada remédio") separa antimicrobianos e psicotrópicos. Resultados em [`docs/CORRELACOES.md`](docs/CORRELACOES.md); dicionário das tabelas novas em [`docs/dicionario/IBGE_SOCIOECONOMICO.md`](docs/dicionario/IBGE_SOCIOECONOMICO.md).
 
 ### Camada analítica (Delta Lake + Parquet)
 
@@ -197,11 +199,14 @@ Levantamento completo em [`BASES_PUBLICAS.md`](BASES_PUBLICAS.md). Status:
 | IBGE — população por faixa etária/município | ✅ incorporada |
 | IBGE — PIB dos Municípios | ✅ incorporada (E4) |
 | IBGE — renda domiciliar per capita (Censo 2022) | ✅ incorporada (E4) |
-| INMET — clima mensal por UF | ✅ carregada; retirada do painel e do dbt na E4 (não explica o consumo de 2020, ver `docs/CORRELACOES.md`) |
+| IBGE — escolaridade dos adultos (Censo 2022) | ✅ incorporada (E4), aba 3 |
+| IBGE — saneamento (Censo 2022) | 🧪 testado na E4, não incorporado (não acrescenta à renda) |
+| INMET — clima mensal por UF | ✅ carregada; retirada do painel e dos modelos analíticos do dbt na E4 (só o staging `stg_clima_mensal_uf` continua, sem uso; não explica o consumo de 2020, ver `docs/CORRELACOES.md`) |
 | Farmácia Popular | ⚠️ avaliada, não incorporada (cobre outros medicamentos) |
 | DATASUS/CNES — estabelecimentos de saúde | ⚠️ avaliada, não incorporada (fica para a E3) |
 | DATASUS/SIA-SUS — atendimentos ambulatoriais | ⚠️ avaliada, não incorporada (fica para a E3) |
 | FIRJAN (IFDM) / Atlas Brasil (IDHM) | ⚠️ avaliada, não incorporada (fica para a E3) |
+
 
 > Os municípios são extraídos automaticamente dos próprios CSVs do SNGPC durante a carga — não requerem fonte ou script separados.
 >

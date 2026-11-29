@@ -39,3 +39,28 @@ CREATE TABLE IF NOT EXISTS ibge_renda_uf (
 );
 
 COMMENT ON TABLE ibge_renda_uf IS 'Rendimento nominal médio mensal domiciliar per capita por UF, em R$ (IBGE/SIDRA, Censo 2022, tabela 10295, variável 13431)';
+
+-- Nível de instrução das pessoas de 25 anos ou mais (SIDRA, tabela 10061, variável 1002667 = %
+-- do total; classificação 1568 = nível de instrução, 58 = grupo de idade 25 anos ou mais).
+-- Só existe para o Censo 2022. Explica os psicotrópicos (Portaria 344) além da renda
+-- (docs/CORRELACOES.md, seção 6).
+CREATE TABLE IF NOT EXISTS ibge_escolaridade_municipio (
+    id_municipio       INT     NOT NULL REFERENCES municipio(id_municipio),
+    ano                INT     NOT NULL CHECK (ano BETWEEN 2000 AND 2100),
+    pct_sem_instrucao  NUMERIC NOT NULL CHECK (pct_sem_instrucao BETWEEN 0 AND 100),
+    pct_superior       NUMERIC NOT NULL CHECK (pct_superior BETWEEN 0 AND 100),
+    PRIMARY KEY (id_municipio, ano)
+);
+
+-- Mesmas variáveis no nível UF, prontas do IBGE (o % de uma UF não é a média dos municípios).
+CREATE TABLE IF NOT EXISTS ibge_escolaridade_uf (
+    sigla_uf           CHAR(2) NOT NULL REFERENCES unidade_federativa(sigla) ON UPDATE CASCADE,
+    ano                INT     NOT NULL CHECK (ano BETWEEN 2000 AND 2100),
+    pct_sem_instrucao  NUMERIC NOT NULL CHECK (pct_sem_instrucao BETWEEN 0 AND 100),
+    pct_superior       NUMERIC NOT NULL CHECK (pct_superior BETWEEN 0 AND 100),
+    PRIMARY KEY (sigla_uf, ano)
+);
+
+COMMENT ON TABLE ibge_escolaridade_uf IS '% das pessoas de 25 anos ou mais sem instrução ou com fundamental incompleto e com superior completo, por UF (IBGE/SIDRA, Censo 2022, tabela 10061)';
+
+COMMENT ON TABLE ibge_escolaridade_municipio IS '% das pessoas de 25 anos ou mais sem instrução ou com fundamental incompleto (categoria 9493) e com superior completo (99713), por município (IBGE/SIDRA, Censo 2022, tabela 10061)';

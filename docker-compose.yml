@@ -32,6 +32,7 @@ services:
       - ./sql/14_otimizacao_performance.sql:/docker-entrypoint-initdb.d/14_otimizacao_performance.sql:ro
       - ./sql/15_ibge_socioeconomico.sql:/docker-entrypoint-initdb.d/15_ibge_socioeconomico.sql:ro
       - ./sql/16_agregado_perfil_etario.sql:/docker-entrypoint-initdb.d/16_agregado_perfil_etario.sql:ro
+      - ./sql/17_agregado_portaria_344.sql:/docker-entrypoint-initdb.d/17_agregado_portaria_344.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-farmadata}"]
       interval: 10s

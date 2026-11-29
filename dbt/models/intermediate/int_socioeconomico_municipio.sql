@@ -20,6 +20,12 @@ renda as (
     where ano = (select max(ano) from {{ ref('stg_ibge_renda_municipio') }})
 ),
 
+escolaridade as (
+    select id_municipio, pct_sem_instrucao, pct_superior
+    from {{ ref('stg_ibge_escolaridade_municipio') }}
+    where ano = (select max(ano) from {{ ref('stg_ibge_escolaridade_municipio') }})
+),
+
 idade as (
     select
         id_municipio,
@@ -40,7 +46,9 @@ select
     pib.pib_mil_reais,
     r.ano_renda,
     r.renda_media_per_capita,
-    i.fracao_populacao_60_mais
+    i.fracao_populacao_60_mais,
+    e.pct_sem_instrucao,
+    e.pct_superior
 from vendas_ano v
 left join {{ ref('stg_ibge_pib_municipio') }} pib
     on pib.id_municipio = v.id_municipio
@@ -49,3 +57,5 @@ left join renda r
     on r.id_municipio = v.id_municipio
 left join idade i
     on i.id_municipio = v.id_municipio
+left join escolaridade e
+    on e.id_municipio = v.id_municipio

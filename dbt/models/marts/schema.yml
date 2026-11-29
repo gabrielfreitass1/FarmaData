@@ -146,6 +146,10 @@ models:
         description: total_dispensacoes por 1.000 habitantes; nulo sem população.
       - name: antimicrobianos_por_mil_habitantes
         description: Mesma regra de dispensacoes_por_mil_habitantes, só com antimicrobianos.
+      - name: dispensacoes_portaria_344
+        description: Dispensações dos controlados da Portaria 344 (psicotrópicos e afins), isto é, total menos antimicrobianos.
+      - name: portaria_344_por_mil_habitantes
+        description: Mesma regra de dispensacoes_por_mil_habitantes, só com os controlados da Portaria 344.
       - name: pib_mil_reais
         description: PIB a preços correntes no mesmo ano das vendas, em mil R$.
       - name: pib_per_capita_reais
@@ -156,6 +160,10 @@ models:
         description: Rendimento médio mensal domiciliar per capita do município, em R$ (IBGE, tabela 10295).
       - name: pct_populacao_60_mais
         description: Percentual da população com 60 anos ou mais (Censo 2022).
+      - name: pct_sem_instrucao
+        description: "% das pessoas de 25 anos ou mais sem instrução ou com fundamental incompleto (Censo 2022, tabela 10061)."
+      - name: pct_superior
+        description: "% das pessoas de 25 anos ou mais com superior completo (Censo 2022, tabela 10061)."
 
   - name: fct_socioeconomico_uf
     description: "Grão: UF × ano. Per capita calculado por soma do numerador sobre soma da população, nunca por média dos per capita municipais."
@@ -188,3 +196,9 @@ models:
         description: Ano do censo de onde vem a renda (2022, enquanto as vendas são de ANO_RECORTE).
       - name: renda_media_per_capita
         description: Rendimento médio mensal domiciliar per capita da UF, em R$, direto do IBGE (não é média dos municípios).
+      - name: portaria_344_por_mil_habitantes
+        description: Controlados da Portaria 344 (total menos antimicrobianos) por 1.000 habitantes da UF.
+      - name: pct_sem_instrucao
+        description: "% das pessoas de 25 anos ou mais da UF sem instrução ou com fundamental incompleto (Censo 2022, pronto do IBGE)."
+      - name: pct_superior
+        description: "% das pessoas de 25 anos ou mais da UF com superior completo (Censo 2022, pronto do IBGE)."

@@ -1,4 +1,4 @@
--- Etapa 9: Agregado do perfil etário dos antimicrobianos para o painel (aba 3)
+-- Etapa 9: Agregado do perfil etário dos antimicrobianos para o painel (aba 4)
 -- Idempotente. Criada vazia no initdb (a fato ainda não existe) e preenchida por
 -- `make agregados-painel`, que `make modelo-dimensional` chama ao final.
 --
@@ -42,4 +42,4 @@ GROUP BY 1, 2, 3
 WITH NO DATA;
 
 COMMENT ON MATERIALIZED VIEW agg_antimicrobiano_uf_faixa_sexo IS
-  'Vendas de antimicrobianos por UF, faixa etária e sexo do paciente (SNGPC). Agregado do painel, aba 3; atualizar com make agregados-painel';
+  'Vendas de antimicrobianos por UF, faixa etária e sexo do paciente (SNGPC). Agregado do painel, aba 4; atualizar com make agregados-painel';
