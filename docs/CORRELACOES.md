@@ -7,8 +7,8 @@ documento registra o que foi medido, o que os números mostram e como reproduzir
 ## Resumo
 
 - **A renda domiciliar per capita é o principal fator.** Nos municípios com mais de 30 mil
-  habitantes, o Spearman entre renda e dispensação por 1.000 habitantes é **0,69**, e chega a
-  **0,73** para antimicrobianos. A correlação é positiva dentro de **todas as 25 UFs** com
+  habitantes, o Spearman entre renda e dispensação por 1.000 habitantes é **0,69** (forte), e
+  chega a **0,73** para antimicrobianos. A correlação é positiva dentro de **todas as 25 UFs** com
   municípios suficientes para calcular.
 - **O PIB per capita explica menos que a renda** (0,52 no mesmo recorte). O PIB mede a riqueza
   produzida no município; a renda mede o dinheiro que chega às famílias, e o SNGPC só registra
@@ -17,9 +17,10 @@ documento registra o que foi medido, o que os números mostram e como reproduzir
   e cerca de dois terços desse efeito continuam depois de descontar a renda (0,56 bruto, 0,37
   descontando a renda). Por paciente, quem tem 80 anos ou mais recebe **4,3 vezes** mais
   antimicrobiano por habitante que uma criança de 5 a 14 anos.
-- **A hipótese climática da E3 foi refutada.** A correlação nacional com temperatura saiu
-  positiva (meses quentes venderam mais), o contrário do que a hipótese previa, e fica fraca
-  dentro de cada UF.
+- **A temperatura não explica o consumo de 2020.** A correlação nacional saiu positiva (meses
+  quentes venderam mais), o contrário do que a hipótese da E3 previa, e é fraca dentro de cada
+  UF. A queda de abril, causada pelo isolamento, coincide com o começo do frio, então 2020 não
+  serve para testar a sazonalidade climática.
 - **O saneamento foi testado e não acrescenta à renda.** Esgoto e água da rede (Censo 2022)
   andam junto com a renda (0,61). Descontada a renda, a correlação do esgoto com a dispensação cai
   de 0,48 para 0,10 e a da água vai a zero. Por isso o saneamento não entrou no painel.
@@ -34,7 +35,7 @@ documento registra o que foi medido, o que os números mostram e como reproduzir
 | PIB | PIB a preços correntes 2020 (SIDRA, tabela 5938) dividido pela população 2020 (tabela 6579) |
 | Idade | População por faixa etária, Censo 2022; idade e sexo do paciente no SNGPC (só antimicrobianos) |
 | Coeficientes | **Spearman** (correlação de postos, robusta a valores extremos) e Pearson |
-| Leitura de \|r\| | ≥ 0,7 forte; ≥ 0,4 moderada; ≥ 0,2 fraca; abaixo disso desprezível |
+| Leitura de \|r\| | Régua de Evans (1996): ≥ 0,8 muito forte; ≥ 0,6 forte; ≥ 0,4 moderada; ≥ 0,2 fraca; abaixo disso muito fraca |
 | Corte | Municípios com mais de 30 mil habitantes. Abaixo disso, poucas vendas viram taxas extremas. É o mesmo corte do painel |
 | Per capita de UF | Soma das vendas dividida pela soma da população, nunca a média dos per capita municipais. A renda da UF vem pronta do IBGE, porque média de renda não se soma |
 
@@ -89,12 +90,12 @@ respiratórias no inverno).
 | Recorte | Spearman | Leitura |
 |---|---|---|
 | Nacional, 12 meses (o que o painel da E3 mostrava) | +0,51 | Moderada **positiva**: meses quentes venderam mais, o contrário da hipótese |
-| Dentro de cada UF, ao longo dos meses (mediana das 27) | +0,25 | Fraca, e também no sentido contrário |
+| Dentro de cada UF, ao longo dos meses (mediana das 27) | +0,31 | Fraca, e também no sentido contrário |
 
 Além do sentido errado, 2020 é um ano distorcido: a queda de abril vem do isolamento da
-pandemia, não do clima. A temperatura saiu do painel e dos modelos dbt na E4. A tabela
-`clima_mensal_uf` e o loader do INMET continuam no projeto para manter a carga reproduzível e o
-histórico da decisão.
+pandemia, não do clima, e coincide com o começo do outono. Por isso este ano não permite
+afirmar se o clima influencia o consumo. A temperatura saiu do painel e dos modelos dbt na E4. A tabela `clima_mensal_uf` e o loader do INMET continuam no projeto para
+manter a carga reproduzível e o histórico da decisão.
 
 ## 3. Idade e sexo
 
@@ -298,8 +299,8 @@ pouco mais para o esgoto: 0,17 nas dispensações e 0,24 nos antimicrobianos, ai
   descontada, e a renda mantém a maior parte da sua quando o esgoto é descontado.
 - **O sinal é o contrário da hipótese de saúde.** Onde há mais esgoto ligado à rede se vende
   mais antimicrobiano, e não menos. Isso combina com urbanização e acesso a farmácia, não com
-  mais doença. É o mesmo padrão da temperatura: a hipótese de saúde não aparece nos dados de
-  venda, porque o SNGPC mede compra, e não doença.
+  mais doença. O SNGPC mede compra, e não doença: o saneamento acompanha o acesso, não a
+  infecção.
 
 **Decisão.** O saneamento não entrou no banco nem no painel: deixaria a aba 2 mais complexa sem
 trazer informação nova. O teste fica reproduzível na seção [5] da evidência, que lê as duas

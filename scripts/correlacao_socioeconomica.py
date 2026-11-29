@@ -111,7 +111,9 @@ def forca(r):
     if r is None or math.isnan(r):
         return "sem dados"
     a = abs(r)
-    nivel = "forte" if a >= 0.7 else "moderada" if a >= 0.4 else "fraca" if a >= 0.2 else "desprezível"
+    # Régua de Evans (1996): >= 0,8 muito forte; >= 0,6 forte; >= 0,4 moderada; >= 0,2 fraca.
+    nivel = ("muito forte" if a >= 0.8 else "forte" if a >= 0.6 else "moderada" if a >= 0.4
+             else "fraca" if a >= 0.2 else "muito fraca")
     return f"{nivel} {'positiva' if r > 0 else 'negativa'}"
 
 
@@ -176,7 +178,8 @@ def main():
     emitir(f"=== Correlação socioeconômica — {datetime.now().astimezone().isoformat(timespec='seconds')} ===")
     emitir(f"Ano de recorte das vendas: {ANO_RECORTE}; renda: Censo 2022; PIB: {ANO_RECORTE}.")
     emitir("Spearman = correlação de postos (robusta a valores extremos); Pearson = linear nos valores brutos.")
-    emitir("Leitura por |r|: >= 0,7 forte; >= 0,4 moderada; >= 0,2 fraca; abaixo disso desprezível.")
+    emitir("Leitura por |r| (Evans, 1996): >= 0,8 muito forte; >= 0,6 forte; >= 0,4 moderada; "
+           ">= 0,2 fraca; abaixo disso muito fraca.")
 
     # ---------------- Nível 1: município ----------------
     ano = vendas.groupby("id_municipio", as_index=False)[["dispensacoes", "antimicrobianos"]].sum()
@@ -246,9 +249,12 @@ def main():
     if clima.empty:
         emitir("clima_mensal_uf vazia: comparação não medida.")
     else:
-        mensal = vendas.merge(mun[["id_municipio", "sigla_uf", "populacao"]], on="id_municipio")
-        uf_mes = mensal.groupby(["sigla_uf", "id_periodo"], as_index=False).agg(
-            antimicrobianos=("antimicrobianos", "sum"), populacao=("populacao", "sum"))
+        mensal = vendas.merge(mun[["id_municipio", "sigla_uf"]], on="id_municipio")
+        uf_mes = mensal.groupby(["sigla_uf", "id_periodo"], as_index=False)["antimicrobianos"].sum()
+        # População fixa da UF (todos os municípios), igual em todos os meses: somar só os
+        # municípios com venda no mês faria o denominador oscilar de um mês para o outro.
+        pop_uf = mun.groupby("sigla_uf")["populacao"].sum().rename("populacao")
+        uf_mes = uf_mes.merge(pop_uf, on="sigla_uf")
         uf_mes["anti_mil"] = uf_mes["antimicrobianos"] * 1000 / uf_mes["populacao"]
         uf_mes = uf_mes.merge(clima, on=["sigla_uf", "id_periodo"]).dropna()
         nacional = uf_mes.groupby("id_periodo").agg(antimicrobianos=("antimicrobianos", "sum"),

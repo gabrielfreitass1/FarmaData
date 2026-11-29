@@ -104,9 +104,9 @@ município (frágil, sujeito a divergência de grafia).
   cada CSV já traz a UF da estação, então `scripts/carregar_inmet.js` agrega direto por
   UF/mês — sem precisar resolver estação → município — e grava em `clima_mensal_uf`
   (`sql/09_clima_mensal_uf.sql`).
-- **Revisão na E4:** a hipótese não se sustentou. Na visão nacional a correlação temperatura ×
+- **Revisão na E4:** em 2020 a hipótese não se sustenta. Na visão nacional a correlação temperatura ×
   antimicrobianos saiu positiva (Spearman 0,51: meses quentes venderam mais, o contrário do
-  previsto), dentro de cada UF ela é fraca (mediana 0,25), e a série de 2020 é distorcida pela queda
+  previsto), dentro de cada UF ela é fraca (mediana 0,31), e a série de 2020 é distorcida pela queda
   de abril na pandemia. A professora apontou isso na avaliação da E3, e a
   temperatura saiu do painel e dos modelos dbt. A tabela `clima_mensal_uf` e o loader continuam no
   projeto para manter a carga reproduzível e o histórico da decisão. Números em

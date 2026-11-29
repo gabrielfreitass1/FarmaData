@@ -197,7 +197,7 @@ Levantamento completo em [`BASES_PUBLICAS.md`](BASES_PUBLICAS.md). Status:
 | IBGE — população por faixa etária/município | ✅ incorporada |
 | IBGE — PIB dos Municípios | ✅ incorporada (E4) |
 | IBGE — renda domiciliar per capita (Censo 2022) | ✅ incorporada (E4) |
-| INMET — clima mensal por UF | ✅ carregada; retirada do painel e do dbt na E4 (hipótese refutada) |
+| INMET — clima mensal por UF | ✅ carregada; retirada do painel e do dbt na E4 (não explica o consumo de 2020, ver `docs/CORRELACOES.md`) |
 | Farmácia Popular | ⚠️ avaliada, não incorporada (cobre outros medicamentos) |
 | DATASUS/CNES — estabelecimentos de saúde | ⚠️ avaliada, não incorporada (fica para a E3) |
 | DATASUS/SIA-SUS — atendimentos ambulatoriais | ⚠️ avaliada, não incorporada (fica para a E3) |

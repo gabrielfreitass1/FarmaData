@@ -1,36 +1,36 @@
-=== Correlação socioeconômica — 2026-11-29T06:05:18+00:00 ===
+=== Correlação socioeconômica — 2026-11-29T08:09:23+00:00 ===
 Ano de recorte das vendas: 2020; renda: Censo 2022; PIB: 2020.
 Spearman = correlação de postos (robusta a valores extremos); Pearson = linear nos valores brutos.
-Leitura por |r|: >= 0,7 forte; >= 0,4 moderada; >= 0,2 fraca; abaixo disso desprezível.
+Leitura por |r| (Evans, 1996): >= 0,8 muito forte; >= 0,6 forte; >= 0,4 moderada; >= 0,2 fraca; abaixo disso muito fraca.
 
 [1] Município — todos com população (n=5040)
                        alvo                    variável    n  pearson  spearman   leitura (spearman)
    Dispensações / 1.000 hab              PIB per capita 5040    0.168     0.424    moderada positiva
    Dispensações / 1.000 hab Renda domiciliar per capita 5040    0.478     0.575    moderada positiva
-   Dispensações / 1.000 hab             População (log) 5040   -0.069    -0.034 desprezível negativa
+   Dispensações / 1.000 hab             População (log) 5040   -0.069    -0.034 muito fraca negativa
    Dispensações / 1.000 hab             % população 60+ 5040    0.405     0.423    moderada positiva
 Antimicrobianos / 1.000 hab              PIB per capita 5040    0.168     0.405    moderada positiva
 Antimicrobianos / 1.000 hab Renda domiciliar per capita 5040    0.447     0.536    moderada positiva
-Antimicrobianos / 1.000 hab             População (log) 5040    0.152     0.176 desprezível positiva
+Antimicrobianos / 1.000 hab             População (log) 5040    0.152     0.176 muito fraca positiva
 Antimicrobianos / 1.000 hab             % população 60+ 5040    0.240     0.263       fraca positiva
 
 [1b] Município — só população > 30.000 (n=1134). mesmo corte do painel
                        alvo                    variável    n  pearson  spearman   leitura (spearman)
    Dispensações / 1.000 hab              PIB per capita 1134    0.181     0.523    moderada positiva
-   Dispensações / 1.000 hab Renda domiciliar per capita 1134    0.605     0.689    moderada positiva
-   Dispensações / 1.000 hab             População (log) 1134   -0.105    -0.038 desprezível negativa
+   Dispensações / 1.000 hab Renda domiciliar per capita 1134    0.605     0.689       forte positiva
+   Dispensações / 1.000 hab             População (log) 1134   -0.105    -0.038 muito fraca negativa
    Dispensações / 1.000 hab             % população 60+ 1134    0.544     0.559    moderada positiva
 Antimicrobianos / 1.000 hab              PIB per capita 1134    0.197     0.554    moderada positiva
 Antimicrobianos / 1.000 hab Renda domiciliar per capita 1134    0.648     0.729       forte positiva
-Antimicrobianos / 1.000 hab             População (log) 1134    0.052     0.117 desprezível positiva
+Antimicrobianos / 1.000 hab             População (log) 1134    0.052     0.117 muito fraca positiva
 Antimicrobianos / 1.000 hab             % população 60+ 1134    0.504     0.529    moderada positiva
 
 [2] UF — per capita por soma/soma (n=27; amostra pequena, ler com cautela)
                        alvo                    variável  n  pearson  spearman leitura (spearman)
    Dispensações / 1.000 hab              PIB per capita 27    0.180     0.382     fraca positiva
-   Dispensações / 1.000 hab Renda domiciliar per capita 27    0.419     0.626  moderada positiva
+   Dispensações / 1.000 hab Renda domiciliar per capita 27    0.419     0.626     forte positiva
 Antimicrobianos / 1.000 hab              PIB per capita 27    0.212     0.435  moderada positiva
-Antimicrobianos / 1.000 hab Renda domiciliar per capita 27    0.443     0.682  moderada positiva
+Antimicrobianos / 1.000 hab Renda domiciliar per capita 27    0.443     0.682     forte positiva
 
 Ranking das UFs por dispensações / 1.000 hab:
 sigla_uf       regiao  disp_mil  pib_pc  renda_pc
@@ -93,7 +93,7 @@ Renda: correlação positiva em 25 de 25 UFs; mediana 0.406.
 
 [4] Base de comparação — hipótese da E3 (temperatura × antimicrobianos)
 Nacional, 12 meses (o que o painel da E3 mostrava): Spearman 0.510 (moderada positiva)
-Dentro de cada UF ao longo dos meses: mediana do Spearman 0.252 (fraca positiva), 27 UFs
+Dentro de cada UF ao longo dos meses: mediana do Spearman 0.308 (fraca positiva), 27 UFs
 
 [5] Saneamento (Censo 2022) — explica a dispensação além da renda?
 Exclui municípios com menos de 10 dispensações / 1.000 hab (dado suspeito, como no painel).

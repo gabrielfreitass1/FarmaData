@@ -4,7 +4,7 @@ Responde à pergunta central de gestão formulada na E1 e revista na E4:
 Análise territorial, per capita (IBGE), fatores socioeconômicos (PIB e renda, IBGE)
 e perfil etário e por sexo do paciente, com mapa de calor por estado (SNGPC + Censo 2022)
 e clínica (CID-10). A sazonalidade climática (INMET)
-saiu na E4: a correlação com temperatura não se sustentou (docs/CORRELACOES.md).
+saiu na E4: a correlação com temperatura não se sustentou em 2020 (docs/CORRELACOES.md).
 """
 
 import json
@@ -226,7 +226,9 @@ def leitura_correlacao(r):
     if r is None or pd.isna(r):
         return "Sem dados suficientes"
     a = abs(r)
-    nivel = "forte" if a >= 0.7 else "moderada" if a >= 0.4 else "fraca" if a >= 0.2 else "desprezível"
+    # Régua de Evans (1996): >= 0,8 muito forte; >= 0,6 forte; >= 0,4 moderada; >= 0,2 fraca.
+    nivel = ("muito forte" if a >= 0.8 else "forte" if a >= 0.6 else "moderada" if a >= 0.4
+             else "fraca" if a >= 0.2 else "muito fraca")
     sentido = "quanto maior o indicador, maior a dispensação" if r > 0 else "quanto maior o indicador, menor a dispensação"
     return f"Correlação {nivel}: {sentido}"
 
@@ -809,7 +811,7 @@ with tab2:
                 f"o consumo esperado muda {inclinacao * math.log10(2):+.0f} por 1.000 hab.\n"
                 f"- % vs. esperado = (consumo real ÷ esperado − 1) × 100.\n"
                 f"- Correlação de Spearman (postos): {r_sel:.2f}; de Pearson com {art['a']} em log: {r_p:.2f}. "
-                f"Leitura: ≥ 0,7 forte, ≥ 0,4 moderada, ≥ 0,2 fraca.\n"
+                f"Leitura (Evans, 1996): ≥ 0,8 muito forte, ≥ 0,6 forte, ≥ 0,4 moderada, ≥ 0,2 fraca.\n"
                 f"- Municípios com até {POP_MIN_PER_CAPITA // 1000} mil habitantes ficam fora (taxas instáveis). "
                 "Estados: consumo = soma das vendas ÷ soma da população; renda do estado direto do IBGE.\n"
                 + ("- Com só 27 estados, a correlação oscila mais que entre municípios.\n" if nivel == "Estados" else "")
