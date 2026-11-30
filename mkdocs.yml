@@ -43,6 +43,7 @@ nav:
   - Correlação Socioeconômica: CORRELACOES.md
   - "Dicionário: IBGE socioeconômico": dicionario/IBGE_SOCIOECONOMICO.md
   - Camada Analítica: CAMADA_ANALITICA.md
+  - Métricas: METRICAS.md
   - Modelo Dimensional: MODELO_DIMENSIONAL.md
   - Qualidade dos Dados: QUALIDADE_DADOS.md
   - Otimização de Performance: performance/RELATORIO_PERFORMANCE.md

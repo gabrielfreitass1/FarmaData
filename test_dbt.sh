@@ -46,6 +46,10 @@ comparar() {
   Q "SELECT id_periodo || ': ' || total_dispensacoes FROM dbt_marts.fct_venda_mensal_municipio ORDER BY id_periodo;"
   [ "$origem" = "$fato" ] || falha "fato diferente de venda_medicamento"
   echo "   ✓ fato idêntico a venda_medicamento, sem duplicação"
+  echo "mrt_metricas (grão | dispensações | antimicrobiano | % antimicrobiano):"
+  Q "SELECT nivel_territorial || '/' || nivel_tempo || ' ' || coalesce(id_periodo::text, ano::text) || ' | '
+            || dispensacoes_total || ' | ' || dispensacoes_antimicrobiano || ' | ' || coalesce(pct_antimicrobianos::text, '-')
+     FROM dbt_marts.mrt_metricas WHERE nivel_territorial = 'brasil' ORDER BY nivel_tempo DESC, id_periodo;"
 }
 
 echo "=== Pipeline dbt — $(date '+%Y-%m-%dT%H:%M:%S%z') ==="
@@ -129,7 +133,16 @@ build
 comparar
 
 echo
-echo "[5] Coluna nova no modelo do fato (esperado: incremental falha; --full-refresh resolve)"
+echo "[5] Métrica divergente da fato (esperado: teste da camada semântica falha)"
+Q "UPDATE dbt_marts.mrt_metricas SET dispensacoes_total = dispensacoes_total + 1
+   WHERE id_metrica = (SELECT min(id_metrica) FROM dbt_marts.mrt_metricas WHERE nivel_territorial = 'uf');" >/dev/null
+set +e; saida="$(dbt test -s assert_metricas_total_igual_fato 2>&1)"; rc=$?; set -e
+[ "$rc" != 0 ] || falha "teste aceitou métrica diferente da fato"
+echo "$saida" | grep -E "Failure in test|Got [0-9]+ result" | sed "s/^[0-9:]* *//" || true
+echo "   ✓ dbt test falhou (código $rc): total da métrica precisa bater com a fato"
+
+echo
+echo "[6] Coluna nova no modelo do fato (esperado: incremental falha; --full-refresh resolve)"
 docker exec "$C" sed -i 's/^    arquivo_origem$/    arquivo_origem,\n    1 as coluna_nova/' /w/models/marts/fct_venda_medicamento.sql
 set +e; saida="$(dbt run -s fct_venda_medicamento 2>&1)"; rc=$?; set -e
 [ "$rc" != 0 ] && echo "$saida" | grep -q "out of sync" || falha "incremental aceitou a mudança de schema"
@@ -139,4 +152,4 @@ dbt run -s fct_venda_medicamento --full-refresh 2>&1 | grep -E "Done\." | sed 's
 echo "   ✓ --full-refresh reconstrói o fato com a coluna nova"
 
 echo
-echo "=== RESULTADO: dbt build sem erros; linhagem por camadas sem ciclos; fato incremental absorve dado atrasado e recarga sem duplicar ✓ ==="
+echo "=== RESULTADO: dbt build sem erros; linhagem por camadas sem ciclos; métricas batem com a fato; fato incremental absorve dado atrasado e recarga sem duplicar ✓ ==="

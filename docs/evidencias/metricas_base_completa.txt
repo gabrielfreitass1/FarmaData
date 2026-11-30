@@ -1,0 +1,58 @@
+=== Camada semântica na base completa — 2026-11-30T13:20:21-0300 ===
+dbt build -s +mrt_metricas --exclude assert_metricas_total_igual_fato
+(a fct_venda_medicamento não foi materializada por falta de disco; o total é conferido contra venda_medicamento, idêntica à fato pelo make test-dbt)
+
+4 of 21 OK created sql view model dbt_staging.stg_municipio .................... [CREATE VIEW in 0.10s]
+3 of 21 OK created sql view model dbt_staging.stg_ibge_populacao_municipio ..... [CREATE VIEW in 0.11s]
+1 of 21 OK created sql view model dbt_staging.stg_cid10 ........................ [CREATE VIEW in 0.11s]
+2 of 21 OK created sql view model dbt_staging.stg_clima_mensal_uf .............. [CREATE VIEW in 0.11s]
+5 of 21 OK created sql view model dbt_staging.stg_periodo ...................... [CREATE VIEW in 0.04s]
+6 of 21 OK created sql view model dbt_staging.stg_unidade_federativa ........... [CREATE VIEW in 0.04s]
+7 of 21 OK created sql view model dbt_staging.stg_venda_medicamento ............ [CREATE VIEW in 0.04s]
+8 of 21 OK created sql view model dbt_intermediate.int_municipio_com_uf ........ [CREATE VIEW in 0.03s]
+9 of 21 OK created sql view model dbt_intermediate.int_venda_classificada ...... [CREATE VIEW in 0.05s]
+10 of 21 OK created sql view model dbt_intermediate.int_venda_mensal_municipio . [CREATE VIEW in 0.02s]
+11 of 21 OK created sql table model dbt_marts.fct_venda_mensal_municipio ....... [SELECT 59503 in 17.16s]
+12 of 21 OK created sql table model dbt_marts.mrt_metricas ..................... [SELECT 67119 in 1.06s]
+14 of 21 PASS not_null_mrt_metricas_ano ........................................ [PASS in 0.06s]
+16 of 21 PASS not_null_mrt_metricas_dispensacoes_total ......................... [PASS in 0.06s]
+15 of 21 PASS not_null_mrt_metricas_dispensacoes_antimicrobiano ................ [PASS in 0.06s]
+13 of 21 PASS assert_metricas_faixas_validas ................................... [PASS in 0.09s]
+19 of 21 PASS not_null_mrt_metricas_nivel_territorial .......................... [PASS in 0.04s]
+18 of 21 PASS not_null_mrt_metricas_nivel_tempo ................................ [PASS in 0.04s]
+17 of 21 PASS not_null_mrt_metricas_id_metrica ................................. [PASS in 0.05s]
+20 of 21 PASS not_null_mrt_metricas_quantidade_total ........................... [PASS in 0.03s]
+21 of 21 PASS unique_mrt_metricas_id_metrica ................................... [PASS in 0.05s]
+Done. PASS=21 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=21
+
+[1] Total da métrica = venda_medicamento, por grão
+ nivel_territorial | nivel_tempo | ok_total | ok_antimicrob | ok_qtd 
+-------------------+-------------+----------+---------------+--------
+ brasil            | ano         | t        | t             | t
+ brasil            | mes         | t        | t             | t
+ municipio         | ano         | t        | t             | t
+ municipio         | mes         | t        | t             | t
+ regiao            | ano         | t        | t             | t
+ regiao            | mes         | t        | t             | t
+ uf                | ano         | t        | t             | t
+ uf                | mes         | t        | t             | t
+(8 rows)
+
+ dispensacoes_total | dispensacoes_antimicrobiano | quantidade_total | populacao | dispensacoes_por_100k_hab | antimicrobianos_por_100k_hab | pct_antimicrobianos 
+--------------------+-----------------------------+------------------+-----------+---------------------------+------------------------------+---------------------
+          112991859 |                    32057374 |        617327660 | 206582465 |                  54695.76 |                     15517.96 |               28.37
+(1 row)
+
+ municipios_sem_populacao | municipios 
+--------------------------+------------
+                       48 |       5130
+(1 row)
+
+ sigla_uf | uf_semantica | media_municipios 
+----------+--------------+------------------
+ AC       |     11427.78 |          9097.72
+ AL       |      7330.66 |          3177.92
+ AM       |      5359.60 |          1182.55
+ AP       |     11945.07 |          6391.34
+(4 rows)
+

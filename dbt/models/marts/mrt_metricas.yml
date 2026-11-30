@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: mrt_metricas
+    description: >
+      Camada semântica de métricas (issue #41). Única fonte das métricas lidas pelo painel
+      Streamlit, pelo GitHub Pages e pelo ETL reverso. Uma linha por grão: nivel_territorial
+      (municipio, uf, regiao, brasil) × nivel_tempo (mes, ano). Razões são recalculadas em
+      cada grão como soma/soma; o consumidor filtra o grão, não reagrega. Lista de métricas
+      em docs/METRICAS.md.
+    columns:
+      - name: id_metrica
+        description: Chave do grão, nivel_territorial|nivel_tempo|ano|id_periodo|regiao|sigla_uf|id_municipio (nulos omitidos).
+        data_tests: [unique, not_null]
+      - name: nivel_territorial
+        description: Grão territorial da linha (municipio, uf, regiao, brasil).
+        data_tests: [not_null]
+      - name: nivel_tempo
+        description: Grão temporal da linha; mes tem id_periodo, ano não tem.
+        data_tests: [not_null]
+      - name: ano
+        description: Ano.
+        data_tests: [not_null]
+      - name: id_periodo
+        description: Mês AAAAMM; nulo no grão anual.
+      - name: regiao
+        description: Região; nula no grão brasil.
+      - name: sigla_uf
+        description: UF; preenchida nos grãos municipio e uf.
+      - name: id_municipio
+        description: Município; preenchido só no grão municipio.
+      - name: populacao
+        description: População IBGE do ano (soma dos municípios do grão). Nula se o IBGE não tiver o município.
+      - name: dispensacoes_total
+        description: "Métrica. count(*) de dispensações (linhas da fato). Unidade: dispensações."
+        data_tests: [not_null]
+      - name: dispensacoes_antimicrobiano
+        description: "Métrica. count(*) filter (where eh_antimicrobiano). Unidade: dispensações."
+        data_tests: [not_null]
+      - name: quantidade_total
+        description: "Métrica. sum(quantidade_vendida). Unidade: embalagens/unidades dispensadas."
+        data_tests: [not_null]
+      - name: dispensacoes_por_100k_hab
+        description: "Métrica. dispensacoes_total × 100.000 / populacao, 2 casas. No grão mes é taxa mensal; no grão ano, anual."
+      - name: antimicrobianos_por_100k_hab
+        description: "Métrica. dispensacoes_antimicrobiano × 100.000 / populacao, 2 casas. Base do ETL reverso (P95 municipal)."
+      - name: pct_antimicrobianos
+        description: "Métrica. dispensacoes_antimicrobiano × 100 / dispensacoes_total, 2 casas. Faixa 0–100; nula sem dispensação."

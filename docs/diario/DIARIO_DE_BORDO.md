@@ -214,3 +214,30 @@ linhas sem duplicar. No grafo de linhagem, só o staging lê as tabelas de orige
 **Decisões.** Renda como variável principal e PIB como comparação. O saneamento foi testado com o Censo 2022 (tabelas 6805 e 6803 do IBGE) e não entrou: acompanha a renda (0,61) e, descontada a renda, a correlação do esgoto com a dispensação cai de 0,48 para 0,10, e a da água vai a zero. Ficou registrado em `CORRELACOES.md` e na evidência, sem tabela nova no banco. No lugar dele entrou a escolaridade dos adultos (Censo 2022, tabela 10061), no mesmo loader e no mesmo SQL da renda, com staging e colunas novas no dbt e uma aba própria no painel ("O que explica cada remédio"), em vez de mais uma opção na aba 2, para a aba 2 continuar simples. Também testamos e descartamos rebanho (o efeito era "ser cidade do agro"), médicos (óbvio) e dados de uso do SUS (cadastro não é uso, e o uso de 2020 não está aberto). Os municípios com menos de 10 vendas por 1.000 hab saem dos rankings e ficam cinza no mapa, mas continuam na correlação. As abas 2 e 3 do painel foram reorganizadas num roteiro único (pergunta, resposta, números, gráfico, mapa e detalhes), com vermelho sempre acima e azul sempre abaixo, e o CID-10 virou uma aba própria.
 
 **Retrospectiva da frente (rascunho para revisar).** A troca da temperatura pela renda mostrou o valor de medir antes de decidir: a hipótese climática parecia óbvia na E1 e não resistiu aos dados de 2020. Depois disso, a maior parte do trabalho foi tornar o resultado legível. Mapas e gráficos que pareciam claros precisaram de duas ou três rodadas até que alguém de fora conseguisse ler sem explicação. O que eu faria diferente: testar a leitura do painel com alguém de fora da squad mais cedo, e olhar os casos extremos (como Luís Correia) antes de colocá-los em destaque.
+
+## Retrospectiva E4 — releitura dos gatilhos dos ADRs (#41)
+
+Releitura dos gatilhos de revisão de cada ADR no fim da E4: o que disparou e o que foi feito.
+
+| ADR | Gatilho | Disparou? | O que foi feito |
+|---|---|---|---|
+| 001 — modelagem do sistema de origem | O ADR não tem seção de gatilho | — | Nada a reler; fica a dívida de declarar um gatilho |
+| 002 — ingestão e formato aberto | O ADR não tem seção de gatilho | — | Idem |
+| 003 — dado atrasado | 1. Atrasados > 10% de um CSV mensal | A conferir na base completa | Medir com `select arquivo, eventos_atrasados from carga_arquivo` sobre os 12 meses de 2020 |
+| 003 — dado atrasado | 2. Anvisa publicar data de venda diária | Não | Os CSVs de 2020 seguem só com mês e ano |
+| 004 — modelo dimensional e SCD | O ADR não tem seção de gatilho | — | A dívida de `sk_*` persistida foi paga na emenda da #28 |
+| 005 — painel | 1. 1ª carga sem cache > 7,0 s | **Sim** (máx 58,0 s na E3) | Camada agregada `sql/16`–`sql/18` (PR #48, máx 0,95 s) e camada semântica `mrt_metricas`; ADR-005 revisado |
+| 005 — painel | 2. Concorrência degradar o freshness > 24 h | Não | Sem uso concorrente medido |
+
+**Camada semântica (#41, João Paulo).** As métricas da E4 (`dispensacoes_total`,
+`dispensacoes_antimicrobiano`, `quantidade_total`, `dispensacoes_por_100k_hab`,
+`antimicrobianos_por_100k_hab`, `pct_antimicrobianos`) ficam num único modelo dbt,
+`dbt_marts.mrt_metricas`, em todos os grãos que o painel, o Pages e o ETL reverso usam
+(município, UF, região e Brasil, por mês e por ano). A surpresa foi a taxa per capita da UF: a
+média das taxas dos municípios dá um número diferente da soma das dispensações sobre a soma da
+população, e cada aba do painel podia escolher um jeito. Por isso as razões são recalculadas em
+cada grão e o consumidor filtra o grão em vez de reagregar. Outra: os municípios sem venda sumiam
+do agregado mensal, o que encolhia a população da UF e deslocaria o P95 do ETL reverso; o modelo
+cruza todo município com todo mês. Um teste dbt confere que o total da métrica bate com a fato em
+todos os grãos, e o `make test-dbt` prova que ele falha quando uma linha diverge. Lista e regras de
+uso em `docs/METRICAS.md`; a decisão (mart dbt em vez de MetricFlow) está no ADR-005 revisado.

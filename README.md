@@ -41,6 +41,7 @@
 * [Arquitetura da Plataforma](docs/ARQUITETURA.md)
 * [Captura de Mudanças no OLTP — CDC](docs/CDC.md)
 * [Camada Analítica Lakehouse e Benchmark](docs/CAMADA_ANALITICA.md)
+* [Métricas — camada semântica](docs/METRICAS.md)
 * [Modelo Dimensional e SCD2](docs/MODELO_DIMENSIONAL.md)
 * [Suíte de Qualidade dos Dados](docs/QUALIDADE_DADOS.md)
 * [Otimização de Performance e Planos de Execução (EXPLAIN)](docs/performance/RELATORIO_PERFORMANCE.md)
