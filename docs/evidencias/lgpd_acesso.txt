@@ -1,0 +1,170 @@
+=== Controle de acesso LGPD — 2026-11-30T18:19:53-0300 ===
+Base sintética: 71 vendas (DF=30, SP=41)
+
+[1] painel_publico — recorte de COLUNA
+   ✓ PERMITIDO  colunas liberadas, todas as UFs
+       painel_publico> SELECT count(*), count(DISTINCT id_municipio), sum(quantidade_vendida)::int FROM venda_medicamento
+       = 71|3|71
+   ✓ PERMITIDO  mesmas colunas na fato
+       painel_publico> SELECT count(*) FILTER (WHERE eh_antimicrobiano) FROM fato_venda_medicamento
+       = 51
+   ✓ PERMITIDO  indicadores públicos do IBGE
+       painel_publico> SELECT count(*) FROM ibge_renda_municipio
+       = 0
+   ✓ NEGADO     venda_medicamento.sexo_paciente
+       painel_publico> SELECT sexo_paciente FROM venda_medicamento LIMIT 1
+       ERROR:  permission denied for table venda_medicamento
+   ✓ NEGADO     venda_medicamento.idade_paciente
+       painel_publico> SELECT idade_paciente FROM venda_medicamento LIMIT 1
+       ERROR:  permission denied for table venda_medicamento
+   ✓ NEGADO     venda_medicamento.codigo_cid10
+       painel_publico> SELECT codigo_cid10 FROM venda_medicamento LIMIT 1
+       ERROR:  permission denied for table venda_medicamento
+   ✓ NEGADO     venda_medicamento.id_conselho
+       painel_publico> SELECT id_conselho FROM venda_medicamento LIMIT 1
+       ERROR:  permission denied for table venda_medicamento
+   ✓ NEGADO     venda_medicamento.numero_notificacao
+       painel_publico> SELECT numero_notificacao FROM venda_medicamento LIMIT 1
+       ERROR:  permission denied for table venda_medicamento
+   ✓ NEGADO     venda_medicamento.id_medicamento
+       painel_publico> SELECT id_medicamento FROM venda_medicamento LIMIT 1
+       ERROR:  permission denied for table venda_medicamento
+   ✓ NEGADO     venda_medicamento.id_venda
+       painel_publico> SELECT id_venda FROM venda_medicamento LIMIT 1
+       ERROR:  permission denied for table venda_medicamento
+   ✓ NEGADO     fato_venda_medicamento.sexo_paciente
+       painel_publico> SELECT sexo_paciente FROM fato_venda_medicamento LIMIT 1
+       ERROR:  permission denied for table fato_venda_medicamento
+   ✓ NEGADO     fato_venda_medicamento.idade_paciente
+       painel_publico> SELECT idade_paciente FROM fato_venda_medicamento LIMIT 1
+       ERROR:  permission denied for table fato_venda_medicamento
+   ✓ NEGADO     fato_venda_medicamento.codigo_cid10
+       painel_publico> SELECT codigo_cid10 FROM fato_venda_medicamento LIMIT 1
+       ERROR:  permission denied for table fato_venda_medicamento
+   ✓ NEGADO     fato_venda_medicamento.id_conselho
+       painel_publico> SELECT id_conselho FROM fato_venda_medicamento LIMIT 1
+       ERROR:  permission denied for table fato_venda_medicamento
+   ✓ NEGADO     fato_venda_medicamento.numero_notificacao
+       painel_publico> SELECT numero_notificacao FROM fato_venda_medicamento LIMIT 1
+       ERROR:  permission denied for table fato_venda_medicamento
+   ✓ NEGADO     fato_venda_medicamento.id_medicamento
+       painel_publico> SELECT id_medicamento FROM fato_venda_medicamento LIMIT 1
+       ERROR:  permission denied for table fato_venda_medicamento
+   ✓ NEGADO     fato_venda_medicamento.id_venda
+       painel_publico> SELECT id_venda FROM fato_venda_medicamento LIMIT 1
+       ERROR:  permission denied for table fato_venda_medicamento
+   ✓ NEGADO     SELECT *
+       painel_publico> SELECT * FROM venda_medicamento LIMIT 1
+       ERROR:  permission denied for table venda_medicamento
+   ✓ NEGADO     linha inteira como valor
+       painel_publico> SELECT v FROM venda_medicamento v LIMIT 1
+       ERROR:  permission denied for table venda_medicamento
+   ✓ NEGADO     inferir pelo filtro, sem exibir a coluna
+       painel_publico> SELECT count(*) FROM venda_medicamento WHERE sexo_paciente = 'F'
+       ERROR:  permission denied for table venda_medicamento
+   ✓ NEGADO     inferir pela ordenação
+       painel_publico> SELECT id_municipio FROM venda_medicamento ORDER BY idade_paciente LIMIT 1
+       ERROR:  permission denied for table venda_medicamento
+   ✓ NEGADO     exportar com COPY
+       painel_publico> COPY venda_medicamento TO STDOUT
+       ERROR:  permission denied for table venda_medicamento
+   ✓ PERMITIDO  estatísticas do planejador não vazam a coluna
+       painel_publico> SELECT count(*) FROM pg_stats WHERE tablename = 'venda_medicamento' AND attname IN ('sexo_paciente','idade_paciente','codigo_cid10')
+       = 0
+   ✓ NEGADO     escrever
+       painel_publico> DELETE FROM venda_medicamento
+       ERROR:  permission denied for table venda_medicamento
+   ✓ NEGADO     ver quem pode ver o quê
+       painel_publico> SELECT * FROM lgpd.analista_uf_permissao
+       ERROR:  permission denied for schema lgpd
+   ✓ NEGADO     chamar o descarte
+       painel_publico> SELECT * FROM lgpd.descartar_vencidos(false)
+       ERROR:  permission denied for schema lgpd
+   ✓ NEGADO     criar tabela temporária
+       painel_publico> CREATE TEMP TABLE t (a int)
+       ERROR:  permission denied to create temporary tables in database "farmadata_sim_lgpd"
+
+[2] painel_publico — agregados com supressão k < 5
+   DF cru (UF x CID, antes da supressão): A50=3, J02=7, J01=10
+   ✓ PERMITIDO  A50 (3) sai; J02 (7) sai junto, para A50 não voltar por subtração do total
+       painel_publico> SELECT cid_codigo, dispensacoes FROM agg_cid10_uf WHERE sigla_uf = 'DF'
+       = J01|10
+   ✓ PERMITIDO  nenhuma célula abaixo de 5 em nenhuma view
+       painel_publico> SELECT (SELECT count(*) FROM agg_cid10_uf WHERE dispensacoes < 5) + (SELECT count(*) FROM agg_antimicrobiano_uf_faixa_sexo WHERE vendas < 5) + (SELECT count(*) FROM agg_portaria344_municipio_classe WHERE vendas < 5) + (SELECT count(*) FROM agg_principio_ativo_uf WHERE dispensacoes < 5)
+       = 0
+   ✓ PERMITIDO  paciente único de Borá (F, 80+) não aparece
+       painel_publico> SELECT count(*) FROM agg_antimicrobiano_uf_faixa_sexo WHERE sigla_uf = 'SP' AND faixa = '80+'
+       = 0
+   ✓ PERMITIDO  remédio para demência (k = 2) some, e a outra classe sai junto
+       painel_publico> SELECT count(*) FROM agg_portaria344_municipio_classe WHERE id_municipio = 1
+       = 0
+   ✓ NEGADO     agregado cru public.agg_cid10_uf
+       painel_publico> SELECT * FROM public.agg_cid10_uf
+       ERROR:  permission denied for materialized view agg_cid10_uf
+   ✓ NEGADO     agregado cru public.agg_antimicrobiano_uf_faixa_sexo
+       painel_publico> SELECT * FROM public.agg_antimicrobiano_uf_faixa_sexo
+       ERROR:  permission denied for materialized view agg_antimicrobiano_uf_faixa_sexo
+   ✓ NEGADO     agregado cru public.agg_portaria344_municipio_classe
+       painel_publico> SELECT * FROM public.agg_portaria344_municipio_classe
+       ERROR:  permission denied for materialized view agg_portaria344_municipio_classe
+   ✓ NEGADO     agregado cru public.agg_principio_ativo_uf
+       painel_publico> SELECT * FROM public.agg_principio_ativo_uf
+       ERROR:  permission denied for materialized view agg_principio_ativo_uf
+
+[3] analista_uf — recorte de LINHA (Row-Level Security)
+   ✓ PERMITIDO  analista do DF só recebe DF
+       lgpd_teste_df> SELECT string_agg(DISTINCT sigla_uf, ',') || ' ' || count(*) FROM venda_medicamento JOIN municipio USING (id_municipio)
+       = DF 30
+   ✓ PERMITIDO  analista do DF só recebe DF, na fato
+       lgpd_teste_df> SELECT string_agg(DISTINCT sigla_uf, ',') || ' ' || count(*) FROM fato_venda_medicamento JOIN municipio USING (id_municipio)
+       = DF 30
+   ✓ PERMITIDO  analista de SP só recebe SP
+       lgpd_teste_sp> SELECT string_agg(DISTINCT sigla_uf, ',') || ' ' || count(*) FROM venda_medicamento JOIN municipio USING (id_municipio)
+       = SP 41
+   ✓ PERMITIDO  pedir SP sendo do DF devolve zero linhas
+       lgpd_teste_df> SELECT count(*) FROM venda_medicamento WHERE id_municipio IN (2, 3)
+       = 0
+   ✓ PERMITIDO  dentro da UF, vê sexo, idade e CID
+       lgpd_teste_df> SELECT sexo_paciente, idade_paciente, codigo_cid10, count(*) FROM venda_medicamento WHERE codigo_cid10 = 'A50' GROUP BY 1, 2, 3
+       = F|2|A50|3
+   ✓ PERMITIDO  login sem UF cadastrada não vê nada
+       lgpd_teste_sem_uf> SELECT count(*) FROM venda_medicamento
+       = 0
+   ✓ PERMITIDO  só enxerga a própria permissão
+       lgpd_teste_df> SELECT login, sigla_uf FROM lgpd.analista_uf_permissao
+       = lgpd_teste_df|DF
+   ✓ NEGADO     desligar a RLS na sessão
+       lgpd_teste_df> SET row_security = off; SELECT count(*) FROM venda_medicamento
+       ERROR:  query would be affected by row-level security policy for table "venda_medicamento"
+   ✓ NEGADO     dar a si mesmo outra UF
+       lgpd_teste_df> INSERT INTO lgpd.analista_uf_permissao (login, sigla_uf) VALUES ('lgpd_teste_df', 'SP')
+       ERROR:  permission denied for table analista_uf_permissao
+   ✓ NEGADO     usar a função de concessão
+       lgpd_teste_df> SELECT lgpd.conceder_analista_uf('lgpd_teste_df', 'SP')
+       ERROR:  permission denied for function conceder_analista_uf
+   ✓ NEGADO     virar outro analista
+       lgpd_teste_df> SET ROLE lgpd_teste_sp
+       ERROR:  permission denied to set role "lgpd_teste_sp"
+   ✓ NEGADO     recorte de coluna também vale: conselho
+       lgpd_teste_df> SELECT id_conselho FROM venda_medicamento
+       ERROR:  permission denied for table venda_medicamento
+   ✓ NEGADO     recorte de coluna também vale: notificação
+       lgpd_teste_df> SELECT numero_notificacao FROM venda_medicamento
+       ERROR:  permission denied for table venda_medicamento
+   ✓ NEGADO     agregado nacional cru
+       lgpd_teste_df> SELECT * FROM public.agg_cid10_uf
+       ERROR:  permission denied for materialized view agg_cid10_uf
+   ✓ NEGADO     apagar linha da própria UF
+       lgpd_teste_df> DELETE FROM venda_medicamento WHERE id_municipio = 1
+       ERROR:  permission denied for table venda_medicamento
+   ✓ NEGADO     silenciar o próprio log
+       lgpd_teste_df> SET log_statement = 'none'
+       ERROR:  permission denied to set parameter "log_statement"
+   ✓ PERMITIDO  depois de revogado, o mesmo login não vê nada
+       lgpd_teste_df> SELECT count(*) FROM venda_medicamento
+       = 0
+
+[4] Quem opera o pipeline continua vendo tudo
+   ✓ postgres vê todas as linhas: 71
+
+=== RESULTADO: 52 verificações de acesso, todas como esperado ✓ ===

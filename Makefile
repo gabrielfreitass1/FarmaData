@@ -1,4 +1,4 @@
-.PHONY: up down logs ps psql carga reset carga-sngpc carga-incremental test-idempotencia test-idempotencia-dimensoes simular-atraso reprocessar-janela lakehouse lakehouse-export lakehouse-compact lakehouse-validate lakehouse-bench modelo-dimensional test-scd2 otimizar-performance benchmark-performance checar-freshness test-dbt test-freshness test-freshness-airflow airflow-up airflow-demo airflow-down airflow-backfill airflow-falha airflow-sem-falha test-qualidade dashboard benchmark-painel carga-socioeconomico correlacao agregados-painel malhas
+.PHONY: up down logs ps psql carga reset carga-sngpc carga-incremental test-idempotencia test-idempotencia-dimensoes simular-atraso reprocessar-janela lakehouse lakehouse-export lakehouse-compact lakehouse-validate lakehouse-bench modelo-dimensional test-scd2 otimizar-performance benchmark-performance checar-freshness test-dbt test-freshness test-freshness-airflow airflow-up airflow-demo airflow-down airflow-backfill airflow-falha airflow-sem-falha test-qualidade dashboard benchmark-painel carga-socioeconomico correlacao agregados-painel malhas lgpd-acesso lgpd-senha-painel lgpd-reidentificacao lgpd-descarte test-lgpd test-lgpd-acesso test-lgpd-descarte
 
 # Sobe o banco + roda a carga (build implícito, detached)
 up:
@@ -175,3 +175,31 @@ malhas:
 # Correlação da dispensação per capita com PIB e renda (gera docs/evidencias/correlacao_socioeconomica.txt)
 correlacao:
 	docker compose run --rm dashboard sh -c "pip install -q -r src/dashboard/requirements.txt && python scripts/correlacao_socioeconomica.py"
+
+# LGPD (issue #47) — ver docs/LGPD.md
+# Papéis, RLS, views suprimidas e retenção num banco já criado (idempotente)
+lgpd-acesso:
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -q < sql/19_lgpd_acesso.sql
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -q < sql/20_lgpd_retencao.sql
+
+# Senha do painel_publico, digitada no terminal (não passa por arquivo nem pelo histórico)
+lgpd-senha-painel:
+	docker compose exec db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -c '\password painel_publico'
+
+# Mede k < 5 na base carregada (gera docs/evidencias/lgpd_reidentificacao.txt)
+lgpd-reidentificacao:
+	bash ./scripts/lgpd/reidentificacao.sh
+
+# Descarte dos dados fora do prazo. Simula; para descartar de verdade: make lgpd-descarte EXECUTAR=1
+lgpd-descarte:
+	docker compose run --rm dashboard sh -c "pip install -q -r src/dashboard/requirements.txt && python scripts/lgpd/descartar.py $(if $(filter 1,$(EXECUTAR)),--executar)"
+
+# Acesso permitido/negado por coluna e por linha (gera docs/evidencias/lgpd_acesso.txt)
+test-lgpd-acesso:
+	bash ./test_lgpd_acesso.sh
+
+# Prazo, simulação, execução e recarga do descarte (gera docs/evidencias/lgpd_descarte.txt)
+test-lgpd-descarte:
+	bash ./test_lgpd_descarte.sh
+
+test-lgpd: test-lgpd-acesso test-lgpd-descarte

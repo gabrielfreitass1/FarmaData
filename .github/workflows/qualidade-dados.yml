@@ -2,9 +2,9 @@ name: Qualidade dos dados
 
 on:
   push:
-    paths: ['sql/**', 'tests/**', 'Makefile', 'docker-compose.yml', '.github/workflows/qualidade-dados.yml']
+    paths: ['sql/**', 'tests/**', 'scripts/lgpd/**', 'test_lgpd_*.sh', 'Makefile', 'docker-compose.yml', '.github/workflows/qualidade-dados.yml']
   pull_request:
-    paths: ['sql/**', 'tests/**', 'Makefile', 'docker-compose.yml', '.github/workflows/qualidade-dados.yml']
+    paths: ['sql/**', 'tests/**', 'scripts/lgpd/**', 'test_lgpd_*.sh', 'Makefile', 'docker-compose.yml', '.github/workflows/qualidade-dados.yml']
 
 jobs:
   suite:
@@ -21,12 +21,17 @@ jobs:
         run: docker compose exec -T db psql -U postgres -d farmadata -v ON_ERROR_STOP=1 < tests/fixture_qualidade.sql
       - name: Executar suíte
         run: make test-qualidade MIN_VENDAS=12
+      - name: Controle de acesso e descarte LGPD
+        run: make test-lgpd
       - name: Publicar log da execução
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: evidencia-qualidade-dados
-          path: docs/evidencias/qualidade_dados.txt
+          path: |
+            docs/evidencias/qualidade_dados.txt
+            docs/evidencias/lgpd_acesso.txt
+            docs/evidencias/lgpd_descarte.txt
           if-no-files-found: ignore
       - name: Encerrar serviços
         if: always()

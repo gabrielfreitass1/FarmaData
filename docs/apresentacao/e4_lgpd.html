@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmaData — E4: LGPD e privilégio mínimo (#47)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css">
+  <style>
+    :root { --r-background-color: #0d1117; --r-main-color: #e6edf3; --r-heading-color: #58a6ff; --borda: #30363d; --suave: #8b949e; }
+    .reveal { font-family: -apple-system, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+    .reveal h2 { text-transform: none; font-size: 1.35em; border-bottom: 2px solid var(--borda); padding-bottom: 10px; margin-bottom: 22px; }
+    .reveal p { font-size: .62em; line-height: 1.45; }
+    .reveal table { width: 100%; font-size: .58em; border-collapse: collapse; }
+    .reveal th { color: #58a6ff; border-bottom: 2px solid var(--borda); padding: 7px 10px; }
+    .reveal td { border-bottom: 1px solid #21262d; padding: 7px 10px; }
+    .num { text-align: right !important; font-variant-numeric: tabular-nums; }
+    .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; text-align: left; }
+    .cartao { background: #161b22; border: 1px solid var(--borda); border-radius: 8px; padding: 14px 18px; }
+    .cartao p { margin: 0; }
+    .cartao strong { color: #58a6ff; }
+    .reveal p.grande { font-size: 1.5em; font-weight: 800; color: #f85149; line-height: 1.1; }
+    .nao { color: #f85149; } .sim { color: #3fb950; }
+    .reveal pre { font-size: .42em; width: 100%; margin: 10px 0; box-shadow: none; }
+    .reveal pre code { background: #161b22; padding: 12px; border-radius: 6px; }
+    .fonte { color: var(--suave); font-size: .42em !important; margin-top: 14px !important; }
+  </style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+  <section>
+    <h2>Sem nome e sem CPF, o SNGPC ainda identifica pessoas</h2>
+    <div class="grade">
+      <div class="cartao">
+        <p class="grande">86,2%</p>
+        <p>das dispensações de antimicrobianos em cidades com menos de 5 mil habitantes caem em grupos com k &lt; 5, só com município, mês, idade e sexo</p>
+      </div>
+      <div class="cartao">
+        <p class="grande">96,9%</p>
+        <p>dos municípios são identificados só pela renda exata do Censo (base da issue 2). Trocar o nome pelo indicador não esconde nada</p>
+      </div>
+    </div>
+    <table style="margin-top:20px">
+      <thead><tr><th>Combinação publicada</th><th class="num">Dispensações em k &lt; 5</th></tr></thead>
+      <tbody>
+        <tr><td>município, mês, idade, sexo, CID</td><td class="num nao">43,56%</td></tr>
+        <tr><td>UF, ano, faixa etária, sexo, capítulo do CID</td><td class="num">0,73%</td></tr>
+        <tr><td>UF, ano, faixa etária, sexo (sem CID)</td><td class="num sim">0%</td></tr>
+      </tbody>
+    </table>
+    <p class="fonte">SNGPC 2020 completo, 68,3 milhões de dispensações · docs/evidencias/lgpd_reidentificacao.txt</p>
+    <aside class="notes">O k conta dispensações, não pessoas, então estes números são um piso. Mesmo com k ≥ 5, 55,4% dos grupos com CID têm um diagnóstico só.</aside>
+  </section>
+
+  <section>
+    <h2>Dois papéis, dois recortes, acesso negado na prática</h2>
+    <div class="grade">
+      <div class="cartao">
+        <p><strong>painel_publico: coluna</strong></p>
+        <pre><code>> SELECT count(*) FROM venda_medicamento
+  WHERE sexo_paciente = 'F'
+ERROR: permission denied</code></pre>
+        <p>Nem como filtro. Agregados só por views com supressão k &lt; 5 e complementar.</p>
+      </div>
+      <div class="cartao">
+        <p><strong>analista_uf: linha (RLS)</strong></p>
+        <pre><code>analista do DF  -> DF, 30 linhas
+analista de SP  -> SP, 41 linhas
+sem UF          -> 0 linhas</code></pre>
+        <p>A UF vem de tabela que o analista não altera. Sem cadastro, não vê nada.</p>
+      </div>
+    </div>
+    <p style="margin-top:20px"><strong>Descarte:</strong> sexo, idade e CID são anulados 180 dias após a carga; o CSV sai em 30. Função SQL, DAG mensal e log. O total de vendas continua exato.</p>
+    <p class="fonte">52 verificações em make test-lgpd-acesso, no CI · os testes falham quando a proteção é retirada</p>
+    <aside class="notes">Demonstração ao vivo: make test-lgpd-acesso (cerca de 1 minuto).</aside>
+  </section>
+
+  <section>
+    <h2>O que isso permite decidir</h2>
+    <table>
+      <thead><tr><th>Decisão</th><th>O número que decide</th></tr></thead>
+      <tbody>
+        <tr><td><strong>O que publicar</strong> no Pages e no painel: idade e sexo por UF, CID por UF, nunca os dois juntos</td><td>com os dois juntos, nem por região o k &lt; 5 zera</td></tr>
+        <tr><td><strong>Até onde descer</strong>: o município fica só com totais e classes suprimidas</td><td>k &lt; 5: 86,2% abaixo de 5 mil habitantes, 1,0% acima de 100 mil</td></tr>
+        <tr><td><strong>Generalizar em vez de suprimir</strong> idade e sexo, para não apagar os municípios mais pobres da política pública</td><td>59,7% no quintil mais pobre, 4,9% no mais rico</td></tr>
+        <tr><td><strong>Como liberar acesso</strong> a uma vigilância estadual: uma linha de permissão, sem cópia da base</td><td>uma chamada a <code>conceder_analista_uf</code></td></tr>
+        <tr><td><strong>O que não coletar</strong>: o conselho do prescritor fica fora do banco</td><td>25,2% dos municípios com receita de dentista têm k &lt; 5 no mês</td></tr>
+      </tbody>
+    </table>
+    <p class="fonte">Análise completa: docs/LGPD.md</p>
+  </section>
+
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>Reveal.initialize({ hash: true, slideNumber: 'c/t', plugins: [RevealNotes] });</script>
+</body>
+</html>
