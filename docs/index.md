@@ -3,7 +3,7 @@
 > Projeto da disciplina Sistemas de Bancos de Dados 2 — UnB.  
 > Análise de venda de medicamentos controlados e antimicrobianos no Brasil (SNGPC/Anvisa, ano configurável).
 
-**Pergunta de gestão:** Quais princípios ativos, classes terapêuticas e municípios concentram o maior volume de dispensações no Brasil, e de que forma indicadores demográficos per capita (IBGE População e Faixa Etária), condições clínicas diagnósticas (DATASUS CID-10) e dinâmicas meteorológicas sazonais (INMET Temperatura e Precipitação) explicam os padrões territoriais e os picos de consumo?
+**Pergunta de gestão:** Quais princípios ativos, classes terapêuticas e municípios concentram o maior volume de dispensações no Brasil, e de que forma indicadores demográficos per capita (IBGE População e Faixa Etária), condições clínicas diagnósticas (DATASUS CID-10) e fatores socioeconômicos (IBGE PIB dos Municípios e renda e escolaridade do Censo 2022) explicam as diferenças de consumo entre municípios e entre estados?
 
 <center>
 <table style="width: 100%;">
@@ -221,7 +221,11 @@ Levantamento completo em [`BASES_PUBLICAS.md`](BASES_PUBLICAS.md). Status:
 |------|--------|
 | IBGE — população por município | ✅ incorporada |
 | IBGE — população por faixa etária/município | ✅ incorporada |
-| INMET — clima mensal por UF | ✅ incorporada |
+| IBGE — PIB dos Municípios | ✅ incorporada (E4) |
+| IBGE — renda domiciliar per capita (Censo 2022) | ✅ incorporada (E4) |
+| IBGE — escolaridade dos adultos (Censo 2022) | ✅ incorporada (E4), aba 3 do painel |
+| IBGE — saneamento (Censo 2022) | 🧪 testado na E4, não incorporado (não acrescenta à renda) |
+| INMET — clima mensal por UF | ✅ carregada; retirada do painel e dos modelos analíticos do dbt na E4 (não explica o consumo de 2020, ver [`CORRELACOES.md`](CORRELACOES.md)) |
 | DATASUS/CNES — estabelecimentos de saúde | ⚠️ avaliada, não incorporada (fica para a E3) |
 | DATASUS/SIA-SUS — atendimentos ambulatoriais | ⚠️ avaliada, não incorporada (fica para a E3) |
 | FIRJAN (IFDM) / Atlas Brasil (IDHM) | ⚠️ avaliada, não incorporada (fica para a E3) |

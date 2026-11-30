@@ -17,3 +17,8 @@ sources:
       - name: ibge_populacao_municipio
       - name: ibge_populacao_faixa_etaria_municipio
       - name: clima_mensal_uf
+      - name: ibge_pib_municipio
+      - name: ibge_renda_municipio
+      - name: ibge_renda_uf
+      - name: ibge_escolaridade_municipio
+      - name: ibge_escolaridade_uf

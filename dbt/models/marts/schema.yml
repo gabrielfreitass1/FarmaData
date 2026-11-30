@@ -94,7 +94,7 @@ models:
         description: CSV do SNGPC que trouxe a linha; chave do reprocessamento incremental.
 
   - name: fct_venda_mensal_municipio
-    description: Fato agregado por mês e município, com população e clima, para o painel.
+    description: Fato agregado por mês e município, com população, para o painel.
     columns:
       - name: id_periodo
         description: Chave de dim_tempo.
@@ -118,7 +118,87 @@ models:
         description: População do município no ano.
       - name: dispensacoes_por_mil_habitantes
         description: Dispensações por 1.000 habitantes.
-      - name: temperatura_media_c
-        description: Temperatura média da UF no mês.
-      - name: precipitacao_media_mm
-        description: Precipitação média da UF no mês.
+
+  - name: fct_socioeconomico_municipio
+    description: "Grão: município × ano. Dispensação per capita ao lado de PIB, renda e fração de idosos, base da correlação socioeconômica (docs/CORRELACOES.md)."
+    columns:
+      - name: ano
+        description: Ano das vendas.
+        data_tests:
+          - not_null
+      - name: id_municipio
+        description: Chave de dim_municipio.
+        data_tests:
+          - not_null
+      - name: sigla_uf
+        description: Sigla da UF.
+        data_tests:
+          - not_null
+      - name: regiao
+        description: Região do país.
+      - name: total_dispensacoes
+        description: Dispensações no ano.
+      - name: dispensacoes_antimicrobiano
+        description: Dispensações de antimicrobiano no ano.
+      - name: populacao
+        description: População estimada do município no ano (IBGE, tabela 6579).
+      - name: dispensacoes_por_mil_habitantes
+        description: total_dispensacoes por 1.000 habitantes; nulo sem população.
+      - name: antimicrobianos_por_mil_habitantes
+        description: Mesma regra de dispensacoes_por_mil_habitantes, só com antimicrobianos.
+      - name: dispensacoes_portaria_344
+        description: Dispensações dos controlados da Portaria 344 (psicotrópicos e afins), isto é, total menos antimicrobianos.
+      - name: portaria_344_por_mil_habitantes
+        description: Mesma regra de dispensacoes_por_mil_habitantes, só com os controlados da Portaria 344.
+      - name: pib_mil_reais
+        description: PIB a preços correntes no mesmo ano das vendas, em mil R$.
+      - name: pib_per_capita_reais
+        description: PIB × 1.000 / população, em R$; usa a mesma população do per capita de dispensação.
+      - name: ano_renda
+        description: Ano do censo de onde vem a renda (2022, enquanto as vendas são de ANO_RECORTE).
+      - name: renda_media_per_capita
+        description: Rendimento médio mensal domiciliar per capita do município, em R$ (IBGE, tabela 10295).
+      - name: pct_populacao_60_mais
+        description: Percentual da população com 60 anos ou mais (Censo 2022).
+      - name: pct_sem_instrucao
+        description: "% das pessoas de 25 anos ou mais sem instrução ou com fundamental incompleto (Censo 2022, tabela 10061)."
+      - name: pct_superior
+        description: "% das pessoas de 25 anos ou mais com superior completo (Censo 2022, tabela 10061)."
+
+  - name: fct_socioeconomico_uf
+    description: "Grão: UF × ano. Per capita calculado por soma do numerador sobre soma da população, nunca por média dos per capita municipais."
+    columns:
+      - name: ano
+        description: Ano das vendas.
+        data_tests:
+          - not_null
+      - name: sigla_uf
+        description: Sigla da UF.
+        data_tests:
+          - not_null
+      - name: regiao
+        description: Região do país.
+      - name: total_dispensacoes
+        description: Dispensações no ano.
+      - name: dispensacoes_antimicrobiano
+        description: Dispensações de antimicrobiano no ano.
+      - name: populacao
+        description: Soma da população dos municípios da UF com estimativa do IBGE.
+      - name: dispensacoes_por_mil_habitantes
+        description: Dispensações dos municípios com população por 1.000 habitantes da UF.
+      - name: antimicrobianos_por_mil_habitantes
+        description: Mesma regra de dispensacoes_por_mil_habitantes, só com antimicrobianos.
+      - name: pib_mil_reais
+        description: PIB a preços correntes no mesmo ano das vendas, em mil R$.
+      - name: pib_per_capita_reais
+        description: Soma do PIB / soma da população dos municípios com PIB, em R$.
+      - name: ano_renda
+        description: Ano do censo de onde vem a renda (2022, enquanto as vendas são de ANO_RECORTE).
+      - name: renda_media_per_capita
+        description: Rendimento médio mensal domiciliar per capita da UF, em R$, direto do IBGE (não é média dos municípios).
+      - name: portaria_344_por_mil_habitantes
+        description: Controlados da Portaria 344 (total menos antimicrobianos) por 1.000 habitantes da UF.
+      - name: pct_sem_instrucao
+        description: "% das pessoas de 25 anos ou mais da UF sem instrução ou com fundamental incompleto (Censo 2022, pronto do IBGE)."
+      - name: pct_superior
+        description: "% das pessoas de 25 anos ou mais da UF com superior completo (Censo 2022, pronto do IBGE)."

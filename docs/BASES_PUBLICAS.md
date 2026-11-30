@@ -104,6 +104,71 @@ município (frágil, sujeito a divergência de grafia).
   cada CSV já traz a UF da estação, então `scripts/carregar_inmet.js` agrega direto por
   UF/mês — sem precisar resolver estação → município — e grava em `clima_mensal_uf`
   (`sql/09_clima_mensal_uf.sql`).
+- **Revisão na E4:** em 2020 a hipótese não se sustenta. Na visão nacional a correlação temperatura ×
+  antimicrobianos saiu positiva (Spearman 0,51: meses quentes venderam mais, o contrário do
+  previsto), dentro de cada UF ela é fraca (mediana 0,31), e a série de 2020 é distorcida pela queda
+  de abril na pandemia. A professora apontou isso na avaliação da E3, e a
+  temperatura saiu do painel e dos modelos analíticos do dbt (intermediate e marts; o staging
+  `stg_clima_mensal_uf` continua, sem nenhum modelo que o use). A tabela `clima_mensal_uf` e o loader continuam no
+  projeto para manter a carga reproduzível e o histórico da decisão. Números em
+  [`CORRELACOES.md`](CORRELACOES.md).
+
+### 7. IBGE — PIB dos Municípios ✅ incorporada (E4)
+- **URL:** https://sidra.ibge.gov.br/tabela/5938 (API: `servicodados.ibge.gov.br/api/v3/agregados/5938`)
+- **Variável:** 37 — Produto Interno Bruto a preços correntes, em mil R$
+- **Granularidade:** município, anual (2002 a 2023 em 23/11/2026); 5.570 municípios em 2020
+- **Formato/licença:** API REST JSON do SIDRA, dados públicos
+- **Pergunta nova:** municípios e estados com mais atividade econômica dispensam mais por habitante?
+- **Observação:** mede produção do território, não renda de quem mora nele. O PIB per capita é
+  calculado no dbt com a população da tabela 6579, a mesma do per capita de dispensação.
+- **Status:** incorporada. `scripts/carregar_ibge_socioeconomico.js` grava em `ibge_pib_municipio`
+  (`sql/15_ibge_socioeconomico.sql`) pelo `codigo_ibge`; os 48 municípios do SNGPC sem código
+  casado ficam sem PIB, a mesma cobertura da população.
+
+### 8. IBGE — Renda domiciliar per capita (Censo 2022) ✅ incorporada (E4)
+- **URL:** https://sidra.ibge.gov.br/tabela/10295 (API: `servicodados.ibge.gov.br/api/v3/agregados/10295`)
+- **Variável:** 13431 — rendimento nominal médio mensal domiciliar per capita, em R$
+- **Granularidade:** município (N6) e UF (N3), só 2022; 5.570 municípios
+- **Formato/licença:** API REST JSON do SIDRA, dados públicos
+- **Pergunta nova:** a mesma do PIB, com uma medida mais próxima do poder de compra da população.
+- **Observação:** é de 2022 contra vendas de 2020, então serve para o perfil do município, não para
+  tendência no tempo (mesma situação da faixa etária). A tabela 10315, que aparece primeiro na
+  busca, só tem o nível Brasil; a 10295 é a que tem município. A renda da UF vem pronta do IBGE
+  (`ibge_renda_uf`), porque média de renda não se soma a partir dos municípios.
+- **Status:** incorporada junto com o PIB, no mesmo script e no mesmo SQL.
+
+### 9. Ministério da Saúde — Programa Farmácia Popular ⚠️ avaliada, não incorporada
+- **Pergunta nova:** acesso a medicamento subsidiado por município.
+- **Observação:** o programa cobre principalmente hipertensão, diabetes, asma e contraceptivos; o
+  SNGPC cobre controlados e antimicrobianos. São conjuntos de medicamentos quase disjuntos, então a
+  base não completa o volume de dispensação do FarmaData. O que ela daria é um indicador de acesso
+  (farmácias credenciadas por município), útil como variável explicativa numa entrega futura.
+
+### 10. Saneamento (água e esgoto) 🧪 testado na E4, não incorporado
+- **Pergunta nova:** cobertura de esgoto explica dispensação de antimicrobianos (infecções)?
+- **Fonte usada no teste:** Censo 2022, SIDRA tabelas 6805 (esgoto) e 6803 (água), na mesma API do
+  IBGE da renda. O SNIS foi descartado: download de planilha, sem API estável, dados por prestador.
+- **Resultado:** o saneamento acompanha a renda (Spearman 0,61). Descontada a renda, a correlação
+  do esgoto com a dispensação cai de 0,48 para 0,10 e a da água vai a zero, nos municípios com mais
+  de 30 mil habitantes. Detalhes na seção 5 de [CORRELACOES.md](CORRELACOES.md).
+
+### 11. IBGE — Escolaridade dos adultos (Censo 2022) ✅ incorporada (E4), no lugar do saneamento
+- **URL:** https://sidra.ibge.gov.br/tabela/10061 (API: `servicodados.ibge.gov.br/api/v3/agregados/10061`)
+- **Variável:** 1002667 — % das pessoas de 25 anos ou mais, por nível de instrução; usadas as
+  categorias "sem instrução e fundamental incompleto" (9493) e "superior completo" (99713)
+- **Granularidade:** município (N6), só 2022; 5.570 municípios
+- **Formato/licença:** API REST JSON do SIDRA, dados públicos
+- **Pergunta nova:** o que explica cada grupo do SNGPC? A renda explica bem os antimicrobianos
+  (0,72) e pouco os controlados da Portaria 344 (0,40); somando idade e escolaridade, os
+  controlados chegam a 0,67. Com a mesma renda, municípios com mais adultos sem estudo compram
+  cerca de 2 vezes mais psicotrópicos, em 20 de 20 UFs.
+- **Observação:** para os antimicrobianos, a escolaridade repete a renda (% com superior completo
+  tem correlação de 0,91 com a renda). O efeito nos psicotrópicos aparece em todas as classes, então
+  o porquê é hipótese (perfil das cidades médias do interior), não medida.
+- **Status:** incorporada no mesmo script e no mesmo SQL da renda (`ibge_escolaridade_municipio` e,
+  pronta do IBGE por UF, `ibge_escolaridade_uf`),
+  com staging e colunas novas no dbt e a aba 3 do painel. Detalhes na seção 6 de
+  [CORRELACOES.md](CORRELACOES.md).
 
 ## Recomendação para esta entrega
 

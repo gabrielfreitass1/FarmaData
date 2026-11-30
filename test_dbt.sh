@@ -54,7 +54,7 @@ docker compose exec -T db psql -U "$PGU" -d postgres -c "DROP DATABASE IF EXISTS
 docker compose exec -T db psql -U "$PGU" -d postgres -c "CREATE DATABASE ${PGD};" >/dev/null
 for f in 01_geografia_uf 02_geografia_municipio 03_tempo_periodo 04_medicamento 05_cid10 \
          06_prescritor_listas 07_venda_medicamento 08_ibge_populacao_municipio \
-         09_clima_mensal_uf 10_ibge_populacao_faixa_etaria_municipio; do
+         09_clima_mensal_uf 10_ibge_populacao_faixa_etaria_municipio 15_ibge_socioeconomico; do
   docker compose exec -T db psql -U "$PGU" -d "$PGD" -v ON_ERROR_STOP=1 -q < "sql/${f}.sql" >/dev/null
 done
 
