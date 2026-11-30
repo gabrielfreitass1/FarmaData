@@ -80,15 +80,18 @@ modelo-dimensional:
 	  "SELECT * FROM aplicar_scd2_municipio(); SELECT carregar_fato_venda_medicamento() AS linhas_carregadas;"
 	$(MAKE) agregados-painel
 
-# Agregados do painel (sql/16 e sql/17): aplica o SQL (idempotente, para bancos criados antes
-# dele) e recalcula a partir da fato. Roda sozinho depois de qualquer reconstrução da fato.
+# Agregados do painel (sql/16, sql/17 e sql/18): aplica o SQL (idempotente, para bancos
+# criados antes deles) e recalcula a partir da fato em sessões separadas com work_mem
+# dedicado para evitar spill em disco. Roda após qualquer reconstrução da fato.
 agregados-painel:
 	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -q < sql/16_agregado_perfil_etario.sql
 	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -q < sql/17_agregado_portaria_344.sql
-	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -c \
-	  "REFRESH MATERIALIZED VIEW agg_antimicrobiano_uf_faixa_sexo; SELECT count(*) AS linhas_agregado_perfil_etario FROM agg_antimicrobiano_uf_faixa_sexo;"
-	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -c \
-	  "REFRESH MATERIALIZED VIEW agg_portaria344_municipio_classe; SELECT classe, sum(vendas) AS vendas FROM agg_portaria344_municipio_classe GROUP BY 1 ORDER BY 2 DESC;"
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -q < sql/18_agregados_painel_consumo.sql
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -c "SET work_mem = '512MB';" -c "SET maintenance_work_mem = '256MB';" -c "REFRESH MATERIALIZED VIEW agg_antimicrobiano_uf_faixa_sexo;" -c "ANALYZE agg_antimicrobiano_uf_faixa_sexo;" -c "SELECT count(*) AS linhas_agregado_perfil_etario FROM agg_antimicrobiano_uf_faixa_sexo;"
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -c "SET work_mem = '512MB';" -c "SET maintenance_work_mem = '256MB';" -c "REFRESH MATERIALIZED VIEW agg_portaria344_municipio_classe;" -c "ANALYZE agg_portaria344_municipio_classe;" -c "SELECT classe, sum(vendas) AS vendas FROM agg_portaria344_municipio_classe GROUP BY 1 ORDER BY 2 DESC;"
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -c "SET work_mem = '512MB';" -c "SET maintenance_work_mem = '256MB';" -c "REFRESH MATERIALIZED VIEW agg_venda_mensal_municipio;" -c "ANALYZE agg_venda_mensal_municipio;" -c "SELECT count(*) AS linhas_mensal_mun FROM agg_venda_mensal_municipio;"
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -c "SET work_mem = '512MB';" -c "SET maintenance_work_mem = '256MB';" -c "REFRESH MATERIALIZED VIEW agg_principio_ativo_uf;" -c "ANALYZE agg_principio_ativo_uf;" -c "SELECT count(*) AS linhas_principios_uf FROM agg_principio_ativo_uf;"
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -c "SET work_mem = '512MB';" -c "SET maintenance_work_mem = '256MB';" -c "REFRESH MATERIALIZED VIEW agg_cid10_uf;" -c "ANALYZE agg_cid10_uf;" -c "SELECT registrar_build('agregados_painel', (SELECT count(*) FROM agg_venda_mensal_municipio));" -c "SELECT count(*) AS linhas_cid10_uf FROM agg_cid10_uf;"
 
 # Prova de versionamento SCD2 em dim_municipio (gera docs/evidencias/scd2.txt)
 test-scd2:

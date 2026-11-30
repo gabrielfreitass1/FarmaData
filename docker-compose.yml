@@ -33,6 +33,7 @@ services:
       - ./sql/15_ibge_socioeconomico.sql:/docker-entrypoint-initdb.d/15_ibge_socioeconomico.sql:ro
       - ./sql/16_agregado_perfil_etario.sql:/docker-entrypoint-initdb.d/16_agregado_perfil_etario.sql:ro
       - ./sql/17_agregado_portaria_344.sql:/docker-entrypoint-initdb.d/17_agregado_portaria_344.sql:ro
+      - ./sql/18_agregados_painel_consumo.sql:/docker-entrypoint-initdb.d/18_agregados_painel_consumo.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-farmadata}"]
       interval: 10s
@@ -98,6 +99,8 @@ services:
       - pip_cache:/root/.cache/pip
     environment:
       DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@farmadata_db:5432/${POSTGRES_DB:-farmadata}
+      DATABASE_URL_RESTRITO: ${DATABASE_URL_RESTRITO:-}
+      SEMANTIC_SCHEMA: ${SEMANTIC_SCHEMA:-dbt_marts}
     command: >
       sh -c "pip install -q -r src/dashboard/requirements.txt && streamlit run src/dashboard/app.py --server.port=8501 --server.address=0.0.0.0 --server.headless=true"
     restart: "no"

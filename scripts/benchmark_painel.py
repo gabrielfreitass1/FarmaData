@@ -1,24 +1,23 @@
-"""Benchmark do Painel Analítico (Issue #30, ADR-005).
+"""Benchmark do Painel Analítico (ADR-005 / Issue #43).
 
-Mede ao vivo, 5 vezes cada, a consulta da aba de clima do painel (antimicrobianos por
-mês x clima, visão "TODAS"):
+Mede ao vivo, 5 vezes cada (sem cache do Streamlit), a primeira carga do painel:
 
-  B  PostgreSQL star schema: fato_venda_medicamento + dim_municipio + clima_mensal_uf.
-  C  DuckDB lendo a tabela Delta (data/lakehouse/delta/venda_medicamento) + clima_mensal_uf.
-     O clima (27 UFs x 12 meses) é lido do PostgreSQL uma vez, fora da cronometragem.
+  ANTES   Consultas diretas na `fato_venda_medicamento` bruta (16 GB):
+          per capita municipal + perfil etário + CID-10 (~50-60 s).
+  DEPOIS  Carga completa das 6 abas usando a camada agregada (`sql/16`, `sql/17`, `sql/18`)
+          e tabelas pequenas do IBGE (`< 7,0 s` — critério do ADR-005 e Issue #43).
+  C       (Opcional) DuckDB lendo a tabela Delta (`data/lakehouse/delta/venda_medicamento`)
+          para consulta mensal por UF, se `make lakehouse` já tiver sido executado.
 
-A (SQL puro / CLI) não é medida à parte: roda a mesma consulta da B no mesmo banco.
-Nenhum número é estimado: o que não roda aparece como "não medido" com o motivo.
-Ao final, o total de embalagens de B e C é comparado para confirmar que as duas
-devolvem o mesmo resultado.
-
-Pré-requisitos: B precisa da fato construída (make modelo-dimensional);
-C precisa da tabela Delta exportada (make lakehouse).
+Nenhum número é estimado: o que não rodar aparece como "não medido" com o motivo.
+Ao final, compara o total de dispensações entre ANTES e DEPOIS e valida a meta < 7,0 s.
 
 Uso:
   make benchmark-painel
   python scripts/benchmark_painel.py
 """
+
+from __future__ import annotations
 
 import os
 import time
@@ -33,40 +32,140 @@ for prefixo in ("postgresql://", "postgres://"):
 LAKEHOUSE_DIR = os.environ.get("LAKEHOUSE_DIR", "data/lakehouse")
 TABELA_DELTA = os.path.join(LAKEHOUSE_DIR, "delta", "venda_medicamento")
 ANO_RECORTE = int(os.environ.get("ANO_RECORTE", "2020"))
+REPETICOES = int(os.environ.get("BENCHMARK_REPETICOES", "5"))
+META_MS = 7000.0
 
-REPETICOES = 5
-
-# Mesma consulta que a aba 2 do painel usava na E3 (carregar_dados_clima), visão "TODAS".
-# A aba de clima saiu do painel na E4; o benchmark fica como a medição histórica do ADR-005.
-SQL_B = """
-WITH mensal AS (
-  SELECT c.sigla_uf, f.id_periodo, c.temp_media_c, c.precipitacao_media_mm, SUM(f.quantidade_vendida) AS vol
-  FROM fato_venda_medicamento f
-  JOIN dim_municipio m ON m.sk_municipio = f.sk_municipio
-  JOIN clima_mensal_uf c ON c.sigla_uf = m.sigla_uf AND c.id_periodo = f.id_periodo
-  WHERE f.eh_antimicrobiano
-  GROUP BY c.sigla_uf, f.id_periodo, c.temp_media_c, c.precipitacao_media_mm
-)
-SELECT id_periodo, AVG(temp_media_c), AVG(precipitacao_media_mm), SUM(vol)
-FROM mensal
-GROUP BY id_periodo
-ORDER BY id_periodo
+# -----------------------------------------------------------------------------
+# ANTES: consultas pesadas direto na fato_venda_medicamento (pré-sql/16-18)
+# -----------------------------------------------------------------------------
+SQL_ANTES_PER_CAPITA = """
+SELECT m.id_municipio, m.nome_municipio, m.sigla_uf,
+       p.populacao,
+       COUNT(*) AS dispensacoes,
+       COUNT(*) FILTER (WHERE f.eh_antimicrobiano) AS antimicrobianos,
+       ROUND(COUNT(*)::numeric / NULLIF(p.populacao, 0) * 1000, 2) AS dispensacoes_por_1000_hab
+FROM fato_venda_medicamento f
+JOIN dim_municipio m ON f.sk_municipio = m.sk_municipio
+LEFT JOIN ibge_populacao_municipio p
+       ON p.id_municipio = m.id_municipio AND p.ano = :ano
+WHERE (f.id_periodo / 100) = :ano
+GROUP BY m.id_municipio, m.nome_municipio, m.sigla_uf, p.populacao;
 """
 
-# Mesma conta sobre o Delta (modelo achatado: sigla_uf, ano e mes já vêm na linha).
-SQL_C = """
-WITH mensal AS (
-  SELECT c.sigla_uf, v.ano * 100 + v.mes AS id_periodo, c.temp_media_c, c.precipitacao_media_mm,
-         SUM(v.quantidade_vendida) AS vol
-  FROM delta_scan('{tabela}') v
-  JOIN clima c ON c.sigla_uf = v.sigla_uf AND c.id_periodo = v.ano * 100 + v.mes
-  WHERE v.eh_antimicrobiano AND v.ano = {ano}
-  GROUP BY 1, 2, 3, 4
+SQL_ANTES_ETARIO = """
+WITH vendas AS (
+    SELECT f.sk_municipio, f.sexo_paciente,
+           CASE WHEN f.id_unidade_idade = 2 THEN f.idade_paciente / 12
+                ELSE f.idade_paciente END AS idade
+    FROM fato_venda_medicamento f
+    WHERE f.eh_antimicrobiano AND f.idade_paciente IS NOT NULL
+      AND f.id_municipio IN (
+          SELECT id_municipio FROM ibge_populacao_faixa_etaria_municipio
+          WHERE ano = (SELECT max(ano) FROM ibge_populacao_faixa_etaria_municipio)
+      )
 )
-SELECT id_periodo, AVG(temp_media_c), AVG(precipitacao_media_mm), SUM(vol)
-FROM mensal
-GROUP BY id_periodo
-ORDER BY id_periodo
+SELECT m.sigla_uf,
+       CASE WHEN v.idade < 5 THEN '0-4' WHEN v.idade < 15 THEN '5-14' WHEN v.idade < 20 THEN '15-19'
+            WHEN v.idade < 30 THEN '20-29' WHEN v.idade < 40 THEN '30-39' WHEN v.idade < 50 THEN '40-49'
+            WHEN v.idade < 60 THEN '50-59' WHEN v.idade < 70 THEN '60-69' WHEN v.idade < 80 THEN '70-79'
+            ELSE '80+' END AS faixa,
+       v.sexo_paciente AS sexo,
+       COUNT(*) AS vendas
+FROM vendas v
+JOIN dim_municipio m ON m.sk_municipio = v.sk_municipio
+WHERE v.idade <= 110
+GROUP BY 1, 2, 3;
+"""
+
+SQL_ANTES_CID = """
+SELECT COALESCE(c.codigo, 'SEM_CID') AS cid_codigo,
+       COALESCE(c.descricao, 'Não informado / Receita de controle geral') AS cid_descricao,
+       SUM(f.quantidade_vendida) AS volume_dispensado
+FROM fato_venda_medicamento f
+LEFT JOIN cid10 c ON f.codigo_cid10 = c.codigo
+WHERE f.eh_antimicrobiano AND (f.id_periodo / 100) = :ano
+GROUP BY c.codigo, c.descricao
+ORDER BY volume_dispensado DESC
+LIMIT 10;
+"""
+
+# -----------------------------------------------------------------------------
+# DEPOIS: carga completa das 6 abas via camada agregada (sql/16, sql/17, sql/18)
+# -----------------------------------------------------------------------------
+SQL_DEPOIS_PER_CAPITA = """
+SELECT a.id_municipio, a.nome_municipio, a.sigla_uf, a.regiao, p.populacao,
+       SUM(a.dispensacoes)::bigint AS dispensacoes,
+       SUM(a.antimicrobianos)::bigint AS antimicrobianos,
+       SUM(a.portaria_344)::bigint AS portaria_344,
+       SUM(a.embalagens)::numeric(18,2) AS embalagens
+FROM agg_venda_mensal_municipio a
+LEFT JOIN ibge_populacao_municipio p
+       ON p.id_municipio = a.id_municipio AND p.ano = :ano
+WHERE a.ano = :ano
+GROUP BY a.id_municipio, a.nome_municipio, a.sigla_uf, a.regiao, p.populacao;
+"""
+
+SQL_DEPOIS_SOCIO_MUN = """
+SELECT mu.id_municipio, mu.codigo_ibge, uf.regiao, pib.pib_mil_reais,
+       r.renda_media_per_capita, e.pct_sem_instrucao, e.pct_superior
+FROM municipio mu
+JOIN unidade_federativa uf ON uf.sigla = mu.sigla_uf
+LEFT JOIN ibge_pib_municipio pib ON pib.id_municipio = mu.id_municipio AND pib.ano = :ano
+LEFT JOIN ibge_renda_municipio r ON r.id_municipio = mu.id_municipio
+       AND r.ano = (SELECT max(ano) FROM ibge_renda_municipio)
+LEFT JOIN ibge_escolaridade_municipio e ON e.id_municipio = mu.id_municipio
+       AND e.ano = (SELECT max(ano) FROM ibge_escolaridade_municipio);
+"""
+
+SQL_DEPOIS_MENSAL = """
+WITH pop_uf AS (
+    SELECT mu.sigla_uf, SUM(p.populacao)::bigint AS populacao_uf
+    FROM municipio mu
+    JOIN ibge_populacao_municipio p ON p.id_municipio = mu.id_municipio AND p.ano = :ano
+    GROUP BY mu.sigla_uf
+)
+SELECT a.sigla_uf, a.regiao, a.id_periodo, a.mes,
+       SUM(a.dispensacoes)::bigint AS dispensacoes,
+       SUM(a.antimicrobianos)::bigint AS antimicrobianos,
+       SUM(a.portaria_344)::bigint AS portaria_344,
+       SUM(a.embalagens)::numeric(18,2) AS embalagens,
+       p.populacao_uf
+FROM agg_venda_mensal_municipio a
+LEFT JOIN pop_uf p ON p.sigla_uf = a.sigla_uf
+WHERE a.ano = :ano
+GROUP BY a.sigla_uf, a.regiao, a.id_periodo, a.mes, p.populacao_uf;
+"""
+
+SQL_DEPOIS_PRINCIPIOS = """
+SELECT sigla_uf, regiao, principio_ativo, eh_antimicrobiano, dispensacoes, embalagens
+FROM agg_principio_ativo_uf
+WHERE ano = :ano;
+"""
+
+SQL_DEPOIS_ETARIO = """
+SELECT sigla_uf, faixa, sexo, vendas
+FROM agg_antimicrobiano_uf_faixa_sexo
+WHERE vendas >= 5;
+"""
+
+SQL_DEPOIS_PORTARIA344 = """
+SELECT id_municipio, classe, vendas
+FROM agg_portaria344_municipio_classe;
+"""
+
+SQL_DEPOIS_CID = """
+SELECT sigla_uf, regiao, cid_codigo, cid_descricao, dispensacoes, volume_dispensado
+FROM agg_cid10_uf
+WHERE ano = :ano AND dispensacoes >= 5;
+"""
+
+SQL_C_DELTA = """
+SELECT v.sigla_uf, v.ano * 100 + v.mes AS id_periodo,
+       COUNT(*) AS dispensacoes,
+       SUM(v.quantidade_vendida) AS embalagens
+FROM delta_scan('{tabela}') v
+WHERE v.ano = {ano}
+GROUP BY 1, 2;
 """
 
 
@@ -79,87 +178,152 @@ def cronometrar(executar):
     return sorted(tempos), resultado
 
 
-def medir_b(engine):
+def _view_populada(conn, nome: str) -> bool:
+    from sqlalchemy import text
+
+    existe = conn.execute(text("SELECT to_regclass(:n) IS NOT NULL"), {"n": nome}).scalar()
+    if not existe:
+        return False
+    return conn.execute(text(f"SELECT 1 FROM {nome} LIMIT 1")).scalar() is not None
+
+
+def medir_antes_fato(engine):
     from sqlalchemy import text
 
     with engine.connect() as conn:
         linhas = conn.execute(text("SELECT count(*) FROM fato_venda_medicamento")).scalar()
         if not linhas:
             return {"motivo": "fato_venda_medicamento vazia (rode make modelo-dimensional)"}
-        tempos, res = cronometrar(lambda: conn.execute(text(SQL_B)).fetchall())
-    return {"linhas": linhas, "tempos": tempos, "total": sum(float(r[3]) for r in res)}
+
+        tem_agg16 = _view_populada(conn, "agg_antimicrobiano_uf_faixa_sexo")
+        tem_agg17 = _view_populada(conn, "agg_portaria344_municipio_classe")
+
+        def rodar():
+            r_pc = conn.execute(text(SQL_ANTES_PER_CAPITA), {"ano": ANO_RECORTE}).fetchall()
+            conn.execute(text(SQL_DEPOIS_SOCIO_MUN), {"ano": ANO_RECORTE}).fetchall()
+            if tem_agg16:
+                conn.execute(text(SQL_DEPOIS_ETARIO)).fetchall()
+            else:
+                conn.execute(text(SQL_ANTES_ETARIO)).fetchall()
+            if tem_agg17:
+                conn.execute(text(SQL_DEPOIS_PORTARIA344)).fetchall()
+            conn.execute(text(SQL_ANTES_CID), {"ano": ANO_RECORTE}).fetchall()
+            return sum(int(r[4]) for r in r_pc)
+
+        tempos, total_disp = cronometrar(rodar)
+    return {"linhas": linhas, "tempos": tempos, "total_disp": total_disp}
 
 
-def medir_c(engine):
+def medir_depois_agregado(engine):
+    from sqlalchemy import text
+
+    views = [
+        "agg_antimicrobiano_uf_faixa_sexo",
+        "agg_portaria344_municipio_classe",
+        "agg_venda_mensal_municipio",
+        "agg_principio_ativo_uf",
+        "agg_cid10_uf",
+    ]
+    with engine.connect() as conn:
+        faltando = [v for v in views if not _view_populada(conn, v)]
+        if faltando:
+            return {"motivo": f"views agregadas vazias/ausentes ({', '.join(faltando)}): rode make agregados-painel"}
+
+        linhas_agg = sum(
+            conn.execute(text(f"SELECT count(*) FROM {v}")).scalar() for v in views
+        )
+
+        def rodar():
+            r_pc = conn.execute(text(SQL_DEPOIS_PER_CAPITA), {"ano": ANO_RECORTE}).fetchall()
+            conn.execute(text(SQL_DEPOIS_SOCIO_MUN), {"ano": ANO_RECORTE}).fetchall()
+            conn.execute(text(SQL_DEPOIS_MENSAL), {"ano": ANO_RECORTE}).fetchall()
+            conn.execute(text(SQL_DEPOIS_PRINCIPIOS), {"ano": ANO_RECORTE}).fetchall()
+            conn.execute(text(SQL_DEPOIS_ETARIO)).fetchall()
+            conn.execute(text(SQL_DEPOIS_PORTARIA344)).fetchall()
+            conn.execute(text(SQL_DEPOIS_CID), {"ano": ANO_RECORTE}).fetchall()
+            return sum(int(r[5]) for r in r_pc)
+
+        tempos, total_disp = cronometrar(rodar)
+    return {"linhas": linhas_agg, "tempos": tempos, "total_disp": total_disp}
+
+
+def medir_c_delta():
     if not os.path.isdir(os.path.join(TABELA_DELTA, "_delta_log")):
         return {"motivo": f"tabela Delta não encontrada em {TABELA_DELTA} (rode make lakehouse)"}
     try:
         import duckdb
     except ImportError:
         return {"motivo": "pacote duckdb não instalado"}
-    from sqlalchemy import text
 
-    with engine.connect() as conn:
-        clima = conn.execute(text(
-            "SELECT sigla_uf, id_periodo, temp_media_c::float8, precipitacao_media_mm::float8 "
-            "FROM clima_mensal_uf"
-        )).fetchall()
     con = duckdb.connect()
     con.execute("INSTALL delta; LOAD delta;")
-    con.execute("CREATE TABLE clima (sigla_uf VARCHAR, id_periodo INTEGER, "
-                "temp_media_c DOUBLE, precipitacao_media_mm DOUBLE)")
-    con.executemany("INSERT INTO clima VALUES (?, ?, ?, ?)", [tuple(r) for r in clima])
     linhas = con.execute(
         f"SELECT count(*) FROM delta_scan('{TABELA_DELTA}') WHERE ano = {ANO_RECORTE}"
     ).fetchone()[0]
-    sql = SQL_C.format(tabela=TABELA_DELTA, ano=ANO_RECORTE)
+    sql = SQL_C_DELTA.format(tabela=TABELA_DELTA, ano=ANO_RECORTE)
     tempos, res = cronometrar(lambda: con.execute(sql).fetchall())
     con.close()
-    return {"linhas": linhas, "tempos": tempos, "total": sum(float(r[3]) for r in res)}
+    return {"linhas": linhas, "tempos": tempos, "total_disp": sum(int(r[2]) for r in res)}
 
 
 def fmt_int(n):
     return f"{n:,.0f}".replace(",", ".")
 
 
-def linha(nome, r):
+def linha_tabela(nome, r):
     if "tempos" in r:
         t = r["tempos"]
-        return f"{nome:<42} | {t[len(t) // 2]:>10.0f} | {t[-1]:>10.0f}"
-    return f"{nome:<42} | {'não medido':>10} | {'não medido':>10}"
+        return f"{nome:<46} | {t[len(t) // 2]:>10.0f} | {t[-1]:>10.0f}"
+    return f"{nome:<46} | {'não medido':>10} | {'não medido':>10}"
 
 
 def main():
     from sqlalchemy import create_engine
 
     engine = create_engine(DATABASE_URL, connect_args={"connect_timeout": 5})
-    print("Benchmark do painel (ADR-005) — consulta da aba 2: antimicrobianos por mês x clima")
-    print(f"Execuções por alternativa: {REPETICOES}, resultado do painel sem cache (st.cache_data)")
+    print("Benchmark do painel (ADR-005 / Issue #43) — 1ª carga sem cache (st.cache_data)")
+    print(f"Ano: {ANO_RECORTE} | Execuções por cenário: {REPETICOES} | Meta SLA: < {META_MS:.0f} ms (7,0 s)")
     print()
 
-    resultados = {"B": medir_b(engine), "C": medir_c(engine)}
-    for alt, r in resultados.items():
+    res_antes = medir_antes_fato(engine)
+    res_depois = medir_depois_agregado(engine)
+    res_delta = medir_c_delta()
+
+    for label, r in [("ANTES (fato bruta)", res_antes), ("DEPOIS (agregados)", res_depois), ("C (DuckDB/Delta)", res_delta)]:
         if "tempos" in r:
-            print(f"{alt}: {fmt_int(r['linhas'])} linhas | tempos (ms): "
-                  f"{', '.join(f'{t:.0f}' for t in r['tempos'])}")
+            print(
+                f"{label}: {fmt_int(r['linhas'])} linhas | tempos (ms): "
+                + ", ".join(f"{t:.0f}" for t in r["tempos"])
+            )
         else:
-            print(f"{alt}: não medido — {r['motivo']}")
+            print(f"{label}: não medido — {r['motivo']}")
     print()
 
-    print(f"{'Alternativa':<42} | {'p50 (ms)':>10} | {'máx (ms)':>10}")
-    print("-" * 70)
-    print(f"{'A (SQL puro / CLI)':<42} | {'= B':>10} | {'= B':>10}")
-    print(linha("B (Streamlit + PostgreSQL star schema)", resultados["B"]))
-    print(linha("C (Streamlit + DuckDB / Delta Lake)", resultados["C"]))
+    print(f"{'Cenário':<46} | {'p50 (ms)':>10} | {'máx (ms)':>10}")
+    print("-" * 74)
+    print(linha_tabela("ANTES: Fato bruta (star schema sem agg)", res_antes))
+    print(linha_tabela("DEPOIS: Camada agregada (sql/16+17+18)", res_depois))
+    print(linha_tabela("C (Opcional): DuckDB / Delta Lake", res_delta))
     print()
-    print("A roda a mesma consulta da B no mesmo banco; não é medida à parte.")
-    print("Com 5 execuções não há p95 confiável; o pior caso é reportado como máx.")
 
-    b, c = resultados["B"], resultados["C"]
-    if "total" in b and "total" in c:
-        igual = abs(b["total"] - c["total"]) < 0.5
-        print(f"Conferência: total de embalagens B = {fmt_int(b['total'])}, "
-              f"C = {fmt_int(c['total'])} -> {'iguais' if igual else 'DIFERENTES'}")
+    if "total_disp" in res_antes and "total_disp" in res_depois:
+        igual = res_antes["total_disp"] == res_depois["total_disp"]
+        print(
+            f"Conferência de dispensações: ANTES = {fmt_int(res_antes['total_disp'])}, "
+            f"DEPOIS = {fmt_int(res_depois['total_disp'])} -> {'iguais ✓' if igual else 'DIFERENTES ✗'}"
+        )
+    if "tempos" in res_depois:
+        p50_d = res_depois["tempos"][len(res_depois["tempos"]) // 2]
+        max_d = res_depois["tempos"][-1]
+        atende = max_d < META_MS
+        print(
+            f"Gatilho ADR-005 (< {META_MS:.0f} ms): p50 = {p50_d:.0f} ms, máx = {max_d:.0f} ms -> "
+            + ("ATENDE ✓" if atende else "ACIMA DA META ✗")
+        )
+        if "tempos" in res_antes:
+            p50_a = res_antes["tempos"][len(res_antes["tempos"]) // 2]
+            if p50_d > 0:
+                print(f"Ganho de velocidade (p50): {p50_a / p50_d:.1f}x mais rápido")
 
 
 if __name__ == "__main__":
