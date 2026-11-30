@@ -1,17 +1,19 @@
-=== Descarte LGPD — 2026-11-30T18:20:54-0300 ===
+=== Descarte LGPD — 2026-11-30T18:37:17-0300 ===
    csv_bruto: 30 dias, contados de data de modificação do arquivo em tmp/
    lakehouse: 180 dias, contados de data de modificação do arquivo mais antigo da tabela Delta
    microdado: 180 dias, contados de carga_arquivo.carregado_em
    EDA_Industrializados_202001.csv: carregado há 200 dias
    EDA_Industrializados_202002.csv: carregado há 10 dias
+   ✓ estatísticas do planejador guardam valores antes: t
    ✓ linhas com dado pessoal antes (venda/fato): 51/51
 
 [1] Simulação: mostra o que vence e não apaga nada
 === Descarte LGPD — simulação (use --executar) ===
 [banco] EDA_Industrializados_202001.csv: carga 2026-05-14, vence 2026-11-10, prazo vencido | venda=51 fato=51 dbt=0 linhas a anular
 [csv] EDA_Industrializados_202001.csv a apagar
-[lakehouse] 1 arquivos a apagar
-   sobraram: EDA_Industrializados_202001.csv EDA_Industrializados_202002.csv | lakehouse: 1 arquivo(s)
+[csv] controlados_202001.csv a apagar
+[lakehouse] 2 arquivos a apagar
+   sobraram: EDA_Industrializados_202001.csv EDA_Industrializados_202002.csv controlados_202001.csv | lakehouse: 2 arquivo(s)
    ✓ nada mudou: 51/51
 
 [2] Execução
@@ -20,7 +22,8 @@
 [banco] agg_antimicrobiano_uf_faixa_sexo recalculada sem o dado descartado
 [banco] agg_cid10_uf recalculada sem o dado descartado
 [csv] EDA_Industrializados_202001.csv apagado
-[lakehouse] 1 arquivos apagados; refaça com make lakehouse
+[csv] controlados_202001.csv apagado
+[lakehouse] 2 arquivos apagados; refaça com make lakehouse
    sobraram: EDA_Industrializados_202002.csv | lakehouse: 0 arquivo(s)
    ✓ linhas com dado pessoal depois (venda/fato): 0/0
    ✓ totais e quantidades intactos (linhas;quantidade, venda e fato): 71;71 71;71
@@ -28,6 +31,7 @@
    ✓ agregado UF x CID recalculado, só SEM_CID: SEM_CID
    ✓ histórico anonimizado guardado (células; menor): 2;10
    ✓ o paciente único de Borá não foi para o histórico: 0
+   ✓ estatísticas do planejador sem os valores apagados: f
    ✓ log da prestação de contas: EDA_Industrializados_202001.csv 51 51
 
 [3] Idempotência: segunda execução não acha nada no banco
@@ -41,7 +45,8 @@
 [banco] agg_antimicrobiano_uf_faixa_sexo recalculada sem o dado descartado
 [banco] agg_cid10_uf recalculada sem o dado descartado
 [csv] EDA_Industrializados_202001.csv apagado
-[lakehouse] 1 arquivos apagados; refaça com make lakehouse
+[csv] controlados_202001.csv apagado
+[lakehouse] 2 arquivos apagados; refaça com make lakehouse
    sobraram: EDA_Industrializados_202002.csv | lakehouse: 0 arquivo(s)
    ✓ descartado de novo (venda/fato): 0/0
 

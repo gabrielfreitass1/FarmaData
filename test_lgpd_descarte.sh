@@ -34,6 +34,9 @@ criar_banco
 Q "SELECT conjunto || ': ' || prazo_dias || ' dias, contados de ' || conta_de FROM lgpd.politica_retencao ORDER BY 1" | sed 's/^/   /'
 Q "SELECT arquivo || ': carregado há ' || (now()::date - carregado_em::date) || ' dias' FROM carga_arquivo ORDER BY 1" | sed 's/^/   /'
 ANTES="$(totais)"
+ESTAT="SELECT count(*) > 0 FROM pg_stats WHERE tablename IN ('$V', '$F') AND attname IN ('sexo_paciente', 'idade_paciente', 'codigo_cid10') AND most_common_vals IS NOT NULL"
+Q "ANALYZE $V; ANALYZE $F"
+confere "estatísticas do planejador guardam valores antes" "t" "$(Q "$ESTAT")"
 confere "linhas com dado pessoal antes (venda/fato)" "51/51" "$(pessoais)"
 
 echo
@@ -50,7 +53,7 @@ confere "agregado UF x faixa x sexo recalculado, sem cópia do dado" "0" "$(Q "S
 confere "agregado UF x CID recalculado, só SEM_CID" "SEM_CID" "$(Q "SELECT string_agg(DISTINCT cid_codigo, ',') FROM public.agg_cid10_uf")"
 confere "histórico anonimizado guardado (células; menor)" "2;10" "$(Q "SELECT count(*) || ';' || min(dispensacoes) FROM lgpd.historico_perfil")"
 confere "o paciente único de Borá não foi para o histórico" "0" "$(Q "SELECT count(*) FROM lgpd.historico_perfil WHERE faixa = '80+'")"
-confere "estatísticas do planejador sem os valores apagados" "0" "$(Q "SELECT count(*) FROM pg_stats WHERE tablename IN ('$V', '$F') AND attname IN ('sexo_paciente', 'idade_paciente', 'codigo_cid10') AND most_common_vals IS NOT NULL")"
+confere "estatísticas do planejador sem os valores apagados" "f" "$(Q "$ESTAT")"
 confere "log da prestação de contas" "EDA_Industrializados_202001.csv 51 51" "$(Q "SELECT arquivo || ' ' || linhas_venda || ' ' || linhas_fato FROM lgpd.descarte_log")"
 
 echo

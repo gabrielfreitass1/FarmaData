@@ -51,6 +51,9 @@ echo "[1] painel_publico — recorte de COLUNA"
 permitido "colunas liberadas, todas as UFs" $P "SELECT count(*), count(DISTINCT id_municipio), sum(quantidade_vendida)::int FROM $V" "$TOTAL|3|$TOTAL"
 permitido "mesmas colunas na fato" $P "SELECT count(*) FILTER (WHERE eh_antimicrobiano) FROM $F" "51"
 permitido "indicadores públicos do IBGE" $P "SELECT count(*) FROM ibge_renda_municipio" "0"
+permitido "freshness do painel" $P "SELECT status FROM checar_freshness('$F')" "OK"
+ADMIN < sql/11_dimensional_dim_municipio_scd.sql >/dev/null 2>&1 || falha "sql/11 não é reaplicável"
+permitido "dimensões continuam liberadas depois de make otimizar-performance (reaplica sql/11)" $P "SELECT (SELECT count(*) FROM dim_medicamento) || ' ' || (SELECT count(*) > 0 FROM dim_tempo)" "3 true"
 for t in $V $F; do
   for c in sexo_paciente idade_paciente codigo_cid10 id_conselho numero_notificacao id_medicamento id_venda; do
     negado "$t.$c" $P "SELECT $c FROM $t LIMIT 1" "$SEM_TABELA $t"

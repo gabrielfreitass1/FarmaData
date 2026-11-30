@@ -1,4 +1,4 @@
-=== Controle de acesso LGPD — 2026-11-30T18:19:53-0300 ===
+=== Controle de acesso LGPD — 2026-11-30T18:35:20-0300 ===
 Base sintética: 71 vendas (DF=30, SP=41)
 
 [1] painel_publico — recorte de COLUNA
@@ -11,6 +11,12 @@ Base sintética: 71 vendas (DF=30, SP=41)
    ✓ PERMITIDO  indicadores públicos do IBGE
        painel_publico> SELECT count(*) FROM ibge_renda_municipio
        = 0
+   ✓ PERMITIDO  freshness do painel
+       painel_publico> SELECT status FROM checar_freshness('fato_venda_medicamento')
+       = OK
+   ✓ PERMITIDO  dimensões continuam liberadas depois de make otimizar-performance (reaplica sql/11)
+       painel_publico> SELECT (SELECT count(*) FROM dim_medicamento) || ' ' || (SELECT count(*) > 0 FROM dim_tempo)
+       = 3 true
    ✓ NEGADO     venda_medicamento.sexo_paciente
        painel_publico> SELECT sexo_paciente FROM venda_medicamento LIMIT 1
        ERROR:  permission denied for table venda_medicamento
@@ -167,4 +173,4 @@ Base sintética: 71 vendas (DF=30, SP=41)
 [4] Quem opera o pipeline continua vendo tudo
    ✓ postgres vê todas as linhas: 71
 
-=== RESULTADO: 52 verificações de acesso, todas como esperado ✓ ===
+=== RESULTADO: 54 verificações de acesso, todas como esperado ✓ ===
