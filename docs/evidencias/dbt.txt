@@ -1,5 +1,8 @@
-=== Pipeline dbt — 2026-11-30T13:12:59-0300 ===
- Container farmadata_db Running 
+=== Pipeline dbt — 2026-11-30T13:27:20-0300 ===
+ Container farmadata_db Recreate 
+ Container farmadata_db Recreated 
+ Container farmadata_db Starting 
+ Container farmadata_db Started 
  Container farmadata_db Waiting 
  Container farmadata_db Healthy 
 NOTICE:  database "farmadata_sim_dbt" does not exist, skipping
@@ -7,30 +10,33 @@ NOTICE:  database "farmadata_sim_dbt" does not exist, skipping
 - postgres: 1.11.0 - Up to date!
 
 [1] Janeiro carregado; dbt build com as três camadas
-Done. PASS=33 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=33
+Done. PASS=69 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=69
 Relações criadas (schema | tipo | quantidade):
-dbt_intermediate | VIEW | 3
-dbt_marts | BASE TABLE | 7
-dbt_staging | VIEW | 13
+dbt_intermediate | VIEW | 4
+dbt_marts | BASE TABLE | 9
+dbt_staging | VIEW | 18
    ✓ staging e intermediate em view, marts em tabela
 
 [2] Grafo de linhagem (manifest.json do dbt)
 intermediate:
   int_municipio_com_uf <- stg_municipio, stg_unidade_federativa
+  int_socioeconomico_municipio <- int_venda_mensal_municipio, stg_ibge_renda_municipio, stg_ibge_escolaridade_municipio, stg_ibge_populacao_faixa_etaria_municipio, stg_ibge_pib_municipio
   int_venda_classificada <- stg_venda_medicamento, stg_cid10
-  int_venda_mensal_municipio <- int_venda_classificada, stg_periodo, int_municipio_com_uf, stg_ibge_populacao_municipio, stg_clima_mensal_uf
+  int_venda_mensal_municipio <- int_venda_classificada, stg_periodo, int_municipio_com_uf, stg_ibge_populacao_municipio
 marts:
   dim_cid10 <- stg_cid10
   dim_medicamento <- stg_medicamento
   dim_municipio <- int_municipio_com_uf
   dim_tempo <- stg_periodo
+  fct_socioeconomico_municipio <- int_socioeconomico_municipio
+  fct_socioeconomico_uf <- int_socioeconomico_municipio, stg_ibge_renda_uf, stg_ibge_escolaridade_uf
   fct_venda_medicamento <- int_venda_classificada
   fct_venda_mensal_municipio <- int_venda_mensal_municipio
   mrt_metricas <- fct_venda_mensal_municipio, stg_periodo, int_municipio_com_uf, stg_ibge_populacao_municipio
    ✓ sem ciclos; só staging lê as tabelas de origem; marts não leem a origem
 
 [3] CSV de fevereiro traz uma venda de janeiro (dado atrasado); dbt build incremental
-Done. PASS=33 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=33
+Done. PASS=69 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=69
 fct_venda_medicamento (id_venda | id_periodo | arquivo_origem):
 1 | 202001 | EDA_Industrializados_202001.csv
 2 | 202001 | EDA_Industrializados_202002.csv
@@ -45,7 +51,7 @@ brasil/mes 202002 | 1 | 0 | 0.00
 brasil/ano 2020 | 3 | 0 | 0.00
 
 [4] Recarga forçada de fevereiro (SNGPC_FORCE): linhas voltam com id_venda novo
-Done. PASS=33 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=33
+Done. PASS=69 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=69
 fct_venda_medicamento (id_venda | id_periodo | arquivo_origem):
 1 | 202001 | EDA_Industrializados_202001.csv
 4 | 202001 | EDA_Industrializados_202002.csv

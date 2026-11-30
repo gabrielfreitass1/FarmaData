@@ -90,13 +90,15 @@ cid10 ────────────────────────�
 
 municipio ──► ibge_populacao_municipio (id_municipio, ano)
 municipio ──► ibge_populacao_faixa_etaria_municipio (id_municipio, ano, faixa_etaria)
+municipio ──► ibge_pib_municipio / ibge_renda_municipio / ibge_escolaridade_municipio (id_municipio, ano)
+unidade_federativa ──► ibge_renda_uf / ibge_escolaridade_uf (sigla_uf, ano)
 unidade_federativa + periodo ──► clima_mensal_uf (sigla_uf, id_periodo)
 carga_arquivo (controle de carga, sem FK)
 ```
 
 ### 6.2 Dicionário de dados
 
-Gerado de `information_schema` e `pg_constraint` em 20/10/2026.
+Gerado de `information_schema` e `pg_constraint` em 20/10/2026; tabelas socioeconômicas do IBGE acrescentadas na E4 (detalhe por coluna em [`dicionario/IBGE_SOCIOECONOMICO.md`](dicionario/IBGE_SOCIOECONOMICO.md)).
 
 #### Dimensões
 
@@ -184,7 +186,12 @@ Gerado de `information_schema` e `pg_constraint` em 20/10/2026.
 |---|---|---|---|
 | `ibge_populacao_municipio` | `id_municipio`, `ano`, `populacao` | PK `(id_municipio, ano)`; FK `municipio` | IBGE/SIDRA, agregado 6579 |
 | `ibge_populacao_faixa_etaria_municipio` | `id_municipio`, `ano`, `faixa_etaria` text, `populacao` | PK `(id_municipio, ano, faixa_etaria)`; FK `municipio` | IBGE/SIDRA, agregado 9514 (Censo 2022) |
-| `clima_mensal_uf` | `sigla_uf`, `id_periodo`, `temp_media_c`, `precipitacao_media_mm` (ambas anuláveis), `qtd_estacoes` smallint | PK `(sigla_uf, id_periodo)`; FKs `unidade_federativa`, `periodo` | INMET, dados históricos por estação |
+| `ibge_pib_municipio` | `id_municipio`, `ano`, `pib_mil_reais` numeric | PK `(id_municipio, ano)`; FK `municipio` | IBGE/SIDRA, agregado 5938 (E4) |
+| `ibge_renda_municipio` | `id_municipio`, `ano`, `renda_media_per_capita` numeric | PK `(id_municipio, ano)`; FK `municipio` | IBGE/SIDRA, agregado 10295 (Censo 2022, E4) |
+| `ibge_renda_uf` | `sigla_uf`, `ano`, `renda_media_per_capita` numeric | PK `(sigla_uf, ano)`; FK `unidade_federativa` | IBGE/SIDRA, agregado 10295 (Censo 2022, E4) |
+| `ibge_escolaridade_municipio` | `id_municipio`, `ano`, `pct_sem_instrucao`, `pct_superior` numeric | PK `(id_municipio, ano)`; FK `municipio` | IBGE/SIDRA, agregado 10061 (Censo 2022, E4) |
+| `ibge_escolaridade_uf` | `sigla_uf`, `ano`, `pct_sem_instrucao`, `pct_superior` numeric | PK `(sigla_uf, ano)`; FK `unidade_federativa` | IBGE/SIDRA, agregado 10061 (Censo 2022, E4) |
+| `clima_mensal_uf` | `sigla_uf`, `id_periodo`, `temp_media_c`, `precipitacao_media_mm` (ambas anuláveis), `qtd_estacoes` smallint | PK `(sigla_uf, id_periodo)`; FKs `unidade_federativa`, `periodo` | INMET, dados históricos por estação; sem uso no painel desde a E4 |
 | `carga_arquivo` | `arquivo` text, `linhas_lidas`, `linhas_inseridas`, `linhas_rejeitadas` bigint, `motivos_rejeicao` jsonb, `carregado_em` timestamptz | PK `arquivo` | Criada pelo `carregar_sngpc.js` |
 
 ### 6.3 Índices da tabela de fatos

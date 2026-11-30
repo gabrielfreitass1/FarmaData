@@ -35,6 +35,10 @@ BEGIN
   THEN RAISE EXCEPTION 'População IBGE negativa ou em ano futuro'; END IF;
   IF EXISTS (SELECT 1 FROM clima_mensal_uf WHERE precipitacao_media_mm<0 OR qtd_estacoes<0)
   THEN RAISE EXCEPTION 'Clima contém precipitação ou número de estações negativo'; END IF;
+  IF EXISTS (SELECT 1 FROM ibge_pib_municipio WHERE pib_mil_reais<0 OR ano>EXTRACT(YEAR FROM CURRENT_DATE))
+     OR EXISTS (SELECT 1 FROM ibge_renda_municipio WHERE renda_media_per_capita<0 OR ano>EXTRACT(YEAR FROM CURRENT_DATE))
+     OR EXISTS (SELECT 1 FROM ibge_renda_uf WHERE renda_media_per_capita<0 OR ano>EXTRACT(YEAR FROM CURRENT_DATE))
+  THEN RAISE EXCEPTION 'PIB ou renda IBGE negativos ou em ano futuro'; END IF;
 
   -- Surrogate keys calculadas nas dimensões-view não aparecem no catálogo de PKs.
   IF EXISTS (SELECT 1 FROM dim_tempo WHERE sk_tempo IS NULL)

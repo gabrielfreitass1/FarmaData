@@ -1,4 +1,4 @@
-.PHONY: up down logs ps psql carga reset carga-sngpc carga-incremental test-idempotencia test-idempotencia-dimensoes simular-atraso reprocessar-janela lakehouse lakehouse-export lakehouse-compact lakehouse-validate lakehouse-bench modelo-dimensional test-scd2 otimizar-performance benchmark-performance checar-freshness test-dbt test-freshness test-freshness-airflow airflow-up airflow-demo airflow-down airflow-backfill airflow-falha airflow-sem-falha test-qualidade dashboard benchmark-painel
+.PHONY: up down logs ps psql carga reset carga-sngpc carga-incremental test-idempotencia test-idempotencia-dimensoes simular-atraso reprocessar-janela lakehouse lakehouse-export lakehouse-compact lakehouse-validate lakehouse-bench modelo-dimensional test-scd2 otimizar-performance benchmark-performance checar-freshness test-dbt test-freshness test-freshness-airflow airflow-up airflow-demo airflow-down airflow-backfill airflow-falha airflow-sem-falha test-qualidade dashboard benchmark-painel carga-socioeconomico correlacao agregados-painel malhas
 
 # Sobe o banco + roda a carga (build implícito, detached)
 up:
@@ -53,6 +53,12 @@ carga-incremental:
 	docker compose run --rm carga \
 	  sh -c "npm install --omit=dev --silent pg-copy-streams && node scripts/carregar_sngpc.js"
 
+# PIB dos Municípios e renda do Censo 2022 (IBGE) num banco já carregado.
+# Aplica o SQL 15 (idempotente) porque o initdb só roda na primeira subida do volume.
+carga-socioeconomico:
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -q < sql/15_ibge_socioeconomico.sql
+	docker compose run --rm carga node scripts/carregar_ibge_socioeconomico.js
+
 # Prova de idempotência (gera docs/evidencias/idempotencia.txt). Ex.: make test-idempotencia MES=202001
 test-idempotencia:
 	bash ./test_idempotencia.sh $(or $(MES),202001)
@@ -72,6 +78,20 @@ reprocessar-janela:
 modelo-dimensional:
 	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -c \
 	  "SELECT * FROM aplicar_scd2_municipio(); SELECT carregar_fato_venda_medicamento() AS linhas_carregadas;"
+	$(MAKE) agregados-painel
+
+# Agregados do painel (sql/16, sql/17 e sql/18): aplica o SQL (idempotente, para bancos
+# criados antes deles) e recalcula a partir da fato em sessões separadas com work_mem
+# dedicado para evitar spill em disco. Roda após qualquer reconstrução da fato.
+agregados-painel:
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -q < sql/16_agregado_perfil_etario.sql
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -q < sql/17_agregado_portaria_344.sql
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -q < sql/18_agregados_painel_consumo.sql
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -c "SET work_mem = '512MB';" -c "SET maintenance_work_mem = '256MB';" -c "REFRESH MATERIALIZED VIEW agg_antimicrobiano_uf_faixa_sexo;" -c "ANALYZE agg_antimicrobiano_uf_faixa_sexo;" -c "SELECT count(*) AS linhas_agregado_perfil_etario FROM agg_antimicrobiano_uf_faixa_sexo;"
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -c "SET work_mem = '512MB';" -c "SET maintenance_work_mem = '256MB';" -c "REFRESH MATERIALIZED VIEW agg_portaria344_municipio_classe;" -c "ANALYZE agg_portaria344_municipio_classe;" -c "SELECT classe, sum(vendas) AS vendas FROM agg_portaria344_municipio_classe GROUP BY 1 ORDER BY 2 DESC;"
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -c "SET work_mem = '512MB';" -c "SET maintenance_work_mem = '256MB';" -c "REFRESH MATERIALIZED VIEW agg_venda_mensal_municipio;" -c "ANALYZE agg_venda_mensal_municipio;" -c "SELECT count(*) AS linhas_mensal_mun FROM agg_venda_mensal_municipio;"
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -c "SET work_mem = '512MB';" -c "SET maintenance_work_mem = '256MB';" -c "REFRESH MATERIALIZED VIEW agg_principio_ativo_uf;" -c "ANALYZE agg_principio_ativo_uf;" -c "SELECT count(*) AS linhas_principios_uf FROM agg_principio_ativo_uf;"
+	docker compose exec -T db psql -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-farmadata} -v ON_ERROR_STOP=1 -c "SET work_mem = '512MB';" -c "SET maintenance_work_mem = '256MB';" -c "REFRESH MATERIALIZED VIEW agg_cid10_uf;" -c "ANALYZE agg_cid10_uf;" -c "SELECT registrar_build('agregados_painel', (SELECT count(*) FROM agg_venda_mensal_municipio));" -c "SELECT count(*) AS linhas_cid10_uf FROM agg_cid10_uf;"
 
 # Prova de versionamento SCD2 em dim_municipio (gera docs/evidencias/scd2.txt)
 test-scd2:
@@ -146,3 +166,12 @@ dashboard:
 
 benchmark-painel:
 	docker compose run --rm dashboard sh -c "pip install -q -r src/dashboard/requirements.txt duckdb==1.1.3 && python scripts/benchmark_painel.py"
+
+# Malhas do IBGE para o mapa do painel (data/geo, versionadas). Só precisa rodar de novo
+# se o IBGE mudar a divisão territorial.
+malhas:
+	docker compose run --rm --no-deps dashboard python -I scripts/baixar_malhas_ibge.py
+
+# Correlação da dispensação per capita com PIB e renda (gera docs/evidencias/correlacao_socioeconomica.txt)
+correlacao:
+	docker compose run --rm dashboard sh -c "pip install -q -r src/dashboard/requirements.txt && python scripts/correlacao_socioeconomica.py"
