@@ -193,3 +193,30 @@ linhas sem duplicar. No grafo de linhagem, só o staging lê as tabelas de orige
 **ADR e painel analítico (#30, Ruan).** Implementação do painel analítico em Streamlit (`src/dashboard/app.py`), acionável via `make dashboard`, respondendo de ponta a ponta à pergunta central de gestão da E1 através de três visões interativas: territorial e demanda per capita (cruzamento com IBGE População), sazonalidade climática (temperatura e chuva do INMET) e indicação diagnóstica (CID-10 para antimicrobianos). A decisão técnica de adotar o Streamlit conectado diretamente ao PostgreSQL Star Schema com cache em memória (`@st.cache_data`) foi registrada no ADR-005, acompanhada de benchmark comparativo reproduzível (`scripts/benchmark_painel.py`, `make benchmark-painel`). Também foi formalizado o vocabulário canônico em `GLOSSARY.md` e reestruturado o ADR-003 nos 6 passos com medição reproduzível em banco de simulação.
 
 **Decisões da semana.** Star schema em PostgreSQL com `dim_municipio` em SCD2 e grão de uma linha por dispensação (ADR-004); Streamlit conectado ao PostgreSQL Star Schema para visualização analítica (ADR-005); checar o freshness numa DAG diária separada da mensal, porque logo depois da transformação a checagem sempre daria OK; manter o recorte em 2020 na E3 e deixar a carga de anos mais recentes como candidata para a E4.
+
+## Retrospectiva E4 — releitura dos gatilhos dos ADRs (#41)
+
+Releitura dos gatilhos de revisão de cada ADR no fim da E4: o que disparou e o que foi feito.
+
+| ADR | Gatilho | Disparou? | O que foi feito |
+|---|---|---|---|
+| 001 — modelagem do sistema de origem | O ADR não tem seção de gatilho | — | Nada a reler; fica a dívida de declarar um gatilho |
+| 002 — ingestão e formato aberto | O ADR não tem seção de gatilho | — | Idem |
+| 003 — dado atrasado | 1. Atrasados > 10% de um CSV mensal | A conferir na base completa | Medir com `select arquivo, eventos_atrasados from carga_arquivo` sobre os 12 meses de 2020 |
+| 003 — dado atrasado | 2. Anvisa publicar data de venda diária | Não | Os CSVs de 2020 seguem só com mês e ano |
+| 004 — modelo dimensional e SCD | O ADR não tem seção de gatilho | — | A dívida de `sk_*` persistida foi paga na emenda da #28 |
+| 005 — painel | 1. 1ª carga sem cache > 7,0 s | **Sim** (máx 58,0 s na E3) | Camada agregada `sql/16`–`sql/18` (PR #48, máx 0,95 s) e camada semântica `mrt_metricas`; ADR-005 revisado |
+| 005 — painel | 2. Concorrência degradar o freshness > 24 h | Não | Sem uso concorrente medido |
+
+**Camada semântica (#41, João Paulo).** As métricas da E4 (`dispensacoes_total`,
+`dispensacoes_antimicrobiano`, `quantidade_total`, `dispensacoes_por_100k_hab`,
+`antimicrobianos_por_100k_hab`, `pct_antimicrobianos`) ficam num único modelo dbt,
+`dbt_marts.mrt_metricas`, em todos os grãos que o painel, o Pages e o ETL reverso usam
+(município, UF, região e Brasil, por mês e por ano). A surpresa foi a taxa per capita da UF: a
+média das taxas dos municípios dá um número diferente da soma das dispensações sobre a soma da
+população, e cada aba do painel podia escolher um jeito. Por isso as razões são recalculadas em
+cada grão e o consumidor filtra o grão em vez de reagregar. Outra: os municípios sem venda sumiam
+do agregado mensal, o que encolhia a população da UF e deslocaria o P95 do ETL reverso; o modelo
+cruza todo município com todo mês. Um teste dbt confere que o total da métrica bate com a fato em
+todos os grãos, e o `make test-dbt` prova que ele falha quando uma linha diverge. Lista e regras de
+uso em `docs/METRICAS.md`; a decisão (mart dbt em vez de MetricFlow) está no ADR-005 revisado.
