@@ -1,4 +1,4 @@
-.PHONY: up down logs ps psql carga reset carga-sngpc carga-incremental test-idempotencia test-idempotencia-dimensoes simular-atraso reprocessar-janela lakehouse lakehouse-export lakehouse-compact lakehouse-validate lakehouse-bench modelo-dimensional test-scd2 otimizar-performance benchmark-performance checar-freshness test-dbt test-freshness test-freshness-airflow airflow-up airflow-demo airflow-down airflow-backfill airflow-falha airflow-sem-falha test-qualidade dashboard benchmark-painel carga-socioeconomico correlacao agregados-painel malhas
+.PHONY: up down logs ps psql carga reset carga-sngpc carga-incremental test-idempotencia test-idempotencia-dimensoes simular-atraso reprocessar-janela lakehouse lakehouse-export lakehouse-compact lakehouse-validate lakehouse-bench modelo-dimensional test-scd2 otimizar-performance benchmark-performance checar-freshness test-dbt test-freshness test-freshness-airflow airflow-up airflow-demo airflow-down airflow-backfill airflow-falha airflow-sem-falha test-qualidade test-etl-reverso test-etl-reverso-airflow benchmark-etl-reverso dashboard benchmark-painel carga-socioeconomico correlacao agregados-painel malhas
 
 # Sobe o banco + roda a carga (build implícito, detached)
 up:
@@ -131,6 +131,17 @@ test-freshness:
 test-freshness-airflow:
 	bash ./test_freshness_airflow.sh
 
+# Publicação operacional, consumidor e comparação com CSV (issue #45)
+test-etl-reverso:
+	bash ./test_etl_reverso.sh
+
+test-etl-reverso-airflow:
+	bash ./test_etl_reverso_airflow.sh
+
+benchmark-etl-reverso:
+	mkdir -p docs/evidencias
+	bash -o pipefail -c '$(AIRFLOW) exec airflow python /opt/farmadata/scripts/benchmark_etl_reverso.py $(or $(PERIODO_ETL_REVERSO),202006) | tee docs/evidencias/benchmark_etl_reverso.txt'
+
 
 
 # Orquestração (Airflow) — ver docs/orchestration/README.md
@@ -142,7 +153,7 @@ airflow-up:
 # Demonstração com fixtures num banco de testes (farmadata_orquestracao), sem tocar no farmadata
 airflow-demo:
 	bash airflow/preparar_banco_demo.sh
-	MSYS_NO_PATHCONV=1 FARMADATA_DB=farmadata_orquestracao FARMADATA_SNGPC_DIR=/opt/farmadata/scripts/fixtures/orquestracao \
+	MSYS_NO_PATHCONV=1 FARMADATA_DB=farmadata_orquestracao FARMADATA_DEMO_MODE=1 FARMADATA_SNGPC_DIR=/opt/farmadata/scripts/fixtures/orquestracao \
 	  $(AIRFLOW) up -d --build db airflow
 
 airflow-down:

@@ -2,12 +2,13 @@
 
 DAG: [`airflow/dags/farmadata_pipeline.py`](https://github.com/gabrielfreitass1/FarmaData/blob/main/airflow/dags/farmadata_pipeline.py) · Airflow 2.10.5 · LocalExecutor · Docker ([`docker-compose.airflow.yml`](https://github.com/gabrielfreitass1/FarmaData/blob/main/docker-compose.airflow.yml))
 
-Todas as evidências desta página foram geradas no Docker (container `farmadata_airflow`), em 08/11/2026.
+As evidências históricas desta página foram geradas no Docker (container `farmadata_airflow`), em 08/11/2026. A publicação operacional da issue #45 tem evidência própria, executada em 01/12/2026 e descrita em [`ETL_REVERSO.md`](../ETL_REVERSO.md).
 
 ## 1. Grafo de dependências e agendamento
 
 ```
 verificar_fonte_sngpc ──► extrair_sngpc ──► transformar_modelo_dimensional ──► validar_qualidade
+  ──► preparar_populacao_fixtures ──► atualizar_semantica ──► publicar_fiscalizacao
 ```
 
 | Task | Operador | O que faz |
@@ -16,6 +17,9 @@ verificar_fonte_sngpc ──► extrair_sngpc ──► transformar_modelo_dimen
 | `extrair_sngpc` | Bash | `node scripts/carregar_sngpc.js` com `SNGPC_MESES=<mês do run>` e `SNGPC_FORCE=1`. Carga idempotente por arquivo (DELETE + COPY na mesma transação). |
 | `transformar_modelo_dimensional` | Python | `aplicar_scd2_municipio()` + `carregar_fato_venda_medicamento()` (sql/11 e sql/12). |
 | `validar_qualidade` | Python | Regras de qualidade do mês. Se qualquer uma falhar, a task falha (ver tabela abaixo). |
+| `preparar_populacao_fixtures` | Python | Não faz nada na execução normal; na demo isolada preenche população sintética para exercitar taxa per capita. |
+| `atualizar_semantica` | Bash | `dbt build --select +mrt_metricas`, com testes da camada e do total agregado. |
+| `publicar_fiscalizacao` | Python | Push transacional do P95 mensal para `operacional`; retry e idempotência documentados em [`ETL_REVERSO.md`](../ETL_REVERSO.md). |
 
 **Agendamento:** `@monthly`, começando em `2020-01-01`, sem data final. Cada run processa o mês dado por `data_interval_start`, então no dia 1º o scheduler processa o mês que acabou de fechar. A UI mostra a próxima execução agendada (`Next Run ID: 2026-10-01`, que processa outubro/2026).
 
