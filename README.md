@@ -86,22 +86,29 @@ ANO_RECORTE=2020
 Com a carga terminada (`docker compose logs -f carga` até o container sair):
 
 ```bash
-make modelo-dimensional   # constrói dim_municipio (SCD2), fato_venda_medicamento e os agregados das abas 3 e 4
+make modelo-dimensional   # constrói dim_municipio (SCD2), fato_venda_medicamento e os agregados do painel
 make dashboard            # sobe o painel em http://localhost:8501
 ```
 
-O painel tem cinco abas, todas com o filtro de UF da barra lateral:
+O painel tem seis abas:
 
 | Aba | Pergunta |
 |---|---|
-| 1. Territorial & Per Capita | Quais municípios concentram as dispensações, em volume e por habitante? |
+| 1. Territorial & Per Capita | Quais municípios e estados concentram as dispensações, em volume e por habitante? |
 | 2. Renda e consumo | A renda explica onde se compra mais remédio? Mapa de acima/abaixo do esperado pela renda |
 | 3. O que explica cada remédio | Antibiótico segue a renda; psicotrópico (Portaria 344) segue a idade e a escolaridade. Compara municípios ou estados, com mapa |
-| 4. Idade e sexo | Quem recebe mais antimicrobiano? Curva por idade e mapa por estado ajustado pela idade |
-| 5. Diagnósticos (CID-10) | Para quais diagnósticos se vende antimicrobiano? |
+| 4. Evolução mensal & princípios ativos | Como a dispensação varia mês a mês e quais princípios ativos lideram em cada estado? |
+| 5. Idade e sexo | Quem recebe mais antimicrobiano? Curva por idade e mapa por estado ajustado pela idade |
+| 6. Diagnósticos (CID-10) | Para quais diagnósticos se vende antimicrobiano? |
+
+Filtros da barra lateral, aplicados às abas: **região**, **UF**, **comparar UFs lado a lado** (2 a 4), **classe** (todas as vendas, antimicrobianos ou psicotrópicos da Portaria 344) e **métrica** (dispensações ou embalagens).
 
 - Sem `make modelo-dimensional`, a fato fica vazia e o painel mostra **ERRO de freshness** em vez dos gráficos (a regra trata tabela nunca construída como ERRO).
-- Na primeira abertura, o painel leva cerca de 1 minuto (consultas sobre 68 milhões de linhas nas abas 1 e 5); depois o cache responde da memória por 1 hora. A aba 4 lê o agregado `agg_antimicrobiano_uf_faixa_sexo` (`sql/16`) e a tabela por classe da aba 3 lê `agg_portaria344_municipio_classe` (`sql/17`), os dois preenchidos por `make agregados-painel`. Sem o primeiro, a aba 4 faz a conta direto na fato, cerca de 30 s mais devagar; sem o segundo, a aba 3 mostra tudo menos a tabela por classe.
+- **Primeira carga abaixo de 1 s** (p50 de 0,28 s em `make benchmark-painel`, contra 524 s lendo a fato), porque o painel lê views materializadas preenchidas por `make agregados-painel`:
+  - `sql/16`: `agg_antimicrobiano_uf_faixa_sexo` (idade e sexo);
+  - `sql/17`: `agg_portaria344_municipio_classe` (psicotrópicos por classe);
+  - `sql/18`: `agg_venda_mensal_municipio`, `agg_principio_ativo_uf` e `agg_cid10_uf` (mensal, princípios ativos e CID-10).
+- Todo o SQL do painel fica em `src/dashboard/queries.py`, que lê os agregados e os marts do dbt (`SEMANTIC_SCHEMA`, padrão `dbt_marts`). Com `DATABASE_URL_RESTRITO` definido, idade, sexo e CID-10 vêm pelo role restrito da LGPD, com grupos de menos de 5 vendas suprimidos no próprio SQL.
 - Os mapas usam as malhas do IBGE versionadas em `data/geo/`. Para baixar de novo: `make malhas`.
 - Sem `make` (Windows sem Git Bash/WSL): `docker compose up -d db` e depois `docker compose up dashboard`.
 
@@ -113,7 +120,7 @@ O `docker compose up` já carrega o PIB dos Municípios e a renda e a escolarida
 
 ```bash
 make carga-socioeconomico   # cria as tabelas do sql/15 e busca PIB, renda e escolaridade na API do IBGE (idempotente)
-make agregados-painel       # agregados das abas 3 e 4 (sql/16 e sql/17)
+make agregados-painel       # agregados do painel (sql/16, sql/17 e sql/18)
 make correlacao             # correlação com a dispensação per capita (docs/evidencias/correlacao_socioeconomica.txt)
 ```
 
@@ -122,8 +129,8 @@ Sem `make` (PowerShell ou cmd), os mesmos passos. O `-f` lê o SQL já montado d
 ```powershell
 docker compose exec -T db psql -U postgres -d farmadata -v ON_ERROR_STOP=1 -q -f /docker-entrypoint-initdb.d/15_ibge_socioeconomico.sql
 docker compose run --rm carga node scripts/carregar_ibge_socioeconomico.js
-docker compose exec -T db psql -U postgres -d farmadata -v ON_ERROR_STOP=1 -q -f /docker-entrypoint-initdb.d/16_agregado_perfil_etario.sql -f /docker-entrypoint-initdb.d/17_agregado_portaria_344.sql
-docker compose exec -T db psql -U postgres -d farmadata -c "REFRESH MATERIALIZED VIEW agg_antimicrobiano_uf_faixa_sexo; REFRESH MATERIALIZED VIEW agg_portaria344_municipio_classe;"
+docker compose exec -T db psql -U postgres -d farmadata -v ON_ERROR_STOP=1 -q -f /docker-entrypoint-initdb.d/16_agregado_perfil_etario.sql -f /docker-entrypoint-initdb.d/17_agregado_portaria_344.sql -f /docker-entrypoint-initdb.d/18_agregados_painel_consumo.sql
+docker compose exec -T db psql -U postgres -d farmadata -c "SET work_mem = '512MB';" -c "REFRESH MATERIALIZED VIEW agg_antimicrobiano_uf_faixa_sexo;" -c "REFRESH MATERIALIZED VIEW agg_portaria344_municipio_classe;" -c "REFRESH MATERIALIZED VIEW agg_venda_mensal_municipio;" -c "REFRESH MATERIALIZED VIEW agg_principio_ativo_uf;" -c "REFRESH MATERIALIZED VIEW agg_cid10_uf;"
 docker compose run --rm dashboard sh -c "pip install -q -r src/dashboard/requirements.txt && python scripts/correlacao_socioeconomica.py"
 ```
 
