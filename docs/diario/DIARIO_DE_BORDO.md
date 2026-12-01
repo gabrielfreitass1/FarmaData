@@ -271,8 +271,15 @@ usuário trocaria. Views com o mesmo nome dos agregados e `search_path` próprio
 que anula colunas em vez de apagar linhas, para as métricas da #41 não mudarem. DAG nasce pausada porque o
 descarte é irreversível.
 
-**Retrospectiva da frente (rascunho para revisar).** A issue parecia de documentação e virou de medição: quase todas
-as regras saíram de um número que não esperávamos. O que funcionou foi testar com o login de cada papel e
-depois quebrar a proteção de propósito, para ver o teste falhar. O que eu faria diferente: definir os papéis na E1, junto do
-esquema. Até a E4 tudo rodava como superusuário, e cada camada nova (dbt, lakehouse, CDC) criou mais uma
-cópia do dado sensível que só agora foi inventariada.
+**Retrospectiva da frente.** A issue parecia de documentação e virou de medição: quase todas
+as regras saíram de um número que não esperávamos, como a renda do Censo identificando 96,9% dos municípios
+e a supressão simples devolvendo o valor escondido por subtração. O que funcionou foi testar com o login de
+cada papel, sem `SET ROLE`, e depois quebrar a proteção de propósito (liberar o sexo, desligar a RLS, tirar a
+supressão complementar) para ver o teste falhar. Uma revisão final, rodando de novo o resto do projeto, achou
+quatro falhas que o primeiro teste não pegou: reaplicar o `sql/11` apagava as permissões dos papéis, o painel
+não conseguia ler o freshness em banco novo, o descarte deixava cópias (benchmark do lakehouse, CSV com nome
+antigo, estatísticas do planejador) e um script apagava a evidência quando o banco estava vazio. Parte do
+código e dos testes foi feita com apoio de IA (`AI-USAGE.md`), e por isso a revisão testou tudo de novo em
+vez de confiar no primeiro resultado. O que eu faria diferente: definir os papéis na E1, junto do esquema. Até a
+E4 tudo rodava como superusuário, e cada camada nova (dbt, lakehouse, CDC) criou mais uma cópia do dado
+sensível que só agora foi inventariada.
