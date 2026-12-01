@@ -229,6 +229,12 @@ Releitura dos gatilhos de revisão de cada ADR no fim da E4: o que disparou e o 
 | 005 — painel | 1. 1ª carga sem cache > 7,0 s | **Sim** (máx 58,0 s na E3) | Camada agregada `sql/16`–`sql/18` (PR #48, máx 0,95 s) e camada semântica `mrt_metricas`; ADR-005 revisado |
 | 005 — painel | 2. Concorrência degradar o freshness > 24 h | Não | Sem uso concorrente medido |
 
+A dívida dos ADRs 001, 002 e 004 foi paga depois desta releitura: os três ganharam uma seção de
+gatilhos de revisão, com valores de referência medidos na carga de 2020. Nenhum deles disparou:
+a rejeição máxima de um arquivo é 0,07% (gatilho em 1%), há 0,9% de municípios sem `codigo_ibge`
+(gatilho em 5%) e nenhum município tem mais de uma versão em `dim_municipio`. O gatilho 2 do
+ADR-002 (CDC sem consumidor) está perto de disparar: os eventos ainda terminam no Kafka.
+
 **Camada semântica (#41, João Paulo).** As métricas da E4 (`dispensacoes_total`,
 `dispensacoes_antimicrobiano`, `quantidade_total`, `dispensacoes_por_100k_hab`,
 `antimicrobianos_por_100k_hab`, `pct_antimicrobianos`) ficam num único modelo dbt,
