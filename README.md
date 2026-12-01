@@ -50,6 +50,7 @@
 * [Correlação Socioeconômica (PIB, renda e escolaridade)](docs/CORRELACOES.md)
 * [Dicionário de dados: indicadores socioeconômicos do IBGE](docs/dicionario/IBGE_SOCIOECONOMICO.md)
 * [Consultas Analíticas](docs/QUERIES.md)
+* [LGPD: inventário, reidentificação, retenção e controle de acesso](docs/LGPD.md)
 * [Declaração de Uso de IA](AI-USAGE.md)
 
 ---
@@ -138,6 +139,23 @@ Se o banco foi criado antes destes arquivos existirem, rode `docker compose up -
 
 A aba 2 do painel ("Renda e consumo") compara municípios ou estados; a aba 3 ("O que explica cada remédio") separa antimicrobianos e psicotrópicos. Resultados em [`docs/CORRELACOES.md`](docs/CORRELACOES.md); dicionário das tabelas novas em [`docs/dicionario/IBGE_SOCIOECONOMICO.md`](docs/dicionario/IBGE_SOCIOECONOMICO.md).
 
+### LGPD e controle de acesso
+
+Papéis de menor privilégio (`painel_publico` por coluna, `analista_uf` por linha), supressão k < 5 e descarte. Análise completa em [`docs/LGPD.md`](docs/LGPD.md).
+
+```bash
+make lgpd-acesso            # aplica papéis, RLS, views suprimidas e retenção num banco já criado
+make test-lgpd              # acesso permitido/negado e descarte, em banco temporário
+make lgpd-reidentificacao   # mede os grupos com k < 5 na base carregada
+make lgpd-descarte          # simula o descarte do que passou do prazo (EXECUTAR=1 descarta)
+```
+
+Para o painel usar o papel restrito, defina a senha com `make lgpd-senha-painel` e coloque no `.env`:
+
+```env
+DATABASE_URL_RESTRITO=postgresql://painel_publico:<senha>@farmadata_db:5432/farmadata
+```
+
 ### Camada analítica (Delta Lake + Parquet)
 
 Com o banco já carregado:
@@ -167,7 +185,9 @@ FarmaData/
 │   ├── 08_ibge_populacao_municipio.sql # Estrutura: população por município/ano (IBGE)
 │   ├── 09_clima_mensal_uf.sql      # Estrutura: clima mensal por UF (INMET)
 │   ├── 10_ibge_populacao_faixa_etaria_municipio.sql # Estrutura: população por faixa etária/município (IBGE)
-│   └── 15_ibge_socioeconomico.sql  # Estrutura: PIB e renda por município, renda por UF (IBGE)
+│   ├── 15_ibge_socioeconomico.sql  # Estrutura: PIB e renda por município, renda por UF (IBGE)
+│   ├── 19_lgpd_acesso.sql          # LGPD: papéis, GRANT por coluna, RLS e views suprimidas
+│   └── 20_lgpd_retencao.sql        # LGPD: prazos de retenção e função de descarte
 ├── scripts/
 │   ├── carregar_cid10.js           # Gera 05_carga_catalogo_cid10.sql
 │   ├── carregar_sngpc.js           # Download + carga dos CSVs SNGPC

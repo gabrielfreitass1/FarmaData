@@ -1,0 +1,57 @@
+=== Descarte LGPD — 2026-11-30T18:37:17-0300 ===
+   csv_bruto: 30 dias, contados de data de modificação do arquivo em tmp/
+   lakehouse: 180 dias, contados de data de modificação do arquivo mais antigo da tabela Delta
+   microdado: 180 dias, contados de carga_arquivo.carregado_em
+   EDA_Industrializados_202001.csv: carregado há 200 dias
+   EDA_Industrializados_202002.csv: carregado há 10 dias
+   ✓ estatísticas do planejador guardam valores antes: t
+   ✓ linhas com dado pessoal antes (venda/fato): 51/51
+
+[1] Simulação: mostra o que vence e não apaga nada
+=== Descarte LGPD — simulação (use --executar) ===
+[banco] EDA_Industrializados_202001.csv: carga 2026-05-14, vence 2026-11-10, prazo vencido | venda=51 fato=51 dbt=0 linhas a anular
+[csv] EDA_Industrializados_202001.csv a apagar
+[csv] controlados_202001.csv a apagar
+[lakehouse] 2 arquivos a apagar
+   sobraram: EDA_Industrializados_202001.csv EDA_Industrializados_202002.csv controlados_202001.csv | lakehouse: 2 arquivo(s)
+   ✓ nada mudou: 51/51
+
+[2] Execução
+=== Descarte LGPD — EXECUÇÃO ===
+[banco] EDA_Industrializados_202001.csv: carga 2026-05-14, vence 2026-11-10, prazo vencido | venda=51 fato=51 dbt=0 linhas anuladas
+[banco] agg_antimicrobiano_uf_faixa_sexo recalculada sem o dado descartado
+[banco] agg_cid10_uf recalculada sem o dado descartado
+[csv] EDA_Industrializados_202001.csv apagado
+[csv] controlados_202001.csv apagado
+[lakehouse] 2 arquivos apagados; refaça com make lakehouse
+   sobraram: EDA_Industrializados_202002.csv | lakehouse: 0 arquivo(s)
+   ✓ linhas com dado pessoal depois (venda/fato): 0/0
+   ✓ totais e quantidades intactos (linhas;quantidade, venda e fato): 71;71 71;71
+   ✓ agregado UF x faixa x sexo recalculado, sem cópia do dado: 0
+   ✓ agregado UF x CID recalculado, só SEM_CID: SEM_CID
+   ✓ histórico anonimizado guardado (células; menor): 2;10
+   ✓ o paciente único de Borá não foi para o histórico: 0
+   ✓ estatísticas do planejador sem os valores apagados: f
+   ✓ log da prestação de contas: EDA_Industrializados_202001.csv 51 51
+
+[3] Idempotência: segunda execução não acha nada no banco
+[banco] nenhum microdado fora do prazo
+   ✓ log com uma entrada só: 1
+
+[4] Recarga forçada (SNGPC_FORCE=1) traz o dado de volta e renova carregado_em: o descarte pega de novo
+   ✓ dado voltou (venda/fato): 51/51
+=== Descarte LGPD — EXECUÇÃO ===
+[banco] EDA_Industrializados_202001.csv: carga 2026-11-30, vence 2027-05-29, recarga de arquivo já descartado | venda=51 fato=51 dbt=0 linhas anuladas
+[banco] agg_antimicrobiano_uf_faixa_sexo recalculada sem o dado descartado
+[banco] agg_cid10_uf recalculada sem o dado descartado
+[csv] EDA_Industrializados_202001.csv apagado
+[csv] controlados_202001.csv apagado
+[lakehouse] 2 arquivos apagados; refaça com make lakehouse
+   sobraram: EDA_Industrializados_202002.csv | lakehouse: 0 arquivo(s)
+   ✓ descartado de novo (venda/fato): 0/0
+
+[5] Prazo é dado, não código: baixar para 5 dias faz o segundo arquivo vencer
+   ✓ com 180 dias, o arquivo de 10 dias fica: 0
+   ✓ com 5 dias, vence: 20
+
+=== RESULTADO: descarte conferido ✓ ===

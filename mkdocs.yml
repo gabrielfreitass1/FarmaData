@@ -46,6 +46,7 @@ nav:
   - Métricas: METRICAS.md
   - Modelo Dimensional: MODELO_DIMENSIONAL.md
   - Qualidade dos Dados: QUALIDADE_DADOS.md
+  - LGPD e Controle de Acesso: LGPD.md
   - Otimização de Performance: performance/RELATORIO_PERFORMANCE.md
   - Orquestração: orchestration/README.md
   - Consultas: QUERIES.md

@@ -120,9 +120,10 @@ COMMENT ON FUNCTION aplicar_scd2_municipio IS 'Sincroniza dim_municipio (SCD2) a
 -- cardinalidade de 31x e Sort externo de 245 MB (docs/performance/).
 -- Coluna gerada não aceita valor explícito: INSERTs em periodo/medicamento
 -- precisam de lista de colunas (já é o caso em sql/03 e carregar_sngpc.js).
--- Idempotente: ADD COLUMN IF NOT EXISTS + DROP VIEW IF EXISTS permitem
--- reaplicar este arquivo em banco novo ou já otimizado (sql/14) sem erro —
--- CREATE OR REPLACE VIEW não serviria, porque não troca o tipo de coluna.
+-- Idempotente: a view só é apagada quando ainda tem a sk_* em TEXT (CREATE OR
+-- REPLACE VIEW não troca o tipo de coluna). Nos demais casos é substituída no
+-- lugar, o que mantém os GRANTs (sql/19) e não esbarra em agg_principio_ativo_uf
+-- (sql/18), que depende de dim_medicamento.
 ALTER TABLE periodo
     ADD COLUMN IF NOT EXISTS sk_tempo CHAR(32)
     GENERATED ALWAYS AS (sk_hash('tempo', id_periodo)::char(32)) STORED;
@@ -131,13 +132,23 @@ ALTER TABLE medicamento
     ADD COLUMN IF NOT EXISTS sk_medicamento CHAR(32)
     GENERATED ALWAYS AS (sk_hash('medicamento', id_medicamento)::char(32)) STORED;
 
-DROP VIEW IF EXISTS dim_tempo;
-CREATE VIEW dim_tempo AS
+DO $$
+DECLARE v RECORD;
+BEGIN
+    FOR v IN SELECT c.oid::regclass AS nome FROM pg_class c
+             JOIN pg_attribute a ON a.attrelid = c.oid AND a.attname IN ('sk_tempo', 'sk_medicamento')
+             WHERE c.oid IN (to_regclass('dim_tempo'), to_regclass('dim_medicamento'))
+               AND format_type(a.atttypid, a.atttypmod) <> 'character(32)'
+    LOOP
+        EXECUTE format('DROP VIEW %s', v.nome);
+    END LOOP;
+END $$;
+
+CREATE OR REPLACE VIEW dim_tempo AS
 SELECT sk_tempo, id_periodo, ano, mes, nome_mes, trimestre, semestre, data_inicio, data_fim
 FROM periodo;
 
-DROP VIEW IF EXISTS dim_medicamento;
-CREATE VIEW dim_medicamento AS
+CREATE OR REPLACE VIEW dim_medicamento AS
 SELECT sk_medicamento, id_medicamento, principio_ativo, descricao_apresentacao
 FROM medicamento;
 

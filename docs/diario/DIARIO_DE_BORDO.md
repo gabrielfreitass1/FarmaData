@@ -247,3 +247,45 @@ do agregado mensal, o que encolhia a população da UF e deslocaria o P95 do ETL
 cruza todo município com todo mês. Um teste dbt confere que o total da métrica bate com a fato em
 todos os grãos, e o `make test-dbt` prova que ele falha quando uma linha diverge. Lista e regras de
 uso em `docs/METRICAS.md`; a decisão (mart dbt em vez de MetricFlow) está no ADR-005 revisado.
+
+## E4 — LGPD e privilégio mínimo (#47, João Pedro)
+
+**O que foi medido.** Carregamos o SNGPC 2020 completo (68,3 milhões de linhas) e medimos os grupos
+com k < 5. Município, mês, idade e sexo já deixam 86,2% das dispensações de
+antimicrobianos dos municípios com menos de 5 mil habitantes em grupos pequenos; com o CID, 46.283
+combinações são de uma dispensação só. É o que sustenta o recorte do painel: idade e sexo por UF, CID por UF, e nunca os
+dois juntos.
+
+**O que entrou.** `painel_publico` com GRANT por coluna, `analista_uf` com Row-Level Security por UF
+(`sql/19`), views com supressão k < 5 e complementar, prazos e descarte (`sql/20`, `scripts/lgpd/descartar.py`,
+DAG mensal), análise de reidentificação e dois testes que rodam no CI. Tudo em `docs/LGPD.md`.
+
+**O que surpreendeu.**
+- Trocar o nome do município pela renda do Censo não anonimiza: a renda exata identifica sozinha 96,9% dos
+  municípios. A base da issue 2 é, na prática, um identificador de município.
+- k ≥ 5 não garante sigilo: 55,4% dos grupos com CID e 5 ou mais linhas têm um único diagnóstico.
+- A supressão simples devolvia o número escondido por subtração. Foi preciso a complementar.
+- A supressão atinge mais os municípios pobres (59,7% no quintil mais pobre, 4,9% no mais rico). Por isso idade e sexo foram
+  generalizados para a UF, em vez de suprimidos por município.
+- O conselho e o receituário que constam no esquema nunca foram preenchidos pela carga. O controle mais
+  barato já existia sem ninguém ter decidido: não coletar.
+- O descarte tinha uma brecha: recarregar um CSV renova a data da carga e reiniciaria o prazo. A função
+  passou a olhar o log de descartes.
+
+**Decisões.** Papel do analista ligado a uma tabela de permissão, e não a uma variável de sessão, que o próprio
+usuário trocaria. Views com o mesmo nome dos agregados e `search_path` próprio, para o painel da #43 não mudar. Descarte
+que anula colunas em vez de apagar linhas, para as métricas da #41 não mudarem. DAG nasce pausada porque o
+descarte é irreversível.
+
+**Retrospectiva da frente.** A issue parecia de documentação e virou de medição: quase todas
+as regras saíram de um número que não esperávamos, como a renda do Censo identificando 96,9% dos municípios
+e a supressão simples devolvendo o valor escondido por subtração. O que funcionou foi testar com o login de
+cada papel, sem `SET ROLE`, e depois quebrar a proteção de propósito (liberar o sexo, desligar a RLS, tirar a
+supressão complementar) para ver o teste falhar. Uma revisão final, rodando de novo o resto do projeto, achou
+quatro falhas que o primeiro teste não pegou: reaplicar o `sql/11` apagava as permissões dos papéis, o painel
+não conseguia ler o freshness em banco novo, o descarte deixava cópias (benchmark do lakehouse, CSV com nome
+antigo, estatísticas do planejador) e um script apagava a evidência quando o banco estava vazio. Parte do
+código e dos testes foi feita com apoio de IA (`AI-USAGE.md`), e por isso a revisão testou tudo de novo em
+vez de confiar no primeiro resultado. O que eu faria diferente: definir os papéis na E1, junto do esquema. Até a
+E4 tudo rodava como superusuário, e cada camada nova (dbt, lakehouse, CDC) criou mais uma cópia do dado
+sensível que só agora foi inventariada.
