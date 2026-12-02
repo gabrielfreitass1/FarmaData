@@ -1,0 +1,61 @@
+=== Teste de Consumo Duplo (Painel x mrt_metricas x sql/18) — 2026-12-01T21:54:39-0300 ===
+ Container farmadata_db Running 
+ Container farmadata_db Waiting 
+ Container farmadata_db Healthy 
+[1] Carregando massa sintética multi-UF (DF + SP com município de 0 vendas)
+ aplicar_scd2_municipio 
+------------------------
+ (3,0)
+(1 row)
+
+ carregar_fato_venda_medicamento 
+---------------------------------
+                               6
+(1 row)
+
+[2] Materializando dbt_marts.mrt_metricas
+Done. PASS=69 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=69
+[3] Reaplicando sql/19_lgpd_acesso.sql e checando acesso de painel_publico a dbt_marts.mrt_metricas
+NOTICE:  schema "lgpd" already exists, skipping
+NOTICE:  schema "painel" already exists, skipping
+NOTICE:  relation "analista_uf_permissao" already exists, skipping
+   ✓ painel_publico leu 24 linhas de dbt_marts.mrt_metricas
+   ✓ painel_publico bloqueado em dbt_marts.fct_venda_medicamento (LGPD)
+[4] Reconciliação positiva (painel x dbt_marts.mrt_metricas x agg_venda_mensal_municipio)
+ Container farmadata-dashboard-run-890fb5c1c914 Creating 
+ Container farmadata-dashboard-run-890fb5c1c914 Created 
+2026-12-02 00:56:50.763 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-02 00:56:50.766 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-02 00:56:50.768 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-02 00:56:50.771 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-02 00:56:50.774 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-02 00:56:50.777 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-02 00:56:50.780 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-02 00:56:50.782 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-02 00:56:50.785 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+=== Reconciliação de consumo duplo (ano=2020, schema=dbt_marts) ===
+   ✓ Check 1: carregar_metricas_semanticas == dbt_marts.mrt_metricas (15 linhas macro)
+   ✓ Check 2: carregar_dados_per_capita == dbt_marts.mrt_metricas municipio/ano (3 municípios)
+   ✓ Check 3: carregar_evolucao_mensal == dbt_marts.mrt_metricas uf/mes (4 pontos)
+   ✓ Check 4: mrt_metricas 100% reconciliada com public.agg_venda_mensal_municipio (sql/18)
+✓ Paridade total garantida sem consumo duplo.
+[5] Prova negativa: injetando divergência (+1 dispensação em brasil/ano) para confirmar detecção
+ Container farmadata-dashboard-run-bfb04497a00a Creating 
+ Container farmadata-dashboard-run-bfb04497a00a Created 
+2026-12-02 00:58:02.998 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-02 00:58:03.001 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-02 00:58:03.005 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-02 00:58:03.008 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-02 00:58:03.012 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-02 00:58:03.016 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-02 00:58:03.020 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-02 00:58:03.023 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-02 00:58:03.026 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+=== Reconciliação de consumo duplo (ano=2020, schema=dbt_marts) ===
+
+✗ DIVERGÊNCIAS DETECTADAS (consumo duplo / quebra de paridade):
+   - [mrt_metricas vs sql/18 agg_venda_mensal_municipio (brasil/ano)] ('brasil', 'ano') -> 'dispensacoes_total': esperado=6, obtido=7
+
+   ✓ divergência injetada (+1 dispensação) foi detectada e bloqueada pelo teste
+
+=== Sucesso: reconciliação completa de consumo duplo aprovada ===

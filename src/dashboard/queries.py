@@ -1,8 +1,12 @@
 """Camada de acesso a dados (Camada Semântica, Views Agregadas e Role Restrito LGPD).
 
 Centraliza todas as consultas SQL do painel FarmaData:
-  - Prioriza as tabelas/views agregadas (`sql/16`, `sql/17`, `sql/18`) e marts do dbt
-    (`SEMANTIC_SCHEMA`, padrão `dbt_marts`) para manter a 1ª carga abaixo de 7 s (ADR-005).
+  - Prioriza a camada semântica do dbt (`{SEMANTIC_SCHEMA}.mrt_metricas`, Issue #41)
+    para as métricas canônicas (dispensações, taxas por 100 mil/1.000 hab e
+    % antimicrobianos) em todos os grãos, evitando consumo duplo, e usa as
+    tabelas/views agregadas (`sql/16`, `sql/17`, `sql/18`) para dimensões
+    complementares (princípios ativos, CID-10, embalagens por classe) e fallback
+    rápido (< 7 s na 1ª carga, ADR-005).
   - Suporta conexão dedicada `DATABASE_URL_RESTRITO` (Issue 7) para as consultas
     sensíveis (perfil sexo/idade e diagnósticos CID-10), aplicando supressão K >= 5
     no próprio SQL e bloqueando fallback à `fato_venda_medicamento` bruta quando
@@ -152,13 +156,84 @@ def _tabela_ou_view_populada(engine, relacao: str) -> bool:
         return False
 
 
+def _normalizar_cols_numericas(df: pd.DataFrame, cols) -> pd.DataFrame:
+    """Converte colunas Decimal/Numéricas do PostgreSQL para float64 no pandas."""
+    for col in cols:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+    return df
+
+
+_COLS_NUM_PER_CAPITA = (
+    "populacao", "dispensacoes", "antimicrobianos", "portaria_344",
+    "embalagens", "embalagens_antimicrobianos", "embalagens_portaria_344",
+    "dispensacoes_por_100k_hab", "antimicrobianos_por_100k_hab", "pct_antimicrobianos",
+    "dispensacoes_por_1000_hab", "embalagens_por_1000_hab",
+)
+
+
 # -----------------------------------------------------------------------------
-# 1. Territorial Municipal Per Capita (Agregado sql/18 -> dbt_marts -> fato)
+# 1. Territorial Municipal Per Capita (dbt_marts.mrt_metricas -> sql/18 -> fato)
 # -----------------------------------------------------------------------------
 @st.cache_data(ttl=3600)
 def carregar_dados_per_capita(_engine) -> Tuple[pd.DataFrame, str, bool, Optional[str]]:
     if _engine:
-        # Caminho rápido: view materializada agg_venda_mensal_municipio (sql/18)
+        # Prioridade 1: camada semântica dbt_marts.mrt_metricas (Issue #41 — evita consumo duplo)
+        mrt_rel = f"{SEMANTIC_SCHEMA}.mrt_metricas"
+        if _tabela_ou_view_populada(_engine, mrt_rel):
+            tem_agg = _tabela_ou_view_populada(_engine, "agg_venda_mensal_municipio")
+            cte_emb = """
+            WITH agg_emb AS (
+                SELECT id_municipio,
+                       SUM(embalagens_antimicrobianos)::numeric(18,2) AS embalagens_antimicrobianos,
+                       SUM(embalagens_portaria_344)::numeric(18,2) AS embalagens_portaria_344
+                FROM agg_venda_mensal_municipio
+                WHERE ano = :ano
+                GROUP BY id_municipio
+            )
+            """ if tem_agg else ""
+            join_emb = "LEFT JOIN agg_emb e ON e.id_municipio = m.id_municipio" if tem_agg else ""
+            sel_emb = """
+                   COALESCE(e.embalagens_antimicrobianos, 0)::numeric(18,2) AS embalagens_antimicrobianos,
+                   COALESCE(e.embalagens_portaria_344, 0)::numeric(18,2) AS embalagens_portaria_344,""" if tem_agg else """
+                   COALESCE(ROUND(m.quantidade_total::numeric * m.dispensacoes_antimicrobiano
+                       / NULLIF(m.dispensacoes_total, 0), 2), 0)::numeric(18,2) AS embalagens_antimicrobianos,
+                   (m.quantidade_total::numeric - COALESCE(ROUND(m.quantidade_total::numeric * m.dispensacoes_antimicrobiano
+                       / NULLIF(m.dispensacoes_total, 0), 2), 0))::numeric(18,2) AS embalagens_portaria_344,"""
+            sql_mrt = f"""
+            {cte_emb}
+            SELECT m.id_municipio,
+                   mu.nome_municipio,
+                   m.sigla_uf,
+                   m.regiao,
+                   m.populacao::bigint AS populacao,
+                   m.dispensacoes_total::bigint AS dispensacoes,
+                   m.dispensacoes_antimicrobiano::bigint AS antimicrobianos,
+                   (m.dispensacoes_total - m.dispensacoes_antimicrobiano)::bigint AS portaria_344,
+                   m.quantidade_total::numeric(18,2) AS embalagens,
+                   {sel_emb}
+                   m.dispensacoes_por_100k_hab::numeric(18,2) AS dispensacoes_por_100k_hab,
+                   m.antimicrobianos_por_100k_hab::numeric(18,2) AS antimicrobianos_por_100k_hab,
+                   m.pct_antimicrobianos::numeric(18,2) AS pct_antimicrobianos,
+                   ROUND(m.dispensacoes_por_100k_hab / 100.0, 2) AS dispensacoes_por_1000_hab,
+                   ROUND(m.quantidade_total::numeric / NULLIF(m.populacao, 0) * 1000, 2) AS embalagens_por_1000_hab
+            FROM {mrt_rel} m
+            JOIN municipio mu ON mu.id_municipio = m.id_municipio
+            {join_emb}
+            WHERE m.ano = :ano
+              AND m.nivel_territorial = 'municipio'
+              AND m.nivel_tempo = 'ano'
+            ORDER BY m.id_municipio;
+            """
+            try:
+                df = pd.read_sql(text(sql_mrt), _engine, params={"ano": ANO_RECORTE})
+                if not df.empty:
+                    df = _normalizar_cols_numericas(df, _COLS_NUM_PER_CAPITA)
+                    return df, f"{mrt_rel} (camada semântica)", False, None
+            except Exception:
+                pass
+
+        # Caminho rápido alternativo: view materializada agg_venda_mensal_municipio (sql/18)
         if _tabela_ou_view_populada(_engine, "agg_venda_mensal_municipio"):
             sql_agg = """
             SELECT a.id_municipio,
@@ -172,6 +247,12 @@ def carregar_dados_per_capita(_engine) -> Tuple[pd.DataFrame, str, bool, Optiona
                    SUM(a.embalagens)::numeric(18,2) AS embalagens,
                    SUM(a.embalagens_antimicrobianos)::numeric(18,2) AS embalagens_antimicrobianos,
                    SUM(a.embalagens_portaria_344)::numeric(18,2) AS embalagens_portaria_344,
+                   ROUND(SUM(a.dispensacoes)::numeric * 100000.0 / NULLIF(p.populacao, 0), 2)
+                       AS dispensacoes_por_100k_hab,
+                   ROUND(SUM(a.antimicrobianos)::numeric * 100000.0 / NULLIF(p.populacao, 0), 2)
+                       AS antimicrobianos_por_100k_hab,
+                   ROUND(SUM(a.antimicrobianos)::numeric * 100.0 / NULLIF(SUM(a.dispensacoes), 0), 2)
+                       AS pct_antimicrobianos,
                    ROUND(SUM(a.dispensacoes)::numeric / NULLIF(p.populacao, 0) * 1000, 2)
                        AS dispensacoes_por_1000_hab,
                    ROUND(SUM(a.embalagens)::numeric / NULLIF(p.populacao, 0) * 1000, 2)
@@ -185,11 +266,12 @@ def carregar_dados_per_capita(_engine) -> Tuple[pd.DataFrame, str, bool, Optiona
             try:
                 df = pd.read_sql(text(sql_agg), _engine, params={"ano": ANO_RECORTE})
                 if not df.empty:
+                    df = _normalizar_cols_numericas(df, _COLS_NUM_PER_CAPITA)
                     return df, "agg_venda_mensal_municipio (sql/18)", False, None
             except Exception:
                 pass
 
-        # Caminho alternativo: camada semântica dbt_marts
+        # Caminho alternativo: mart intermediário fct_venda_mensal_municipio
         mart_rel = f"{SEMANTIC_SCHEMA}.fct_venda_mensal_municipio"
         if _tabela_ou_view_populada(_engine, mart_rel):
             sql_mart = f"""
@@ -202,6 +284,12 @@ def carregar_dados_per_capita(_engine) -> Tuple[pd.DataFrame, str, bool, Optiona
                    SUM(m.dispensacoes_antimicrobiano)::bigint AS antimicrobianos,
                    (SUM(m.total_dispensacoes) - SUM(m.dispensacoes_antimicrobiano))::bigint AS portaria_344,
                    SUM(m.quantidade_total)::numeric(18,2) AS embalagens,
+                   ROUND(SUM(m.total_dispensacoes)::numeric * 100000.0 / NULLIF(MAX(m.populacao), 0), 2)
+                       AS dispensacoes_por_100k_hab,
+                   ROUND(SUM(m.dispensacoes_antimicrobiano)::numeric * 100000.0 / NULLIF(MAX(m.populacao), 0), 2)
+                       AS antimicrobianos_por_100k_hab,
+                   ROUND(SUM(m.dispensacoes_antimicrobiano)::numeric * 100.0 / NULLIF(SUM(m.total_dispensacoes), 0), 2)
+                       AS pct_antimicrobianos,
                    ROUND(SUM(m.total_dispensacoes)::numeric / NULLIF(MAX(m.populacao), 0) * 1000, 2)
                        AS dispensacoes_por_1000_hab,
                    ROUND(SUM(m.quantidade_total)::numeric / NULLIF(MAX(m.populacao), 0) * 1000, 2)
@@ -214,7 +302,12 @@ def carregar_dados_per_capita(_engine) -> Tuple[pd.DataFrame, str, bool, Optiona
             try:
                 df = pd.read_sql(text(sql_mart), _engine, params={"ano": ANO_RECORTE})
                 if not df.empty:
-                    df["embalagens_antimicrobianos"] = (df["embalagens"] * 0.25).round(2)
+                    df = _normalizar_cols_numericas(df, _COLS_NUM_PER_CAPITA)
+                    df["embalagens_antimicrobianos"] = np.where(
+                        df["dispensacoes"] > 0,
+                        (df["embalagens"] * (df["antimicrobianos"] / df["dispensacoes"])).round(2),
+                        0.0,
+                    )
                     df["embalagens_portaria_344"] = (df["embalagens"] - df["embalagens_antimicrobianos"]).round(2)
                     return df, mart_rel, False, None
             except Exception:
@@ -235,6 +328,11 @@ def carregar_dados_per_capita(_engine) -> Tuple[pd.DataFrame, str, bool, Optiona
                    AS embalagens_antimicrobianos,
                COALESCE(SUM(f.quantidade_vendida) FILTER (WHERE NOT f.eh_antimicrobiano), 0)::numeric(18,2)
                    AS embalagens_portaria_344,
+               ROUND(COUNT(*)::numeric * 100000.0 / NULLIF(p.populacao, 0), 2) AS dispensacoes_por_100k_hab,
+               ROUND(COUNT(*) FILTER (WHERE f.eh_antimicrobiano)::numeric * 100000.0 / NULLIF(p.populacao, 0), 2)
+                   AS antimicrobianos_por_100k_hab,
+               ROUND(COUNT(*) FILTER (WHERE f.eh_antimicrobiano)::numeric * 100.0 / NULLIF(COUNT(*), 0), 2)
+                   AS pct_antimicrobianos,
                ROUND(COUNT(*)::numeric / NULLIF(p.populacao, 0) * 1000, 2) AS dispensacoes_por_1000_hab,
                ROUND(COALESCE(SUM(f.quantidade_vendida), 0)::numeric / NULLIF(p.populacao, 0) * 1000, 2)
                    AS embalagens_por_1000_hab
@@ -248,6 +346,7 @@ def carregar_dados_per_capita(_engine) -> Tuple[pd.DataFrame, str, bool, Optiona
         try:
             df = pd.read_sql(text(sql_fato), _engine, params={"ano": ANO_RECORTE})
             if not df.empty:
+                df = _normalizar_cols_numericas(df, _COLS_NUM_PER_CAPITA)
                 return df, "fato_venda_medicamento", False, None
             return mock_per_capita(), "mock", True, "Consulta municipal retornou 0 linhas."
         except Exception as exc:
@@ -309,10 +408,189 @@ def mock_per_capita() -> pd.DataFrame:
                 "embalagens": emb,
                 "embalagens_antimicrobianos": emb_anti,
                 "embalagens_portaria_344": round(emb - emb_anti, 2),
+                "dispensacoes_por_100k_hab": round(disp * 100000.0 / pop, 2),
+                "antimicrobianos_por_100k_hab": round(anti * 100000.0 / pop, 2),
+                "pct_antimicrobianos": round(anti * 100.0 / disp, 2),
                 "dispensacoes_por_1000_hab": round(disp / pop * 1000.0, 2),
                 "embalagens_por_1000_hab": round(emb / pop * 1000.0, 2),
             })
             idx += 1
+    return pd.DataFrame(rows)
+
+
+_COLS_NUM_SEMANTICA = (
+    "populacao", "dispensacoes_total", "dispensacoes_antimicrobiano",
+    "dispensacoes_portaria_344", "quantidade_total",
+    "dispensacoes_por_100k_hab", "antimicrobianos_por_100k_hab", "pct_antimicrobianos",
+)
+
+
+# -----------------------------------------------------------------------------
+# 1B. Métricas Canônicas da Camada Semântica (dbt_marts.mrt_metricas — Issue #41)
+# -----------------------------------------------------------------------------
+@st.cache_data(ttl=3600)
+def carregar_metricas_semanticas(_engine) -> Tuple[pd.DataFrame, str, bool, Optional[str]]:
+    """Lê os grãos macro ('brasil', 'regiao', 'uf') de `dbt_marts.mrt_metricas` sem re-agregar."""
+    if _engine:
+        mrt_rel = f"{SEMANTIC_SCHEMA}.mrt_metricas"
+        if _tabela_ou_view_populada(_engine, mrt_rel):
+            sql_mrt = f"""
+            SELECT id_metrica,
+                   nivel_territorial,
+                   nivel_tempo,
+                   ano,
+                   id_periodo,
+                   regiao,
+                   sigla_uf,
+                   populacao::bigint AS populacao,
+                   dispensacoes_total::bigint AS dispensacoes_total,
+                   dispensacoes_antimicrobiano::bigint AS dispensacoes_antimicrobiano,
+                   (dispensacoes_total - dispensacoes_antimicrobiano)::bigint AS dispensacoes_portaria_344,
+                   quantidade_total::numeric(18,2) AS quantidade_total,
+                   dispensacoes_por_100k_hab::numeric(18,2) AS dispensacoes_por_100k_hab,
+                   antimicrobianos_por_100k_hab::numeric(18,2) AS antimicrobianos_por_100k_hab,
+                   pct_antimicrobianos::numeric(18,2) AS pct_antimicrobianos
+            FROM {mrt_rel}
+            WHERE ano = :ano
+              AND nivel_territorial IN ('brasil', 'regiao', 'uf')
+            ORDER BY nivel_territorial, nivel_tempo, id_periodo NULLS FIRST,
+                     regiao NULLS FIRST, sigla_uf NULLS FIRST;
+            """
+            try:
+                df = pd.read_sql(text(sql_mrt), _engine, params={"ano": ANO_RECORTE})
+                if not df.empty:
+                    df = _normalizar_cols_numericas(df, _COLS_NUM_SEMANTICA)
+                    return df, f"{mrt_rel} (camada semântica)", False, None
+            except Exception:
+                pass
+
+        # Fallback idêntico às regras de mrt_metricas.sql sobre sql/18 quando dbt ainda não rodou
+        if _tabela_ou_view_populada(_engine, "agg_venda_mensal_municipio"):
+            sql_fallback = """
+            WITH periodos AS (
+                SELECT DISTINCT ano, id_periodo
+                FROM agg_venda_mensal_municipio
+                WHERE ano = :ano
+            ),
+            base AS (
+                SELECT p.ano,
+                       p.id_periodo,
+                       uf.regiao,
+                       uf.sigla AS sigla_uf,
+                       mu.id_municipio,
+                       pop.populacao,
+                       COALESCE(a.dispensacoes, 0) AS total_dispensacoes,
+                       COALESCE(a.antimicrobianos, 0) AS dispensacoes_antimicrobiano,
+                       COALESCE(a.embalagens, 0) AS quantidade_total
+                FROM periodos p
+                CROSS JOIN municipio mu
+                JOIN unidade_federativa uf ON uf.sigla = mu.sigla_uf
+                LEFT JOIN ibge_populacao_municipio pop
+                       ON pop.id_municipio = mu.id_municipio AND pop.ano = p.ano
+                LEFT JOIN agg_venda_mensal_municipio a
+                       ON a.id_periodo = p.id_periodo AND a.id_municipio = mu.id_municipio
+            ),
+            agregado AS (
+                SELECT CASE
+                           WHEN GROUPING(sigla_uf) = 0 THEN 'uf'
+                           WHEN GROUPING(regiao) = 0 THEN 'regiao'
+                           ELSE 'brasil'
+                       END AS nivel_territorial,
+                       CASE WHEN GROUPING(id_periodo) = 0 THEN 'mes' ELSE 'ano' END AS nivel_tempo,
+                       ano,
+                       id_periodo,
+                       regiao,
+                       sigla_uf,
+                       SUM(total_dispensacoes)::bigint AS dispensacoes_total,
+                       SUM(dispensacoes_antimicrobiano)::bigint AS dispensacoes_antimicrobiano,
+                       SUM(quantidade_total)::numeric(18,2) AS quantidade_total,
+                       (SUM(populacao) / COUNT(DISTINCT id_periodo))::bigint AS populacao
+                FROM base
+                GROUP BY GROUPING SETS (
+                    (ano, id_periodo, regiao, sigla_uf),
+                    (ano, id_periodo, regiao),
+                    (ano, id_periodo),
+                    (ano, regiao, sigla_uf),
+                    (ano, regiao),
+                    (ano)
+                )
+            )
+            SELECT concat_ws('|', nivel_territorial, nivel_tempo, ano, id_periodo, regiao, sigla_uf, NULL) AS id_metrica,
+                   nivel_territorial,
+                   nivel_tempo,
+                   ano,
+                   id_periodo,
+                   regiao,
+                   sigla_uf,
+                   populacao,
+                   dispensacoes_total,
+                   dispensacoes_antimicrobiano,
+                   (dispensacoes_total - dispensacoes_antimicrobiano)::bigint AS dispensacoes_portaria_344,
+                   quantidade_total,
+                   ROUND(dispensacoes_total * 100000.0 / NULLIF(populacao, 0), 2) AS dispensacoes_por_100k_hab,
+                   ROUND(dispensacoes_antimicrobiano * 100000.0 / NULLIF(populacao, 0), 2) AS antimicrobianos_por_100k_hab,
+                   ROUND(dispensacoes_antimicrobiano * 100.0 / NULLIF(dispensacoes_total, 0), 2) AS pct_antimicrobianos
+            FROM agregado
+            ORDER BY nivel_territorial, nivel_tempo, id_periodo NULLS FIRST,
+                     regiao NULLS FIRST, sigla_uf NULLS FIRST;
+            """
+            try:
+                df = pd.read_sql(text(sql_fallback), _engine, params={"ano": ANO_RECORTE})
+                if not df.empty:
+                    df = _normalizar_cols_numericas(df, _COLS_NUM_SEMANTICA)
+                    return df, "agg_venda_mensal_municipio (fallback semântico sql/18)", False, None
+            except Exception:
+                pass
+
+    return mock_metricas_semanticas(), "mock", True, "Camada semântica indisponível (usando simulação)"
+
+
+def mock_metricas_semanticas() -> pd.DataFrame:
+    """Agrega `mock_evolucao_mensal` nos 6 grãos de `mrt_metricas` mantendo razões soma/soma."""
+    df_mes = mock_evolucao_mensal()
+    df_mes["id_periodo_int"] = df_mes["id_periodo"].astype(int)
+    rows = []
+
+    def _emit(sub: pd.DataFrame, nivel_ter: str, nivel_tmp: str, id_per, reg, uf, pop_val: int) -> None:
+        disp = int(sub["dispensacoes"].sum())
+        anti = int(sub["antimicrobianos"].sum())
+        emb = round(float(sub["embalagens"].sum()), 2)
+        rows.append({
+            "id_metrica": "|".join(
+                str(x) for x in (nivel_ter, nivel_tmp, ANO_RECORTE, id_per, reg, uf) if x is not None
+            ),
+            "nivel_territorial": nivel_ter,
+            "nivel_tempo": nivel_tmp,
+            "ano": ANO_RECORTE,
+            "id_periodo": id_per,
+            "regiao": reg,
+            "sigla_uf": uf,
+            "populacao": int(pop_val),
+            "dispensacoes_total": disp,
+            "dispensacoes_antimicrobiano": anti,
+            "dispensacoes_portaria_344": disp - anti,
+            "quantidade_total": emb,
+            "dispensacoes_por_100k_hab": round(disp * 100000.0 / pop_val, 2) if pop_val else None,
+            "antimicrobianos_por_100k_hab": round(anti * 100000.0 / pop_val, 2) if pop_val else None,
+            "pct_antimicrobianos": round(anti * 100.0 / disp, 2) if disp else None,
+        })
+
+    pop_ufs = df_mes.groupby("sigla_uf")["populacao_uf"].first()
+    pop_reg = df_mes.groupby(["regiao", "sigla_uf"])["populacao_uf"].first().groupby("regiao").sum()
+    pop_br = int(pop_ufs.sum())
+
+    for (idp, reg, uf), sub in df_mes.groupby(["id_periodo_int", "regiao", "sigla_uf"]):
+        _emit(sub, "uf", "mes", int(idp), reg, uf, int(pop_ufs[uf]))
+    for (idp, reg), sub in df_mes.groupby(["id_periodo_int", "regiao"]):
+        _emit(sub, "regiao", "mes", int(idp), reg, None, int(pop_reg[reg]))
+    for idp, sub in df_mes.groupby("id_periodo_int"):
+        _emit(sub, "brasil", "mes", int(idp), None, None, pop_br)
+    for (reg, uf), sub in df_mes.groupby(["regiao", "sigla_uf"]):
+        _emit(sub, "uf", "ano", None, reg, uf, int(pop_ufs[uf]))
+    for reg, sub in df_mes.groupby("regiao"):
+        _emit(sub, "regiao", "ano", None, reg, None, int(pop_reg[reg]))
+    _emit(df_mes, "brasil", "ano", None, None, None, pop_br)
+
     return pd.DataFrame(rows)
 
 
@@ -439,12 +717,77 @@ def mock_socioeconomico(df_vendas: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataF
     )
 
 
+_COLS_NUM_EVOLUCAO = (
+    "dispensacoes", "antimicrobianos", "portaria_344",
+    "embalagens", "embalagens_antimicrobianos", "embalagens_portaria_344",
+    "populacao_uf", "dispensacoes_por_100k_hab", "antimicrobianos_por_100k_hab",
+    "pct_antimicrobianos",
+)
+
+
 # -----------------------------------------------------------------------------
-# 3. Evolução Mensal por UF e Classe (Agregado sql/18 -> dbt_marts -> fato)
+# 3. Evolução Mensal por UF e Classe (dbt_marts.mrt_metricas -> sql/18 -> fato)
 # -----------------------------------------------------------------------------
 @st.cache_data(ttl=3600)
 def carregar_evolucao_mensal(_engine) -> Tuple[pd.DataFrame, str, bool, Optional[str]]:
     if _engine:
+        mrt_rel = f"{SEMANTIC_SCHEMA}.mrt_metricas"
+        if _tabela_ou_view_populada(_engine, mrt_rel):
+            tem_agg = _tabela_ou_view_populada(_engine, "agg_venda_mensal_municipio")
+            cte_emb = """
+            WITH agg_emb AS (
+                SELECT sigla_uf,
+                       id_periodo::integer AS id_periodo,
+                       SUM(embalagens_antimicrobianos)::numeric(18,2) AS embalagens_antimicrobianos,
+                       SUM(embalagens_portaria_344)::numeric(18,2) AS embalagens_portaria_344
+                FROM agg_venda_mensal_municipio
+                WHERE ano = :ano
+                GROUP BY sigla_uf, id_periodo
+            )
+            """ if tem_agg else ""
+            join_emb = (
+                "LEFT JOIN agg_emb e ON e.sigla_uf = m.sigla_uf AND e.id_periodo = m.id_periodo"
+                if tem_agg else ""
+            )
+            sel_emb = """
+                   COALESCE(e.embalagens_antimicrobianos, 0)::numeric(18,2) AS embalagens_antimicrobianos,
+                   COALESCE(e.embalagens_portaria_344, 0)::numeric(18,2) AS embalagens_portaria_344,""" if tem_agg else """
+                   COALESCE(ROUND(m.quantidade_total::numeric * m.dispensacoes_antimicrobiano
+                       / NULLIF(m.dispensacoes_total, 0), 2), 0)::numeric(18,2) AS embalagens_antimicrobianos,
+                   (m.quantidade_total::numeric - COALESCE(ROUND(m.quantidade_total::numeric * m.dispensacoes_antimicrobiano
+                       / NULLIF(m.dispensacoes_total, 0), 2), 0))::numeric(18,2) AS embalagens_portaria_344,"""
+            sql_mrt = f"""
+            {cte_emb}
+            SELECT m.sigla_uf,
+                   m.regiao,
+                   m.id_periodo::text AS id_periodo,
+                   m.ano,
+                   (m.id_periodo % 100)::int AS mes,
+                   m.dispensacoes_total::bigint AS dispensacoes,
+                   m.dispensacoes_antimicrobiano::bigint AS antimicrobianos,
+                   (m.dispensacoes_total - m.dispensacoes_antimicrobiano)::bigint AS portaria_344,
+                   m.quantidade_total::numeric(18,2) AS embalagens,
+                   {sel_emb}
+                   m.populacao::bigint AS populacao_uf,
+                   m.dispensacoes_por_100k_hab::numeric(18,2) AS dispensacoes_por_100k_hab,
+                   m.antimicrobianos_por_100k_hab::numeric(18,2) AS antimicrobianos_por_100k_hab,
+                   m.pct_antimicrobianos::numeric(18,2) AS pct_antimicrobianos
+            FROM {mrt_rel} m
+            {join_emb}
+            WHERE m.ano = :ano
+              AND m.nivel_territorial = 'uf'
+              AND m.nivel_tempo = 'mes'
+            ORDER BY m.id_periodo, m.sigla_uf;
+            """
+            try:
+                df = pd.read_sql(text(sql_mrt), _engine, params={"ano": ANO_RECORTE})
+                if not df.empty:
+                    df = _normalizar_cols_numericas(df, _COLS_NUM_EVOLUCAO)
+                    df["mes_abrev"] = df["mes"].map(MESES_ABREV)
+                    return df, f"{mrt_rel} (camada semântica)", False, None
+            except Exception:
+                pass
+
         if _tabela_ou_view_populada(_engine, "agg_venda_mensal_municipio"):
             sql_agg = """
             WITH pop_uf AS (
@@ -465,7 +808,13 @@ def carregar_evolucao_mensal(_engine) -> Tuple[pd.DataFrame, str, bool, Optional
                    SUM(a.embalagens)::numeric(18,2) AS embalagens,
                    SUM(a.embalagens_antimicrobianos)::numeric(18,2) AS embalagens_antimicrobianos,
                    SUM(a.embalagens_portaria_344)::numeric(18,2) AS embalagens_portaria_344,
-                   p.populacao_uf
+                   p.populacao_uf,
+                   ROUND(SUM(a.dispensacoes)::numeric * 100000.0 / NULLIF(p.populacao_uf, 0), 2)
+                       AS dispensacoes_por_100k_hab,
+                   ROUND(SUM(a.antimicrobianos)::numeric * 100000.0 / NULLIF(p.populacao_uf, 0), 2)
+                       AS antimicrobianos_por_100k_hab,
+                   ROUND(SUM(a.antimicrobianos)::numeric * 100.0 / NULLIF(SUM(a.dispensacoes), 0), 2)
+                       AS pct_antimicrobianos
             FROM agg_venda_mensal_municipio a
             LEFT JOIN pop_uf p ON p.sigla_uf = a.sigla_uf
             WHERE a.ano = :ano
@@ -475,6 +824,7 @@ def carregar_evolucao_mensal(_engine) -> Tuple[pd.DataFrame, str, bool, Optional
             try:
                 df = pd.read_sql(text(sql_agg), _engine, params={"ano": ANO_RECORTE})
                 if not df.empty:
+                    df = _normalizar_cols_numericas(df, _COLS_NUM_EVOLUCAO)
                     df["mes_abrev"] = df["mes"].map(MESES_ABREV)
                     return df, "agg_venda_mensal_municipio (sql/18)", False, None
             except Exception:
@@ -499,7 +849,13 @@ def carregar_evolucao_mensal(_engine) -> Tuple[pd.DataFrame, str, bool, Optional
                    SUM(m.dispensacoes_antimicrobiano)::bigint AS antimicrobianos,
                    (SUM(m.total_dispensacoes) - SUM(m.dispensacoes_antimicrobiano))::bigint AS portaria_344,
                    SUM(m.quantidade_total)::numeric(18,2) AS embalagens,
-                   p.populacao_uf
+                   p.populacao_uf,
+                   ROUND(SUM(m.total_dispensacoes)::numeric * 100000.0 / NULLIF(p.populacao_uf, 0), 2)
+                       AS dispensacoes_por_100k_hab,
+                   ROUND(SUM(m.dispensacoes_antimicrobiano)::numeric * 100000.0 / NULLIF(p.populacao_uf, 0), 2)
+                       AS antimicrobianos_por_100k_hab,
+                   ROUND(SUM(m.dispensacoes_antimicrobiano)::numeric * 100.0 / NULLIF(SUM(m.total_dispensacoes), 0), 2)
+                       AS pct_antimicrobianos
             FROM {mart_rel} m
             LEFT JOIN pop_uf p ON p.sigla_uf = m.sigla_uf
             WHERE m.ano = :ano
@@ -509,7 +865,12 @@ def carregar_evolucao_mensal(_engine) -> Tuple[pd.DataFrame, str, bool, Optional
             try:
                 df = pd.read_sql(text(sql_mart), _engine, params={"ano": ANO_RECORTE})
                 if not df.empty:
-                    df["embalagens_antimicrobianos"] = (df["embalagens"] * 0.25).round(2)
+                    df = _normalizar_cols_numericas(df, _COLS_NUM_EVOLUCAO)
+                    df["embalagens_antimicrobianos"] = np.where(
+                        df["dispensacoes"] > 0,
+                        (df["embalagens"] * (df["antimicrobianos"] / df["dispensacoes"])).round(2),
+                        0.0,
+                    )
                     df["embalagens_portaria_344"] = (df["embalagens"] - df["embalagens_antimicrobianos"]).round(2)
                     df["mes_abrev"] = df["mes"].map(MESES_ABREV)
                     return df, mart_rel, False, None
@@ -537,7 +898,12 @@ def carregar_evolucao_mensal(_engine) -> Tuple[pd.DataFrame, str, bool, Optional
                    AS embalagens_antimicrobianos,
                COALESCE(SUM(f.quantidade_vendida) FILTER (WHERE NOT f.eh_antimicrobiano), 0)::numeric(18,2)
                    AS embalagens_portaria_344,
-               p.populacao_uf
+               p.populacao_uf,
+               ROUND(COUNT(*)::numeric * 100000.0 / NULLIF(p.populacao_uf, 0), 2) AS dispensacoes_por_100k_hab,
+               ROUND(COUNT(*) FILTER (WHERE f.eh_antimicrobiano)::numeric * 100000.0 / NULLIF(p.populacao_uf, 0), 2)
+                   AS antimicrobianos_por_100k_hab,
+               ROUND(COUNT(*) FILTER (WHERE f.eh_antimicrobiano)::numeric * 100.0 / NULLIF(COUNT(*), 0), 2)
+                   AS pct_antimicrobianos
         FROM fato_venda_medicamento f
         JOIN dim_municipio m ON m.sk_municipio = f.sk_municipio
         JOIN dim_tempo t     ON t.sk_tempo = f.sk_tempo
@@ -549,6 +915,7 @@ def carregar_evolucao_mensal(_engine) -> Tuple[pd.DataFrame, str, bool, Optional
         try:
             df = pd.read_sql(text(sql_fato), _engine, params={"ano": ANO_RECORTE})
             if not df.empty:
+                df = _normalizar_cols_numericas(df, _COLS_NUM_EVOLUCAO)
                 df["mes_abrev"] = df["mes"].map(MESES_ABREV)
                 return df, "fato_venda_medicamento", False, None
         except Exception as exc:
@@ -587,6 +954,9 @@ def mock_evolucao_mensal() -> pd.DataFrame:
                 "embalagens_antimicrobianos": emb_a,
                 "embalagens_portaria_344": emb_p,
                 "populacao_uf": pop,
+                "dispensacoes_por_100k_hab": round(disp * 100000.0 / pop, 2),
+                "antimicrobianos_por_100k_hab": round(anti * 100000.0 / pop, 2),
+                "pct_antimicrobianos": round(anti * 100.0 / disp, 2),
             })
     return pd.DataFrame(rows)
 

@@ -290,6 +290,55 @@ vez de confiar no primeiro resultado. O que eu faria diferente: definir os papé
 E4 tudo rodava como superusuário, e cada camada nova (dbt, lakehouse, CDC) criou mais uma cópia do dado
 sensível que só agora foi inventariada.
 
+## E4 — painel unificado, agregados de performance e camada semântica (#43, Ruan)
+
+**O que foi medido.** Na base completa do SNGPC 2020 (`68.264.756` dispensações), medimos o tempo
+antes e depois das views agregadas (`make benchmark-painel`): a mediana das consultas críticas do
+painel caiu de `524.159 ms` (`524,2 s`, máximo `571.972 ms`) para `277 ms` (`0,28 s`, máximo `949 ms`) —
+um ganho de `1.894,9×` — com total de dispensações conferido idêntico ao da fato, e a primeira
+carga completa das 6 abas ficou em `1.347 ms` (`1,35 s`), bem abaixo do limite de `7 s` do ADR-005.
+
+**O que entrou.** Unificação do `src/dashboard/app.py` (6 abas integrando mapas coropléticos IBGE,
+dispersão socioeconômica, motores de psicotrópicos × antimicrobianos, filtros globais por Região e
+UF, comparador lado a lado de UFs, recorte de classe/embalagens, evolução mensal, top princípios
+ativos por UF e visões LGPD de idade/sexo e CID-10, mantendo o clima de fora); separação em
+`src/dashboard/queries.py` e `src/dashboard/analytics.py`; três views materializadas de consumo em
+`sql/18_agregados_painel_consumo.sql`; `scripts/benchmark_painel.py`; correção da condição de
+corrida no retry de `scripts/carregar_sngpc.js`; integração direta das métricas principais com a
+camada semântica `dbt_marts.mrt_metricas` (Issue #41), permissão condicional em
+`sql/19_lgpd_acesso.sql` e teste automatizado `make test-consumo-duplo` (`tests/test_consumo_duplo.py`
+e `test_consumo_duplo.sh`).
+
+**O que surpreendeu.**
+- O primeiro `REFRESH MATERIALIZED VIEW` das views de `sql/18` derramou cerca de 8 GB em arquivos
+  temporários (`pgsql_tmp`) sob o `work_mem = 4 MB` padrão. Pré-agregar por chaves inteiras em CTEs
+  antes dos `JOIN`s textuais e elevar `work_mem = 512MB` na sessão resolveu o gargalo.
+- Dois PRs (#48 e #49) reescreveram o `src/dashboard/app.py` em paralelo: foi preciso alinhar com o
+  Eduardo para preservar os achados e mapas da #42 (incluindo a retirada da aba de temperatura) sem
+  perder os filtros de região, séries mensais, comparador de UFs e a modularização de `queries.py`.
+- Mesmo após resolver a lentidão via `sql/18`, deixar o painel calculando razões sobre as views
+  enquanto a #41 publicava `dbt_marts.mrt_metricas` abria margem real para "consumo duplo" — por
+  exemplo, `mrt_metricas` inclui municípios sem venda no denominador populacional completo da UF.
+- Na carga completa de 2020, `scripts/carregar_sngpc.js` falhava com `ENOENT` ao abortar e retentar
+  um download concorrente porque `unlinkSync` executava antes do fechamento completo do stream.
+
+**Decisões.** Adotar `dbt_marts.mrt_metricas` como fonte primária para as métricas canônicas
+(`dispensacoes_total`, `dispensacoes_por_100k_hab`, `antimicrobianos_por_100k_hab`,
+`pct_antimicrobianos`), lendo o grão exato sem re-agregar razões (`docs/METRICAS.md`), mantendo
+`sql/18` como complemento para dimensões não incluídas na `mrt_metricas` (princípios ativos, CID-10
+e divisão de embalagens por classe) e como fallback quando o dbt ainda não tiver rodado; conceder
+leitura de `mrt_metricas` (e apenas marts territoriais agregados, nunca `fct_venda_medicamento`) a
+`painel_publico` de forma condicional em `sql/19`; validar a reconciliação em teste automatizado que
+falha sob divergência injetada. Apoio de IA registrado com transparência no `AI-USAGE.md`.
+
+**Retrospectiva da frente.** O que funcionou melhor foi medir tudo na base cheia de 68,3 milhões de
+linhas antes e depois de cada mudança, separar consultas/estatística fora do `app.py` e alinhar o
+merge com o time antes de empurrar conflitos. O ponto principal a corrigir na condução foi não ter
+consumido desde o início o contrato fechado da camada semântica (#41) nem combinado antes a divisão
+estrutural do `app.py`, o que gerou retrabalho tanto na integração das abas quanto na troca de fonte
+para a `mrt_metricas`. O teste `test-consumo-duplo` fecha essa ponta mantendo painel e camada
+semântica travados na mesma verdade.
+
 ## E4 — Catálogo, linhagem e dicionário de dados (#46, Paola)
 
 **O que entrou.** Dicionário de dados completo de todas as bases e camadas em `docs/dicionario/` (SNGPC/OLTP, IBGE população 6579 e faixa etária 9514, DATASUS CID-10, indicadores socioeconômicos da issue 2, Star Schema SQL com SCD2, views materializadas `sql/16–18`, estruturas LGPD `sql/19–20`, marts do dbt, `mrt_metricas`, Delta Lake e CDC), descrições completas em todos os `schema.yml` e `sources.yml` do dbt, declaração das três `exposures` (`painel_streamlit`, `painel_github_pages` e `etl_reverso_vigilancia` em `dbt/models/exposures.yml`), linhagem de ponta a ponta com diagrama Mermaid e exemplo trabalhado em `docs/LINHAGEM.md`, geração reproduzível do catálogo estático (`make catalogo` → `docs/catalogo/index.html` com evidência em `docs/evidencias/catalogo_dbt.txt`) e publicação automática via `.github/workflows/pages.yml`.
