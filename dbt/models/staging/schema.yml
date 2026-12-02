@@ -166,7 +166,12 @@ models:
         description: População da faixa.
 
   - name: stg_clima_mensal_uf
-    description: Clima mensal por UF, média entre estações do INMET.
+    description: >
+      Legado (sem uso desde a E4): clima mensal por UF, média entre estações do INMET.
+      Retirado do painel e dos modelos intermediate/marts na E4 após refutação da hipótese
+      climática em 2020 (docs/CORRELACOES.md); mantido no staging apenas para reprodutibilidade histórica.
+    meta:
+      status: sem_uso_desde_e4
     columns:
       - name: sigla_uf
         description: Sigla da UF.

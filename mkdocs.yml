@@ -22,7 +22,11 @@ markdown_extensions:
   - attr_list
   - md_in_html
   - pymdownx.details
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.tabbed:
       alternate_style: true
 
@@ -41,7 +45,16 @@ nav:
   - Diario de Bordo: diario/DIARIO_DE_BORDO.md
   - Bases de Dados: BASES_PUBLICAS.md
   - Correlação Socioeconômica: CORRELACOES.md
-  - "Dicionário: IBGE socioeconômico": dicionario/IBGE_SOCIOECONOMICO.md
+  - Catálogo, Linhagem e Dicionário:
+    - Visão Geral do Dicionário: dicionario/README.md
+    - "Dicionário: SNGPC e OLTP": dicionario/SNGPC_E_OLTP.md
+    - "Dicionário: IBGE População e Demografia": dicionario/IBGE_POPULACAO_E_DEMOGRAFIA.md
+    - "Dicionário: DATASUS CID-10": dicionario/DATASUS_CID10.md
+    - "Dicionário: IBGE socioeconômico": dicionario/IBGE_SOCIOECONOMICO.md
+    - "Dicionário: Dimensional, Agregados, LGPD, Lakehouse e CDC": dicionario/DIMENSIONAL_AGREGADOS_E_LGPD.md
+    - "Dicionário: Modelos dbt e Camada Semântica": dicionario/DBT_E_MARTS.md
+    - Linhagem Ponta a Ponta e Exemplo Trabalhado: LINHAGEM.md
+    - Catálogo Interativo (dbt docs): catalogo/index.html
   - Camada Analítica: CAMADA_ANALITICA.md
   - Métricas: METRICAS.md
   - Modelo Dimensional: MODELO_DIMENSIONAL.md
