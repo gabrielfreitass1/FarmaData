@@ -1070,10 +1070,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#e4-lgpd-e-privilegio-minimo-47-joao-pedro-3011-a-0112" class="md-nav__link">
+  <a href="#e4-lgpd-e-privilegio-minimo-47-joao-pedro" class="md-nav__link">
     <span class="md-ellipsis">
       
-        E4 — LGPD e privilégio mínimo (#47, João Pedro) — 30/11 a 01/12
+        E4 — LGPD e privilégio mínimo (#47, João Pedro)
       
     </span>
   </a>
@@ -1081,10 +1081,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#e4-painel-unificado-agregados-de-performance-e-camada-semantica-43-ruan-2311-a-0212" class="md-nav__link">
+  <a href="#e4-painel-unificado-agregados-de-performance-e-camada-semantica-43-ruan" class="md-nav__link">
     <span class="md-ellipsis">
       
-        E4 — painel unificado, agregados de performance e camada semântica (#43, Ruan) — 23/11 a 02/12
+        E4 — painel unificado, agregados de performance e camada semântica (#43, Ruan)
       
     </span>
   </a>
@@ -1092,10 +1092,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#e4-catalogo-linhagem-e-dicionario-de-dados-46-paola-0112-a-0212" class="md-nav__link">
+  <a href="#e4-catalogo-linhagem-e-dicionario-de-dados-46-paola" class="md-nav__link">
     <span class="md-ellipsis">
       
-        E4 — Catálogo, linhagem e dicionário de dados (#46, Paola) — 01/12 a 02/12
+        E4 — Catálogo, linhagem e dicionário de dados (#46, Paola)
       
     </span>
   </a>
@@ -1866,10 +1866,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#e4-lgpd-e-privilegio-minimo-47-joao-pedro-3011-a-0112" class="md-nav__link">
+  <a href="#e4-lgpd-e-privilegio-minimo-47-joao-pedro" class="md-nav__link">
     <span class="md-ellipsis">
       
-        E4 — LGPD e privilégio mínimo (#47, João Pedro) — 30/11 a 01/12
+        E4 — LGPD e privilégio mínimo (#47, João Pedro)
       
     </span>
   </a>
@@ -1877,10 +1877,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#e4-painel-unificado-agregados-de-performance-e-camada-semantica-43-ruan-2311-a-0212" class="md-nav__link">
+  <a href="#e4-painel-unificado-agregados-de-performance-e-camada-semantica-43-ruan" class="md-nav__link">
     <span class="md-ellipsis">
       
-        E4 — painel unificado, agregados de performance e camada semântica (#43, Ruan) — 23/11 a 02/12
+        E4 — painel unificado, agregados de performance e camada semântica (#43, Ruan)
       
     </span>
   </a>
@@ -1888,10 +1888,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#e4-catalogo-linhagem-e-dicionario-de-dados-46-paola-0112-a-0212" class="md-nav__link">
+  <a href="#e4-catalogo-linhagem-e-dicionario-de-dados-46-paola" class="md-nav__link">
     <span class="md-ellipsis">
       
-        E4 — Catálogo, linhagem e dicionário de dados (#46, Paola) — 01/12 a 02/12
+        E4 — Catálogo, linhagem e dicionário de dados (#46, Paola)
       
     </span>
   </a>
@@ -2126,7 +2126,7 @@ linhas sem duplicar. No grafo de linhagem, só o staging lê as tabelas de orige
 - Na revisão do painel, o gráfico de volume por idade parecia contradizer a curva por pessoa, porque a faixa de 30 a 39 anos tem quase 7 vezes mais gente que a de 80+. Se quem montou o gráfico se confundiu, a banca também se confundiria.
 - A escolaridade só mostrou valor quando separamos os dois grupos do SNGPC. No total, ela repetia a renda. Separando, a renda explica bem os antimicrobianos (0,72) e pouco os controlados da Portaria 344 (0,40); somando idade e escolaridade, os controlados chegam a 0,67. Sem descontar nada, a correlação entre psicotrópicos e adultos sem estudo é zero; com a mesma renda, ela vira +0,56, positiva em 20 de 20 UFs.</p>
 <p><strong>Decisões.</strong> Renda como variável principal e PIB como comparação. O saneamento foi testado com o Censo 2022 (tabelas 6805 e 6803 do IBGE) e não entrou: acompanha a renda (0,61) e, descontada a renda, a correlação do esgoto com a dispensação cai de 0,48 para 0,10, e a da água vai a zero. Ficou registrado em <code>CORRELACOES.md</code> e na evidência, sem tabela nova no banco. No lugar dele entrou a escolaridade dos adultos (Censo 2022, tabela 10061), no mesmo loader e no mesmo SQL da renda, com staging e colunas novas no dbt e uma aba própria no painel ("O que explica cada remédio"), em vez de mais uma opção na aba 2, para a aba 2 continuar simples. Também testamos e descartamos rebanho (o efeito era "ser cidade do agro"), médicos (óbvio) e dados de uso do SUS (cadastro não é uso, e o uso de 2020 não está aberto). Os municípios com menos de 10 vendas por 1.000 hab saem dos rankings e ficam cinza no mapa, mas continuam na correlação. As abas 2 e 3 do painel foram reorganizadas num roteiro único (pergunta, resposta, números, gráfico, mapa e detalhes), com vermelho sempre acima e azul sempre abaixo, e o CID-10 virou uma aba própria.</p>
-<p><strong>Retrospectiva da frente (rascunho para revisar).</strong> A troca da temperatura pela renda mostrou o valor de medir antes de decidir: a hipótese climática parecia óbvia na E1 e não resistiu aos dados de 2020. Depois disso, a maior parte do trabalho foi tornar o resultado legível. Mapas e gráficos que pareciam claros precisaram de duas ou três rodadas até que alguém de fora conseguisse ler sem explicação. O que eu faria diferente: testar a leitura do painel com alguém de fora da squad mais cedo, e olhar os casos extremos (como Luís Correia) antes de colocá-los em destaque.</p>
+<p><strong>Retrospectiva da frente.</strong> A troca da temperatura pela renda mostrou o valor de medir antes de decidir: a hipótese climática parecia óbvia na E1 e não resistiu aos dados de 2020. Depois disso, a maior parte do trabalho foi tornar o resultado legível. Mapas e gráficos que pareciam claros precisaram de duas ou três rodadas até que alguém de fora conseguisse ler sem explicação. O que eu faria diferente: testar a leitura do painel com alguém de fora da squad mais cedo, e olhar os casos extremos (como Luís Correia) antes de colocá-los em destaque.</p>
 <h2 id="retrospectiva-e4-releitura-dos-gatilhos-dos-adrs-41">Retrospectiva E4 — releitura dos gatilhos dos ADRs (#41) —</h2>
 <p>Releitura dos gatilhos de revisão de cada ADR no fim da E4: o que disparou e o que foi feito.</p>
 <table>
@@ -2200,7 +2200,7 @@ do agregado mensal, o que encolhia a população da UF e deslocaria o P95 do ETL
 cruza todo município com todo mês. Um teste dbt confere que o total da métrica bate com a fato em
 todos os grãos, e o <code>make test-dbt</code> prova que ele falha quando uma linha diverge. Lista e regras de
 uso em <code>docs/METRICAS.md</code>; a decisão (mart dbt em vez de MetricFlow) está no ADR-005 revisado.</p>
-<h2 id="e4-lgpd-e-privilegio-minimo-47-joao-pedro-3011-a-0112">E4 — LGPD e privilégio mínimo (#47, João Pedro) — 30/11 a 01/12</h2>
+<h2 id="e4-lgpd-e-privilegio-minimo-47-joao-pedro">E4 — LGPD e privilégio mínimo (#47, João Pedro)</h2>
 <p><strong>O que foi medido.</strong> Carregamos o SNGPC 2020 completo (68,3 milhões de linhas) e medimos os grupos
 com k &lt; 5. Município, mês, idade e sexo já deixam 86,2% das dispensações de
 antimicrobianos dos municípios com menos de 5 mil habitantes em grupos pequenos; com o CID, 46.283
@@ -2236,7 +2236,7 @@ código e dos testes foi feita com apoio de IA (<code>AI-USAGE.md</code>), e por
 vez de confiar no primeiro resultado. O que eu faria diferente: definir os papéis na E1, junto do esquema. Até a
 E4 tudo rodava como superusuário, e cada camada nova (dbt, lakehouse, CDC) criou mais uma cópia do dado
 sensível que só agora foi inventariada.</p>
-<h2 id="e4-painel-unificado-agregados-de-performance-e-camada-semantica-43-ruan-2311-a-0212">E4 — painel unificado, agregados de performance e camada semântica (#43, Ruan) — 23/11 a 02/12</h2>
+<h2 id="e4-painel-unificado-agregados-de-performance-e-camada-semantica-43-ruan">E4 — painel unificado, agregados de performance e camada semântica (#43, Ruan)</h2>
 <p><strong>O que foi medido.</strong> Na base completa do SNGPC 2020 (<code>68.264.756</code> dispensações), medimos o tempo
 antes e depois das views agregadas (<code>make benchmark-painel</code>): a mediana das consultas críticas do
 painel caiu de <code>524.159 ms</code> (<code>524,2 s</code>, máximo <code>571.972 ms</code>) para <code>277 ms</code> (<code>0,28 s</code>, máximo <code>949 ms</code>) —
@@ -2279,7 +2279,7 @@ consumido desde o início o contrato fechado da camada semântica (#41) nem comb
 estrutural do <code>app.py</code>, o que gerou retrabalho tanto na integração das abas quanto na troca de fonte
 para a <code>mrt_metricas</code>. O teste <code>test-consumo-duplo</code> fecha essa ponta mantendo painel e camada
 semântica travados na mesma verdade.</p>
-<h2 id="e4-catalogo-linhagem-e-dicionario-de-dados-46-paola-0112-a-0212">E4 — Catálogo, linhagem e dicionário de dados (#46, Paola) — 01/12 a 02/12</h2>
+<h2 id="e4-catalogo-linhagem-e-dicionario-de-dados-46-paola">E4 — Catálogo, linhagem e dicionário de dados (#46, Paola)</h2>
 <p><strong>O que entrou.</strong> Dicionário de dados completo de todas as bases e camadas em <code>docs/dicionario/</code> (SNGPC/OLTP, IBGE população 6579 e faixa etária 9514, DATASUS CID-10, indicadores socioeconômicos da issue 2, Star Schema SQL com SCD2, views materializadas <code>sql/16–18</code>, estruturas LGPD <code>sql/19–20</code>, marts do dbt, <code>mrt_metricas</code>, Delta Lake e CDC), descrições completas em todos os <code>schema.yml</code> e <code>sources.yml</code> do dbt, declaração das três <code>exposures</code> (<code>painel_streamlit</code>, <code>painel_github_pages</code> e <code>etl_reverso_vigilancia</code> em <code>dbt/models/exposures.yml</code>), linhagem de ponta a ponta com diagrama Mermaid e exemplo trabalhado em <code>docs/LINHAGEM.md</code>, geração reproduzível do catálogo estático (<code>make catalogo</code> → <code>docs/catalogo/index.html</code> com evidência em <code>docs/evidencias/catalogo_dbt.txt</code>) e publicação automática via <code>.github/workflows/pages.yml</code>.</p>
 <p><strong>O que surpreendeu.</strong>
 - Inspecionando <code>src/dashboard/queries.py</code> linha a linha para declarar as <code>exposures</code>, apareceu uma bifurcação real da arquitetura: embora o plano original previsse um caminho único pela camada semântica, o painel Streamlit lê na prática as cinco views materializadas <code>agg_*</code> (<code>sql/16–18</code>, ou suas versões com supressão $k \ge 5$ em <code>painel.agg_*</code>) para sustentar a 1ª carga em 0,28 s, além de consultar <code>fct_socioeconomico_*</code> com fallback nas tabelas <code>ibge_*</code>, enquanto o <code>mrt_metricas</code> abastece o GitHub Pages e o ETL reverso. Declarar as views SQL e LGPD como <code>sources</code> no dbt permitiu que o grafo do catálogo mostrasse o fluxo real sem esconder nenhum elo.
