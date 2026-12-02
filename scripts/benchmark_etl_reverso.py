@@ -27,7 +27,7 @@ def main():
     periodo = int(sys.argv[1])
     url = os.environ["FARMADATA_DATABASE_URL"]
     with psycopg.connect(url) as conn:
-        migration = Path(__file__).resolve().parents[1] / "sql" / "21_etl_reverso.sql"
+        migration = Path(__file__).resolve().parents[1] / "sql" / "19_etl_reverso.sql"
         conn.execute(migration.read_text(encoding="utf-8-sig"), prepare=False)
         conn.commit()
         push, nullo, bytes_csv, total = [], [], 0, 0

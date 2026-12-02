@@ -16,7 +16,7 @@ def main() -> int:
         raise SystemExit("uso: python scripts/test_etl_reverso.py AAAAMM")
     periodo = int(sys.argv[1])
     url = os.environ["FARMADATA_DATABASE_URL"]
-    migration = Path(__file__).resolve().parents[1] / "sql" / "21_etl_reverso.sql"
+    migration = Path(__file__).resolve().parents[1] / "sql" / "19_etl_reverso.sql"
     with psycopg.connect(url) as conn:
         # Deixa o DDL instalado, mas reverte todos os dados criados/modificados pelo autoteste.
         conn.execute(migration.read_text(encoding="utf-8-sig"), prepare=False)
