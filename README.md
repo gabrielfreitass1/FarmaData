@@ -48,7 +48,10 @@
 * [Orquestração (Airflow): retry, backfill e evidências](docs/orchestration/README.md)
 * [Bases Públicas Complementares](docs/BASES_PUBLICAS.md)
 * [Correlação Socioeconômica (PIB, renda e escolaridade)](docs/CORRELACOES.md)
+* [Dicionário de Dados Geral (todas as bases, OLTP, agregados e marts)](docs/dicionario/README.md)
 * [Dicionário de dados: indicadores socioeconômicos do IBGE](docs/dicionario/IBGE_SOCIOECONOMICO.md)
+* [Linhagem Ponta a Ponta e Exemplo Trabalhado](docs/LINHAGEM.md)
+* [Catálogo Interativo do dbt (`dbt docs`)](https://gabrielfreitass1.github.io/FarmaData/catalogo/) ([arquivo local](docs/catalogo/index.html))
 * [Consultas Analíticas](docs/QUERIES.md)
 * [LGPD: inventário, reidentificação, retenção e controle de acesso](docs/LGPD.md)
 * [Declaração de Uso de IA](AI-USAGE.md)
@@ -154,6 +157,20 @@ Para o painel usar o papel restrito, defina a senha com `make lgpd-senha-painel`
 
 ```env
 DATABASE_URL_RESTRITO=postgresql://painel_publico:<senha>@farmadata_db:5432/farmadata
+```
+
+### Catálogo, linhagem e dicionário de dados
+
+Todas as bases públicas, tabelas OLTP, views materializadas, estruturas LGPD, modelos dbt e `exposures` estão documentados com origem, tipo, unidade e nulos esperados:
+
+* **Dicionário de dados completo:** [`docs/dicionario/README.md`](docs/dicionario/README.md)
+* **Linhagem ponta a ponta + exemplo trabalhado (card da Aba 2 até URLs da Anvisa e do IBGE):** [`docs/LINHAGEM.md`](docs/LINHAGEM.md)
+* **Catálogo interativo (`dbt docs`):** [`docs/catalogo/index.html`](docs/catalogo/index.html) (publicado no GitHub Pages em `/catalogo/`)
+
+Para regenerar o catálogo estático e validar 100% das descrições em banco temporário isolado (zero dados pessoais):
+
+```bash
+make catalogo
 ```
 
 ### Camada analítica (Delta Lake + Parquet)

@@ -1,4 +1,4 @@
-.PHONY: up down logs ps psql carga reset carga-sngpc carga-incremental test-idempotencia test-idempotencia-dimensoes simular-atraso reprocessar-janela lakehouse lakehouse-export lakehouse-compact lakehouse-validate lakehouse-bench modelo-dimensional test-scd2 otimizar-performance benchmark-performance checar-freshness test-dbt test-freshness test-freshness-airflow airflow-up airflow-demo airflow-down airflow-backfill airflow-falha airflow-sem-falha test-qualidade dashboard benchmark-painel carga-socioeconomico correlacao agregados-painel malhas lgpd-acesso lgpd-senha-painel lgpd-reidentificacao lgpd-descarte test-lgpd test-lgpd-acesso test-lgpd-descarte test-consumo-duplo
+.PHONY: up down logs ps psql carga reset carga-sngpc carga-incremental test-idempotencia test-idempotencia-dimensoes simular-atraso reprocessar-janela lakehouse lakehouse-export lakehouse-compact lakehouse-validate lakehouse-bench modelo-dimensional test-scd2 otimizar-performance benchmark-performance checar-freshness test-dbt catalogo test-freshness test-freshness-airflow airflow-up airflow-demo airflow-down airflow-backfill airflow-falha airflow-sem-falha test-qualidade dashboard benchmark-painel carga-socioeconomico correlacao agregados-painel malhas lgpd-acesso lgpd-senha-painel lgpd-reidentificacao lgpd-descarte test-lgpd test-lgpd-acesso test-lgpd-descarte test-consumo-duplo
 
 # Sobe o banco + roda a carga (build implícito, detached)
 up:
@@ -122,6 +122,10 @@ checar-freshness:
 # Pipeline dbt em banco temporário: build, linhagem e fato incremental (gera docs/evidencias/dbt.txt)
 test-dbt:
 	bash ./test_dbt.sh
+
+# Catálogo estático do dbt (dbt docs generate --static -> docs/catalogo/index.html + validação 100%)
+catalogo:
+	bash ./scripts/gerar_catalogo_dbt.sh
 
 # Prova do atraso induzido (gera docs/evidencias/freshness.txt)
 test-freshness:

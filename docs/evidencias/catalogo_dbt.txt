@@ -1,0 +1,35 @@
+=== Geração e validação do catálogo dbt — 2026-12-01T20:36:56-0300 ===
+ Container farmadata_db Running 
+ Container farmadata_db Waiting 
+ Container farmadata_db Healthy 
+NOTICE:  database "farmadata_catalogo_tmp" does not exist, skipping
+[1] Aplicando esquemas SQL (sql/01 a sql/20) em banco temporário vazio (zero dados pessoais)
+NOTICE:  policy "propria_permissao" for relation "lgpd.analista_uf_permissao" does not exist, skipping
+NOTICE:  policy "analista_so_sua_uf" for relation "venda_medicamento" does not exist, skipping
+NOTICE:  policy "analista_so_sua_uf" for relation "fato_venda_medicamento" does not exist, skipping
+NOTICE:  policy "painel_todas_as_linhas" for relation "venda_medicamento" does not exist, skipping
+NOTICE:  policy "painel_todas_as_linhas" for relation "fato_venda_medicamento" does not exist, skipping
+- installed: 1.12.7
+- postgres: 1.11.0 - Up to date!
+
+[2] Materializando modelos dbt (staging, intermediate e marts) para introspecção de tipos
+Done. PASS=31 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=31
+
+[3] Executando dbt docs generate --static
+
+Concurrency: 4 threads (target='dev')
+
+Building catalog
+Catalog written to /w/target/catalog.json
+
+[4] Validando cobertura de descrições e exposures (manifest.json + catalog.json)
+Modelos dbt documentados: 31 (218 colunas)
+Sources dbt documentados: 30 (171 colunas)
+Exposures declaradas:     3 (etl_reverso_vigilancia, painel_github_pages, painel_streamlit)
+  - etl_reverso_vigilancia [application]: 2 dependências
+  - painel_github_pages [dashboard]: 7 dependências
+  - painel_streamlit [dashboard]: 25 dependências
+✓ 100% dos modelos, sources, colunas e exposures estão descritos e catalogados sem erros.
+
+[5] Artefato exportado: docs/catalogo/index.html (2860616 bytes)
+=== RESULTADO: catálogo dbt estático gerado e 100% documentado ✓ ===

@@ -1,0 +1,65 @@
+name: Publicar Documentação e Catálogo no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'dbt/**'
+      - 'mkdocs.yml'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar MkDocs Material
+        run: pip install --quiet "mkdocs-material>=9.5,<10"
+
+      - name: Verificar catálogo estático do dbt (docs/catalogo/index.html)
+        run: |
+          test -s docs/catalogo/index.html
+          grep -q "painel_streamlit" docs/catalogo/index.html
+          grep -q "painel_github_pages" docs/catalogo/index.html
+          grep -q "etl_reverso_vigilancia" docs/catalogo/index.html
+
+      # Ponto de extensão para a Issue #44: páginas estáticas colocadas em docs/ (ex.: docs/painel/)
+      # são empacotadas automaticamente pelo mkdocs build abaixo.
+      - name: Compilar site MkDocs + Catálogo dbt
+        run: mkdocs build
+
+  deploy:
+    needs: build
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar MkDocs Material
+        run: pip install --quiet "mkdocs-material>=9.5,<10"
+
+      - name: Publicar na branch gh-pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          mkdocs gh-deploy --force
