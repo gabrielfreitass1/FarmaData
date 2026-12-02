@@ -1,0 +1,2064 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentação técnica do FarmaData — venda de medicamentos controlados e antimicrobianos (SNGPC/Anvisa)">
+      
+      
+        <meta name="author" content="Equipe de desenvolvimento">
+      
+      
+      
+        <link rel="prev" href="../SNGPC_E_OLTP/">
+      
+      
+        <link rel="next" href="../DATASUS_CID10/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Dicionário: IBGE População e Demografia - FarmaData</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#dicionario-de-dados-ibge-populacao-faixa-etaria-malhas-e-inmet" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href="../.." title="FarmaData" class="md-header__button md-logo" aria-label="FarmaData" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            FarmaData
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Dicionário: IBGE População e Demografia
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Abas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Início
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../adr/ADR-001/" class="md-tabs__link">
+          
+  
+  
+  ADR
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../entregas/E1/" class="md-tabs__link">
+          
+  
+  
+  Entregas
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../diario/DIARIO_DE_BORDO/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Diario de Bordo
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../BASES_PUBLICAS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Bases de Dados
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../CORRELACOES/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Correlação Socioeconômica
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Catálogo, Linhagem e Dicionário
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../CAMADA_ANALITICA/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Camada Analítica
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../METRICAS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Métricas
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../MODELO_DIMENSIONAL/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Modelo Dimensional
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../QUALIDADE_DADOS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Qualidade dos Dados
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../LGPD/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  LGPD e Controle de Acesso
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../performance/RELATORIO_PERFORMANCE/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Otimização de Performance
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../orchestration/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Orquestração
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../QUERIES/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Consultas
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../ARQUITETURA/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Arquitetura
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="FarmaData" class="md-nav__button md-logo" aria-label="FarmaData" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    FarmaData
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ADR
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-001/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-001 — Modelagem do Sistema de Origem FarmaData
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-002/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-002 — Mecanismo de Ingestão e Formato de Armazenamento Aberto (Issue #9)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-003/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0003 — Realocar eventos atrasados para o período da dispensação com rastreabilidade por arquivo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-004/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-004 — Modelo Dimensional e Dimensão de Variação Lenta (SCD)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-005/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-005 — Disponibilização: camada semântica, painel e ETL reverso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entregas
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Entregas
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../entregas/E1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 1 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../entregas/E2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 2 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../entregas/E3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 3 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../diario/DIARIO_DE_BORDO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diario de Bordo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../BASES_PUBLICAS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bases de Dados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CORRELACOES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Correlação Socioeconômica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo, Linhagem e Dicionário
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Catálogo, Linhagem e Dicionário
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visão Geral do Dicionário
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SNGPC_E_OLTP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: SNGPC e OLTP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: IBGE População e Demografia
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: IBGE População e Demografia
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-fontes-publicas-e-scripts-de-carga" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Fontes públicas e scripts de carga
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-tabelas-no-postgresql-schema-public" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Tabelas no PostgreSQL (schema public)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Tabelas no PostgreSQL (schema public)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ibge_populacao_municipio-sql08_ibge_populacao_municipiosql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ibge_populacao_municipio (sql/08_ibge_populacao_municipio.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ibge_populacao_faixa_etaria_municipio-sql10_ibge_populacao_faixa_etaria_municipiosql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ibge_populacao_faixa_etaria_municipio (sql/10_ibge_populacao_faixa_etaria_municipio.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#clima_mensal_uf-sql09_clima_mensal_ufsql-legado-sem-uso-desde-a-e4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clima_mensal_uf (sql/09_clima_mensal_uf.sql) — Legado sem uso desde a E4
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-arquivos-cartograficos-versionados-datageo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Arquivos cartográficos versionados (data/geo/)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DATASUS_CID10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: DATASUS CID-10
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../IBGE_SOCIOECONOMICO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: IBGE socioeconômico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DIMENSIONAL_AGREGADOS_E_LGPD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: Dimensional, Agregados, LGPD, Lakehouse e CDC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DBT_E_MARTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: Modelos dbt e Camada Semântica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LINHAGEM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linhagem Ponta a Ponta e Exemplo Trabalhado
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalogo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo Interativo (dbt docs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CAMADA_ANALITICA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Camada Analítica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../METRICAS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Métricas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../MODELO_DIMENSIONAL/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modelo Dimensional
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../QUALIDADE_DADOS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qualidade dos Dados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LGPD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LGPD e Controle de Acesso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance/RELATORIO_PERFORMANCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Otimização de Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../orchestration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orquestração
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../QUERIES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Consultas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ARQUITETURA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-fontes-publicas-e-scripts-de-carga" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Fontes públicas e scripts de carga
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-tabelas-no-postgresql-schema-public" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Tabelas no PostgreSQL (schema public)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Tabelas no PostgreSQL (schema public)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ibge_populacao_municipio-sql08_ibge_populacao_municipiosql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ibge_populacao_municipio (sql/08_ibge_populacao_municipio.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ibge_populacao_faixa_etaria_municipio-sql10_ibge_populacao_faixa_etaria_municipiosql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ibge_populacao_faixa_etaria_municipio (sql/10_ibge_populacao_faixa_etaria_municipio.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#clima_mensal_uf-sql09_clima_mensal_ufsql-legado-sem-uso-desde-a-e4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clima_mensal_uf (sql/09_clima_mensal_uf.sql) — Legado sem uso desde a E4
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-arquivos-cartograficos-versionados-datageo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Arquivos cartográficos versionados (data/geo/)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="dicionario-de-dados-ibge-populacao-faixa-etaria-malhas-e-inmet">Dicionário de Dados — IBGE População, Faixa Etária, Malhas e INMET</h1>
+<p>Documentação das bases demográficas e cartográficas do <strong>IBGE</strong> usadas para normalização per capita, pirâmide etária e mapas coropléticos (<code>sql/08</code>, <code>sql/10</code>, <code>data/geo/</code>), bem como da base histórica climática do <strong>INMET</strong> (<code>sql/09</code>, mantida como legado sem uso analítico desde a E4).</p>
+<blockquote>
+<p>Os indicadores socioeconômicos do IBGE (PIB municipal 5938, renda domiciliar 10295 e escolaridade 10061) estão documentados em <a href="../IBGE_SOCIOECONOMICO/">IBGE_SOCIOECONOMICO.md</a>.</p>
+</blockquote>
+<hr />
+<h2 id="1-fontes-publicas-e-scripts-de-carga">1. Fontes públicas e scripts de carga</h2>
+<table>
+<thead>
+<tr>
+<th>Base</th>
+<th>Tabela / Endpoint</th>
+<th>URL exata consumida</th>
+<th>Script</th>
+<th>Destino</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cadastro oficial de municípios</td>
+<td>API Localidades v1</td>
+<td><code>https://servicodados.ibge.gov.br/api/v1/localidades/municipios</code></td>
+<td><code>scripts/carregar_ibge_populacao.js</code></td>
+<td><code>public.municipio.codigo_ibge</code></td>
+</tr>
+<tr>
+<td>Estimativas de População</td>
+<td>SIDRA <strong>6579</strong>, variável <strong>9324</strong></td>
+<td><code>https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/{ANO}/variaveis/9324?localidades=N6[all]</code></td>
+<td><code>scripts/carregar_ibge_populacao.js</code></td>
+<td><code>public.ibge_populacao_municipio</code></td>
+</tr>
+<tr>
+<td>População residente por idade</td>
+<td>SIDRA <strong>9514</strong> (Censo 2022), variável <strong>93</strong>, classif. <strong>287</strong></td>
+<td><code>https://servicodados.ibge.gov.br/api/v3/agregados/9514/periodos/2022/variaveis/93?localidades=N6[all]&amp;classificacao=287[{id_faixa}]</code></td>
+<td><code>scripts/carregar_ibge_faixa_etaria.js</code></td>
+<td><code>public.ibge_populacao_faixa_etaria_municipio</code></td>
+</tr>
+<tr>
+<td>Malhas territoriais do Brasil</td>
+<td>API Malhas v3 (GeoJSON)</td>
+<td><code>https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?formato=application/vnd.geo+json&amp;qualidade=minima&amp;intrarregiao=UF</code> (e <code>=municipio</code>)</td>
+<td><code>scripts/baixar_malhas_ibge.py</code></td>
+<td><code>data/geo/br_uf.geojson</code>, <code>data/geo/br_municipios.geojson</code></td>
+</tr>
+<tr>
+<td>Dados meteorológicos históricos <em>(legado)</em></td>
+<td>INMET — ZIP anual por estação</td>
+<td><code>https://portal.inmet.gov.br/uploads/dadoshistoricos/{ANO}.zip</code></td>
+<td><code>scripts/carregar_inmet.js</code></td>
+<td><code>public.clima_mensal_uf</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Regra de casamento territorial (<code>codigo_ibge</code>):</strong> <code>carregar_ibge_populacao.js</code> remove acentos, converte para maiúsculas e casa <code>(nome_municipio, sigla_uf)</code> do SNGPC contra a API oficial de localidades do IBGE. Na carga completa de 2020, <strong>5.040 de 5.088 municípios com venda (99,1%)</strong> receberam <code>codigo_ibge</code>; os 48 restantes (grafia divergente na origem da Anvisa) ficam com <code>codigo_ibge IS NULL</code> e sem linhas nas tabelas <code>ibge_*</code>.</li>
+</ul>
+<hr />
+<h2 id="2-tabelas-no-postgresql-schema-public">2. Tabelas no PostgreSQL (<code>schema public</code>)</h2>
+<h3 id="ibge_populacao_municipio-sql08_ibge_populacao_municipiosql"><code>ibge_populacao_municipio</code> (<code>sql/08_ibge_populacao_municipio.sql</code>)</h3>
+<p>Grão: município × ano (5.040 municípios casados em 2020). PK: <code>(id_municipio, ano)</code>; FK: <code>id_municipio</code> → <code>municipio(id_municipio)</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_municipio</code></td>
+<td><code>INT</code></td>
+<td>Identificador interno do município (FK <code>municipio.id_municipio</code>)</td>
+<td>Casamento por <code>municipio.codigo_ibge</code> em <code>carregar_ibge_populacao.js</code></td>
+<td>identificador</td>
+<td>Não (0% na tabela; os 48 municípios sem <code>codigo_ibge</code> não geram linha, resultando em ~0,9% de nulos em <code>LEFT JOIN</code>)</td>
+</tr>
+<tr>
+<td><code>ano</code></td>
+<td><code>INT</code></td>
+<td>Ano de referência da estimativa populacional (<code>CHECK BETWEEN 2000 AND 2100</code>)</td>
+<td>Parâmetro <code>ANO_RECORTE</code> consultado no SIDRA 6579</td>
+<td>ano</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>populacao</code></td>
+<td><code>INT</code></td>
+<td>População residente estimada pelo IBGE (<code>CHECK &gt;= 0</code>), denominador oficial das métricas por 1.000 e por 100.000 habitantes</td>
+<td>SIDRA tabela 6579, variável 9324</td>
+<td>habitantes</td>
+<td>Não (0%)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ibge_populacao_faixa_etaria_municipio-sql10_ibge_populacao_faixa_etaria_municipiosql"><code>ibge_populacao_faixa_etaria_municipio</code> (<code>sql/10_ibge_populacao_faixa_etaria_municipio.sql</code>)</h3>
+<p>Grão: município × ano × faixa etária quinquenal (21 faixas por município no Censo 2022). PK: <code>(id_municipio, ano, faixa_etaria)</code>; FK: <code>id_municipio</code> → <code>municipio(id_municipio)</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_municipio</code></td>
+<td><code>INT</code></td>
+<td>Identificador interno do município (FK <code>municipio.id_municipio</code>)</td>
+<td>Casamento por <code>municipio.codigo_ibge</code> em <code>carregar_ibge_faixa_etaria.js</code></td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>ano</code></td>
+<td><code>INT</code></td>
+<td>Ano do Censo Demográfico de referência (fixo <code>2022</code>, <code>CHECK BETWEEN 2000 AND 2100</code>)</td>
+<td>SIDRA tabela 9514, período <code>2022</code></td>
+<td>ano</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>faixa_etaria</code></td>
+<td><code>TEXT</code></td>
+<td>Rótulo oficial da faixa etária quinquenal do IBGE (<code>0 a 4 anos</code>, <code>5 a 9 anos</code>, …, <code>95 a 99 anos</code>, <code>100 anos ou mais</code>)</td>
+<td>SIDRA tabela 9514, classificação 287</td>
+<td>faixa de anos</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>populacao</code></td>
+<td><code>INT</code></td>
+<td>População residente do município naquela faixa etária (<code>CHECK &gt;= 0</code>)</td>
+<td>SIDRA tabela 9514, variável 93</td>
+<td>habitantes</td>
+<td>Não (0% na tabela; faixas suprimidas pelo IBGE com <code>'X'</code> ou <code>'..'</code> por sigilo estatístico em municípios muito pequenos são omitidas pelo loader)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="clima_mensal_uf-sql09_clima_mensal_ufsql-legado-sem-uso-desde-a-e4"><code>clima_mensal_uf</code> (<code>sql/09_clima_mensal_uf.sql</code>) — <em>Legado sem uso desde a E4</em></h3>
+<p>Grão: UF × mês (<code>id_periodo</code>). PK: <code>(sigla_uf, id_periodo)</code>.</p>
+<blockquote>
+<p><strong>Status na E4:</strong> Retirada do painel e dos modelos analíticos do dbt após a medição comprovar que a correlação temperatura × antimicrobianos em 2020 refutava a hipótese sazonal (<a href="../../CORRELACOES/">CORRELACOES.md</a>). Permanece no banco e no staging <code>stg_clima_mensal_uf</code> apenas para manter a reprodutibilidade histórica das entregas E2/E3.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sigla_uf</code></td>
+<td><code>CHAR(2)</code></td>
+<td>Sigla da UF lida do cabeçalho dos CSVs das estações meteorológicas</td>
+<td>Cabeçalho <code>UF:</code> dos CSVs no ZIP anual do INMET</td>
+<td>código UF</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>id_periodo</code></td>
+<td><code>INT</code></td>
+<td>Mês de medição no formato <code>AAAAMM</code>, FK <code>periodo(id_periodo)</code></td>
+<td>Coluna de data das medições horárias agregada ao mês (<code>carregar_inmet.js</code>)</td>
+<td>AAAAMM</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>temp_media_c</code></td>
+<td><code>NUMERIC(5,2)</code></td>
+<td>Temperatura média simples entre as médias mensais das estações da UF com leitura válida</td>
+<td>Coluna de temperatura do bulbo seco (INMET)</td>
+<td>°C</td>
+<td>Sim (raro; ocorre apenas se nenhuma estação da UF teve leitura válida de temperatura no mês)</td>
+</tr>
+<tr>
+<td><code>precipitacao_media_mm</code></td>
+<td><code>NUMERIC(10,2)</code></td>
+<td>Precipitação acumulada mensal média entre as estações da UF</td>
+<td>Coluna de precipitação total horária somada no mês (INMET)</td>
+<td>mm</td>
+<td>Sim (raro; se nenhuma estação reportou chuva válida no mês)</td>
+</tr>
+<tr>
+<td><code>qtd_estacoes</code></td>
+<td><code>SMALLINT</code></td>
+<td>Número de estações automáticas da UF que entraram no cálculo do mês (<code>CHECK &gt;= 0</code>)</td>
+<td>Contagem de arquivos válidos por UF/mês em <code>carregar_inmet.js</code></td>
+<td>estações</td>
+<td>Não (0%)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-arquivos-cartograficos-versionados-datageo">3. Arquivos cartográficos versionados (<code>data/geo/</code>)</h2>
+<p>Carregados por <code>scripts/baixar_malhas_ibge.py</code> (<code>make malhas</code>) e lidos por <code>src/dashboard/queries.py</code> (<code>carregar_malha_geojson</code>), que ajusta em memória a orientação dos anéis externos (RFC 7946 anti-horário → horário esperado pelo Plotly).</p>
+<table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Coluna / Propriedade</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/geo/br_uf.geojson</code></td>
+<td><code>properties.codarea</code> + <code>geometry</code></td>
+<td><code>string</code> (2 dígitos) + <code>Polygon</code>/<code>MultiPolygon</code></td>
+<td>Código IBGE e polígono de cada uma das 27 UFs (casado com <code>unidade_federativa.codigo_ibge</code>)</td>
+<td>API Malhas v3 (<code>intrarregiao=UF</code>)</td>
+<td>código IBGE / graus WGS84</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>data/geo/br_municipios.geojson</code></td>
+<td><code>properties.codarea</code> + <code>geometry</code></td>
+<td><code>string</code> (7 dígitos) + <code>Polygon</code>/<code>MultiPolygon</code></td>
+<td>Código IBGE e polígono de cada um dos 5.570 municípios (casado com <code>municipio.codigo_ibge</code>)</td>
+<td>API Malhas v3 (<code>intrarregiao=municipio</code>)</td>
+<td>código IBGE / graus WGS84</td>
+<td>Não (0%)</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

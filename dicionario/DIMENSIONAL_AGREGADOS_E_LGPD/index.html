@@ -1,0 +1,3202 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentação técnica do FarmaData — venda de medicamentos controlados e antimicrobianos (SNGPC/Anvisa)">
+      
+      
+        <meta name="author" content="Equipe de desenvolvimento">
+      
+      
+      
+        <link rel="prev" href="../IBGE_SOCIOECONOMICO/">
+      
+      
+        <link rel="next" href="../DBT_E_MARTS/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Dicionário: Dimensional, Agregados, LGPD, Lakehouse e CDC - FarmaData</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#dicionario-de-dados-dimensional-sql-agregados-lgpd-lakehouse-e-cdc" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href="../.." title="FarmaData" class="md-header__button md-logo" aria-label="FarmaData" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            FarmaData
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Dicionário: Dimensional, Agregados, LGPD, Lakehouse e CDC
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Abas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Início
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../adr/ADR-001/" class="md-tabs__link">
+          
+  
+  
+  ADR
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../entregas/E1/" class="md-tabs__link">
+          
+  
+  
+  Entregas
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../diario/DIARIO_DE_BORDO/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Diario de Bordo
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../BASES_PUBLICAS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Bases de Dados
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../CORRELACOES/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Correlação Socioeconômica
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Catálogo, Linhagem e Dicionário
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../CAMADA_ANALITICA/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Camada Analítica
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../METRICAS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Métricas
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../MODELO_DIMENSIONAL/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Modelo Dimensional
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../QUALIDADE_DADOS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Qualidade dos Dados
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../LGPD/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  LGPD e Controle de Acesso
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../performance/RELATORIO_PERFORMANCE/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Otimização de Performance
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../orchestration/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Orquestração
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../QUERIES/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Consultas
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../ARQUITETURA/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Arquitetura
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="FarmaData" class="md-nav__button md-logo" aria-label="FarmaData" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    FarmaData
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ADR
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-001/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-001 — Modelagem do Sistema de Origem FarmaData
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-002/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-002 — Mecanismo de Ingestão e Formato de Armazenamento Aberto (Issue #9)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-003/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0003 — Realocar eventos atrasados para o período da dispensação com rastreabilidade por arquivo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-004/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-004 — Modelo Dimensional e Dimensão de Variação Lenta (SCD)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-005/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-005 — Disponibilização: camada semântica, painel e ETL reverso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entregas
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Entregas
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../entregas/E1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 1 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../entregas/E2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 2 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../entregas/E3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 3 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../diario/DIARIO_DE_BORDO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diario de Bordo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../BASES_PUBLICAS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bases de Dados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CORRELACOES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Correlação Socioeconômica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo, Linhagem e Dicionário
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Catálogo, Linhagem e Dicionário
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visão Geral do Dicionário
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SNGPC_E_OLTP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: SNGPC e OLTP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../IBGE_POPULACAO_E_DEMOGRAFIA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: IBGE População e Demografia
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DATASUS_CID10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: DATASUS CID-10
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../IBGE_SOCIOECONOMICO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: IBGE socioeconômico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: Dimensional, Agregados, LGPD, Lakehouse e CDC
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: Dimensional, Agregados, LGPD, Lakehouse e CDC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-modelo-dimensional-em-postgresql-sql11-e-sql12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Modelo Dimensional em PostgreSQL (sql/11 e sql/12)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Modelo Dimensional em PostgreSQL (sql/11 e sql/12)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#publicdim_municipio-scd-tipo-2-sql11_dimensional_dim_municipio_scdsql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        public.dim_municipio — SCD Tipo 2 (sql/11_dimensional_dim_municipio_scd.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#views-de-dimensoes-conformadas-sql11_dimensional_dim_municipio_scdsql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Views de dimensões conformadas (sql/11_dimensional_dim_municipio_scd.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#publicfato_venda_medicamento-sql12_dimensional_fato_vendasql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        public.fato_venda_medicamento (sql/12_dimensional_fato_venda.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-views-materializadas-pre-agregadas-do-painel-sql16-a-sql18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Views Materializadas Pré-Agregadas do Painel (sql/16 a sql/18)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Views Materializadas Pré-Agregadas do Painel (sql/16 a sql/18)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#agg_antimicrobiano_uf_faixa_sexo-sql16_agregado_perfil_etariosql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agg_antimicrobiano_uf_faixa_sexo (sql/16_agregado_perfil_etario.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agg_portaria344_municipio_classe-sql17_agregado_portaria_344sql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agg_portaria344_municipio_classe (sql/17_agregado_portaria_344.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agg_venda_mensal_municipio-sql18_agregados_painel_consumosql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agg_venda_mensal_municipio (sql/18_agregados_painel_consumo.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agg_principio_ativo_uf-sql18_agregados_painel_consumosql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agg_principio_ativo_uf (sql/18_agregados_painel_consumo.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agg_cid10_uf-sql18_agregados_painel_consumosql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agg_cid10_uf (sql/18_agregados_painel_consumo.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-governanca-lgpd-views-suprimidas-painel-e-retencao-lgpd-sql19-e-sql20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Governança LGPD: Views Suprimidas (painel.*) e Retenção (lgpd.*) (sql/19 e sql/20)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Governança LGPD: Views Suprimidas (painel.*) e Retenção (lgpd.*) (sql/19 e sql/20)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#views-com-security_barrier-e-supressao-k-ge-5-schema-painel-sql19_lgpd_acessosql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Views com security_barrier e supressão $k \ge 5$ (schema painel, sql/19_lgpd_acesso.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tabelas-de-controle-de-acesso-e-retencao-schema-lgpd-sql19-e-sql20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tabelas de controle de acesso e retenção (schema lgpd, sql/19 e sql/20)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-camada-analitica-aberta-delta-lake-parquet-scriptslakehouseexportar_deltapy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Camada Analítica Aberta: Delta Lake / Parquet (scripts/lakehouse/exportar_delta.py)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-evento-de-cdc-debezium-kafka-farmadatapublicvenda_medicamento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Evento de CDC: Debezium + Kafka (farmadata.public.venda_medicamento)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DBT_E_MARTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: Modelos dbt e Camada Semântica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LINHAGEM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linhagem Ponta a Ponta e Exemplo Trabalhado
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalogo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo Interativo (dbt docs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CAMADA_ANALITICA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Camada Analítica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../METRICAS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Métricas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../MODELO_DIMENSIONAL/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modelo Dimensional
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../QUALIDADE_DADOS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qualidade dos Dados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LGPD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LGPD e Controle de Acesso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance/RELATORIO_PERFORMANCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Otimização de Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../orchestration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orquestração
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../QUERIES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Consultas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ARQUITETURA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-modelo-dimensional-em-postgresql-sql11-e-sql12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Modelo Dimensional em PostgreSQL (sql/11 e sql/12)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Modelo Dimensional em PostgreSQL (sql/11 e sql/12)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#publicdim_municipio-scd-tipo-2-sql11_dimensional_dim_municipio_scdsql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        public.dim_municipio — SCD Tipo 2 (sql/11_dimensional_dim_municipio_scd.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#views-de-dimensoes-conformadas-sql11_dimensional_dim_municipio_scdsql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Views de dimensões conformadas (sql/11_dimensional_dim_municipio_scd.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#publicfato_venda_medicamento-sql12_dimensional_fato_vendasql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        public.fato_venda_medicamento (sql/12_dimensional_fato_venda.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-views-materializadas-pre-agregadas-do-painel-sql16-a-sql18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Views Materializadas Pré-Agregadas do Painel (sql/16 a sql/18)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Views Materializadas Pré-Agregadas do Painel (sql/16 a sql/18)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#agg_antimicrobiano_uf_faixa_sexo-sql16_agregado_perfil_etariosql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agg_antimicrobiano_uf_faixa_sexo (sql/16_agregado_perfil_etario.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agg_portaria344_municipio_classe-sql17_agregado_portaria_344sql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agg_portaria344_municipio_classe (sql/17_agregado_portaria_344.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agg_venda_mensal_municipio-sql18_agregados_painel_consumosql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agg_venda_mensal_municipio (sql/18_agregados_painel_consumo.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agg_principio_ativo_uf-sql18_agregados_painel_consumosql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agg_principio_ativo_uf (sql/18_agregados_painel_consumo.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agg_cid10_uf-sql18_agregados_painel_consumosql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agg_cid10_uf (sql/18_agregados_painel_consumo.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-governanca-lgpd-views-suprimidas-painel-e-retencao-lgpd-sql19-e-sql20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Governança LGPD: Views Suprimidas (painel.*) e Retenção (lgpd.*) (sql/19 e sql/20)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Governança LGPD: Views Suprimidas (painel.*) e Retenção (lgpd.*) (sql/19 e sql/20)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#views-com-security_barrier-e-supressao-k-ge-5-schema-painel-sql19_lgpd_acessosql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Views com security_barrier e supressão $k \ge 5$ (schema painel, sql/19_lgpd_acesso.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tabelas-de-controle-de-acesso-e-retencao-schema-lgpd-sql19-e-sql20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tabelas de controle de acesso e retenção (schema lgpd, sql/19 e sql/20)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-camada-analitica-aberta-delta-lake-parquet-scriptslakehouseexportar_deltapy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Camada Analítica Aberta: Delta Lake / Parquet (scripts/lakehouse/exportar_delta.py)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-evento-de-cdc-debezium-kafka-farmadatapublicvenda_medicamento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Evento de CDC: Debezium + Kafka (farmadata.public.venda_medicamento)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="dicionario-de-dados-dimensional-sql-agregados-lgpd-lakehouse-e-cdc">Dicionário de Dados — Dimensional SQL, Agregados, LGPD, Lakehouse e CDC</h1>
+<p>Documentação das camadas derivadas fora do dbt: <strong>Star Schema SQL com SCD Tipo 2</strong> (<code>sql/11–12</code>), <strong>views materializadas pré-agregadas do painel</strong> (<code>sql/16–18</code>), <strong>estruturas de controle de acesso e retenção LGPD</strong> (<code>sql/19–20</code>), <strong>tabela analítica aberta Delta Lake/Parquet</strong> (<code>scripts/lakehouse/</code>) e <strong>eventos de CDC Debezium/Kafka</strong> (<code>scripts/cdc/</code>).</p>
+<hr />
+<h2 id="1-modelo-dimensional-em-postgresql-sql11-e-sql12">1. Modelo Dimensional em PostgreSQL (<code>sql/11</code> e <code>sql/12</code>)</h2>
+<h3 id="publicdim_municipio-scd-tipo-2-sql11_dimensional_dim_municipio_scdsql"><code>public.dim_municipio</code> — SCD Tipo 2 (<code>sql/11_dimensional_dim_municipio_scd.sql</code>)</h3>
+<p>Grão: 1 linha por versão histórica de município. PK: <code>sk_municipio</code>; UNIQUE parcial: <code>(id_municipio) WHERE is_current</code>. Populada por <code>aplicar_scd2_municipio()</code> (<code>make modelo-dimensional</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sk_municipio</code></td>
+<td><code>CHAR(32)</code></td>
+<td>Surrogate key MD5 determinística <code>sk_hash('municipio', id_municipio &#124;&#124; '&#124;' &#124;&#124; valid_from)</code></td>
+<td><code>aplicar_scd2_municipio()</code> em <code>sql/11</code></td>
+<td>hash MD5</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>id_municipio</code></td>
+<td><code>INT</code></td>
+<td>Chave natural do município, FK <code>municipio(id_municipio)</code></td>
+<td><code>public.municipio.id_municipio</code></td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>nome_municipio</code></td>
+<td><code>VARCHAR(150)</code></td>
+<td>Nome do município vigente durante a janela <code>[valid_from, valid_to)</code></td>
+<td><code>public.municipio.nome_municipio</code></td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>sigla_uf</code></td>
+<td><code>CHAR(2)</code></td>
+<td>Sigla da UF vigente na versão</td>
+<td><code>public.municipio.sigla_uf</code></td>
+<td>código UF</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>regiao</code></td>
+<td><code>VARCHAR(20)</code></td>
+<td>Macrorregião geográfica vigente na versão</td>
+<td><code>public.unidade_federativa.regiao</code></td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>codigo_ibge</code></td>
+<td><code>INT</code></td>
+<td>Código IBGE de 7 dígitos vigente na versão</td>
+<td><code>public.municipio.codigo_ibge</code></td>
+<td>código IBGE</td>
+<td>Sim (~0,9%: 48 municípios sem casamento)</td>
+</tr>
+<tr>
+<td><code>valid_from</code></td>
+<td><code>DATE</code></td>
+<td>Início inclusivo de vigência da versão (<code>1900-01-01</code> para a versão inicial)</td>
+<td><code>aplicar_scd2_municipio()</code></td>
+<td>data ISO</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>valid_to</code></td>
+<td><code>DATE</code></td>
+<td>Fim exclusivo de vigência da versão; <code>NULL</code> indica versão ativa</td>
+<td><code>aplicar_scd2_municipio()</code></td>
+<td>data ISO</td>
+<td>Sim (100% nas versões ativas <code>is_current = TRUE</code>; não nulo apenas em versões encerradas)</td>
+</tr>
+<tr>
+<td><code>is_current</code></td>
+<td><code>BOOLEAN</code></td>
+<td><code>TRUE</code> para a versão corrente do município e <code>FALSE</code> para versões históricas fechadas</td>
+<td><code>aplicar_scd2_municipio()</code></td>
+<td>booleano</td>
+<td>Não (0%)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="views-de-dimensoes-conformadas-sql11_dimensional_dim_municipio_scdsql">Views de dimensões conformadas (<code>sql/11_dimensional_dim_municipio_scd.sql</code>)</h3>
+<p>Exibem todas as colunas das respectivas tabelas de domínio em <code>public</code> acrescidas da surrogate key determinística MD5:</p>
+<table>
+<thead>
+<tr>
+<th>View (<code>public</code>)</th>
+<th>Coluna adicionada / projetada</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dim_tempo</code></td>
+<td><code>sk_tempo</code> (+ 8 colunas de <code>periodo</code>)</td>
+<td><code>CHAR(32)</code></td>
+<td>Surrogate key persistida em <code>periodo</code> e atributos mensais (<code>id_periodo</code>, <code>ano</code>, <code>mes</code>, <code>nome_mes</code>, <code>trimestre</code>, <code>semestre</code>, <code>data_inicio</code>, <code>data_fim</code>)</td>
+<td><code>public.periodo</code></td>
+<td>hash MD5 / calendário</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>dim_medicamento</code></td>
+<td><code>sk_medicamento</code> (+ 3 colunas de <code>medicamento</code>)</td>
+<td><code>CHAR(32)</code></td>
+<td>Surrogate key persistida em <code>medicamento</code> + <code>id_medicamento</code>, <code>principio_ativo</code>, <code>descricao_apresentacao</code></td>
+<td><code>public.medicamento</code></td>
+<td>hash MD5 / —</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>dim_conselho</code></td>
+<td><code>sk_conselho</code> (+ 3 colunas de <code>conselho_profissional</code>)</td>
+<td><code>TEXT</code></td>
+<td><code>sk_hash('conselho', id_conselho)</code> + <code>id_conselho</code>, <code>sigla</code>, <code>descricao</code></td>
+<td><code>public.conselho_profissional</code></td>
+<td>hash MD5 / —</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>dim_tipo_receituario</code></td>
+<td><code>sk_tipo_receituario</code> (+ 3 colunas de <code>tipo_receituario</code>)</td>
+<td><code>TEXT</code></td>
+<td><code>sk_hash('tipo_receituario', id_tipo_receituario)</code> + <code>id_tipo_receituario</code>, <code>codigo</code>, <code>descricao</code></td>
+<td><code>public.tipo_receituario</code></td>
+<td>hash MD5 / —</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>dim_unidade_medida</code></td>
+<td><code>sk_unidade_medida</code> (+ 2 colunas de <code>unidade_medida</code>)</td>
+<td><code>TEXT</code></td>
+<td><code>sk_hash('unidade_medida', id_unidade_medida)</code> + <code>id_unidade_medida</code>, <code>descricao</code></td>
+<td><code>public.unidade_medida</code></td>
+<td>hash MD5 / —</td>
+<td>Não (0%)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="publicfato_venda_medicamento-sql12_dimensional_fato_vendasql"><code>public.fato_venda_medicamento</code> (<code>sql/12_dimensional_fato_venda.sql</code>)</h3>
+<p>Grão: 1 linha por dispensação (mesmo grão de <code>venda_medicamento</code>: 68.264.756 linhas em 2020), resolvida para a versão de <code>dim_municipio</code> vigente na <code>data_venda</code>. PK: <code>id_venda</code>. Construída por <code>carregar_fato_venda_medicamento()</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_venda</code></td>
+<td><code>BIGINT</code></td>
+<td>Chave primária herdada da transação OLTP</td>
+<td><code>venda_medicamento.id_venda</code></td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>sk_tempo</code></td>
+<td><code>CHAR(32)</code></td>
+<td>Surrogate key para <code>dim_tempo</code> (<code>sk_hash('tempo', id_periodo)</code>)</td>
+<td><code>venda_medicamento.id_periodo</code></td>
+<td>hash MD5</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>sk_municipio</code></td>
+<td><code>CHAR(32)</code></td>
+<td>Surrogate key da versão SCD2 vigente na <code>data_venda</code>, FK <code>dim_municipio(sk_municipio)</code></td>
+<td>Join temporal <code>data_venda &gt;= valid_from AND data_venda &lt; COALESCE(valid_to, 'infinity')</code></td>
+<td>hash MD5</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>sk_medicamento</code></td>
+<td><code>CHAR(32)</code></td>
+<td>Surrogate key para <code>dim_medicamento</code> (<code>sk_hash('medicamento', id_medicamento)</code>)</td>
+<td><code>venda_medicamento.id_medicamento</code></td>
+<td>hash MD5</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>sk_conselho</code></td>
+<td><code>CHAR(32)</code></td>
+<td>Surrogate key para <code>dim_conselho</code></td>
+<td><code>venda_medicamento.id_conselho</code></td>
+<td>hash MD5</td>
+<td>Sim (100% na carga padrão)</td>
+</tr>
+<tr>
+<td><code>sk_tipo_receituario</code></td>
+<td><code>CHAR(32)</code></td>
+<td>Surrogate key para <code>dim_tipo_receituario</code></td>
+<td><code>venda_medicamento.id_tipo_receituario</code></td>
+<td>hash MD5</td>
+<td>Sim (100% na carga padrão)</td>
+</tr>
+<tr>
+<td><code>sk_unidade_medida</code></td>
+<td><code>CHAR(32)</code></td>
+<td>Surrogate key para <code>dim_unidade_medida</code></td>
+<td><code>venda_medicamento.id_unidade_medida</code></td>
+<td>hash MD5</td>
+<td>Sim (100% na carga padrão)</td>
+</tr>
+<tr>
+<td><code>id_periodo</code></td>
+<td><code>INT</code></td>
+<td>Chave natural do período mensal (<code>AAAAMM</code>)</td>
+<td><code>venda_medicamento.id_periodo</code></td>
+<td>AAAAMM</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>id_municipio</code></td>
+<td><code>INT</code></td>
+<td>Chave natural do município</td>
+<td><code>venda_medicamento.id_municipio</code></td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>id_medicamento</code></td>
+<td><code>BIGINT</code></td>
+<td>Chave natural do medicamento</td>
+<td><code>venda_medicamento.id_medicamento</code></td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>id_conselho</code></td>
+<td><code>SMALLINT</code></td>
+<td>Chave natural do conselho profissional</td>
+<td><code>venda_medicamento.id_conselho</code></td>
+<td>identificador</td>
+<td>Sim (100% na carga padrão)</td>
+</tr>
+<tr>
+<td><code>id_tipo_receituario</code></td>
+<td><code>SMALLINT</code></td>
+<td>Chave natural do tipo de receituário</td>
+<td><code>venda_medicamento.id_tipo_receituario</code></td>
+<td>identificador</td>
+<td>Sim (100% na carga padrão)</td>
+</tr>
+<tr>
+<td><code>id_unidade_medida</code></td>
+<td><code>SMALLINT</code></td>
+<td>Chave natural da unidade de medida</td>
+<td><code>venda_medicamento.id_unidade_medida</code></td>
+<td>identificador</td>
+<td>Sim (100% na carga padrão)</td>
+</tr>
+<tr>
+<td><code>data_venda</code></td>
+<td><code>DATE</code></td>
+<td>Primeiro dia do mês da dispensação</td>
+<td><code>venda_medicamento.data_venda</code></td>
+<td>data ISO</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>quantidade_vendida</code></td>
+<td><code>NUMERIC(10,3)</code></td>
+<td>Medida aditiva de quantidade comercial dispensada</td>
+<td><code>venda_medicamento.quantidade_vendida</code></td>
+<td>embalagens / unidades</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>codigo_cid10</code></td>
+<td><code>VARCHAR(10)</code></td>
+<td>Código CID-10 em antimicrobianos (anulado após 180 dias pelo descarte LGPD)</td>
+<td><code>venda_medicamento.codigo_cid10</code></td>
+<td>código CID-10</td>
+<td>Sim (~99,5%)</td>
+</tr>
+<tr>
+<td><code>sexo_paciente</code></td>
+<td><code>CHAR(1)</code></td>
+<td>Sexo do paciente em antimicrobianos (anulado após 180 dias pelo descarte LGPD)</td>
+<td><code>venda_medicamento.sexo_paciente</code></td>
+<td>código (<code>M</code>/<code>F</code>)</td>
+<td>Sim (~25% nos antimicrobianos; 100% na Portaria 344)</td>
+</tr>
+<tr>
+<td><code>idade_paciente</code></td>
+<td><code>SMALLINT</code></td>
+<td>Idade do paciente em anos em antimicrobianos (anulada após 180 dias pelo descarte LGPD)</td>
+<td><code>venda_medicamento.idade_paciente</code></td>
+<td>anos</td>
+<td>Sim (~25,2% nos antimicrobianos; 100% na Portaria 344)</td>
+</tr>
+<tr>
+<td><code>id_unidade_idade</code></td>
+<td><code>SMALLINT</code></td>
+<td>Chave natural da unidade de idade</td>
+<td><code>venda_medicamento.id_unidade_idade</code></td>
+<td>identificador</td>
+<td>Sim (100% na carga padrão)</td>
+</tr>
+<tr>
+<td><code>eh_antimicrobiano</code></td>
+<td><code>BOOLEAN</code></td>
+<td>Indica dispensação de antimicrobiano (<code>TRUE</code>) vs. Portaria 344 (<code>FALSE</code>)</td>
+<td><code>venda_medicamento.eh_antimicrobiano</code></td>
+<td>booleano</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>numero_notificacao</code></td>
+<td><code>VARCHAR(30)</code></td>
+<td>Número de notificação (apenas demo CDC)</td>
+<td><code>venda_medicamento.numero_notificacao</code></td>
+<td>—</td>
+<td>Sim (100% na carga em lote)</td>
+</tr>
+<tr>
+<td><code>arquivo_origem</code></td>
+<td><code>VARCHAR(80)</code></td>
+<td>CSV mensal de origem no SNGPC</td>
+<td><code>venda_medicamento.arquivo_origem</code></td>
+<td>nome de arquivo</td>
+<td>Não na carga em lote (0%)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-views-materializadas-pre-agregadas-do-painel-sql16-a-sql18">2. Views Materializadas Pré-Agregadas do Painel (<code>sql/16</code> a <code>sql/18</code>)</h2>
+<p>Criadas com <code>WITH NO DATA</code> no <code>initdb</code> e populadas por <code>make agregados-painel</code> (chamado ao fim de <code>make modelo-dimensional</code>) para reduzir a 1ª carga do painel de 524 s para <strong>0,28 s</strong> (ADR-005).</p>
+<blockquote>
+<p>As views <code>agg_antimicrobiano_uf_faixa_sexo</code> (<code>sql/16</code>) e <code>agg_portaria344_municipio_classe</code> (<code>sql/17</code>) também estão detalhadas em <a href="../IBGE_SOCIOECONOMICO/">IBGE_SOCIOECONOMICO.md</a>.</p>
+</blockquote>
+<h3 id="agg_antimicrobiano_uf_faixa_sexo-sql16_agregado_perfil_etariosql"><code>agg_antimicrobiano_uf_faixa_sexo</code> (<code>sql/16_agregado_perfil_etario.sql</code>)</h3>
+<p>Grão: UF × faixa etária × sexo (~540 linhas). Lida na Aba 5 do painel.</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sigla_uf</code></td>
+<td><code>CHAR(2)</code></td>
+<td>UF do município da venda</td>
+<td><code>dim_municipio.sigla_uf</code></td>
+<td>código UF</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>faixa</code></td>
+<td><code>TEXT</code></td>
+<td>Faixa etária decenal (<code>0-4</code>, <code>5-14</code>, <code>15-19</code>, <code>20-29</code>, <code>30-39</code>, <code>40-49</code>, <code>50-59</code>, <code>60-69</code>, <code>70-79</code>, <code>80+</code>; idades $&gt; 110$ excluídas)</td>
+<td><code>fato_venda_medicamento.idade_paciente</code></td>
+<td>faixa de anos</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>sexo</code></td>
+<td><code>CHAR(1)</code></td>
+<td>Sexo do paciente (<code>'F'</code> ou <code>'M'</code>)</td>
+<td><code>fato_venda_medicamento.sexo_paciente</code></td>
+<td>código (<code>F</code>/<code>M</code>)</td>
+<td>Sim (raro; quando idade foi informada sem sexo)</td>
+</tr>
+<tr>
+<td><code>vendas</code></td>
+<td><code>BIGINT</code></td>
+<td>Total de dispensações de antimicrobianos nos municípios cobertos pelo Censo 2022</td>
+<td><code>COUNT(*)</code> em <code>fato_venda_medicamento</code> (<code>eh_antimicrobiano = TRUE</code>)</td>
+<td>dispensações</td>
+<td>Não (0%)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="agg_portaria344_municipio_classe-sql17_agregado_portaria_344sql"><code>agg_portaria344_municipio_classe</code> (<code>sql/17_agregado_portaria_344.sql</code>)</h3>
+<p>Grão: município × classe terapêutica (38.507 linhas em 2020). Lida na Aba 3 do painel.</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_municipio</code></td>
+<td><code>INT</code></td>
+<td>Município da dispensação</td>
+<td><code>fato_venda_medicamento.id_municipio</code></td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>classe</code></td>
+<td><code>TEXT</code></td>
+<td>Uma das 8 classes da Portaria 344 (<code>Calmantes e indutores do sono</code>, <code>Antidepressivos</code>, <code>Anticonvulsivantes e estabilizadores do humor</code>, <code>Antipsicóticos</code>, <code>Opioides</code>, <code>Emagrecedores e estimulantes</code>, <code>Remédios para demência</code>, <code>Outros controlados</code>)</td>
+<td>Expressão regular (<code>~*</code>) sobre <code>medicamento.principio_ativo</code></td>
+<td>classe terapêutica</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>vendas</code></td>
+<td><code>BIGINT</code></td>
+<td>Dispensações de controlados (<code>NOT eh_antimicrobiano</code>) na classe e município</td>
+<td><code>COUNT(*)</code> em <code>fato_venda_medicamento</code></td>
+<td>dispensações</td>
+<td>Não (0%)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="agg_venda_mensal_municipio-sql18_agregados_painel_consumosql"><code>agg_venda_mensal_municipio</code> (<code>sql/18_agregados_painel_consumo.sql</code>)</h3>
+<p>Grão: município × período mensal (~59,5 mil linhas em 2020). Lida nas Abas 1, 2, 3 e 4 do painel.</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_municipio</code></td>
+<td><code>INT</code></td>
+<td>Identificador do município</td>
+<td><code>dim_municipio.id_municipio</code></td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>nome_municipio</code></td>
+<td><code>VARCHAR(150)</code></td>
+<td>Nome do município vigente</td>
+<td><code>dim_municipio.nome_municipio</code></td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>sigla_uf</code></td>
+<td><code>CHAR(2)</code></td>
+<td>Sigla da UF</td>
+<td><code>dim_municipio.sigla_uf</code></td>
+<td>código UF</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>regiao</code></td>
+<td><code>VARCHAR(20)</code></td>
+<td>Macrorregião geográfica</td>
+<td><code>dim_municipio.regiao</code></td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>id_periodo</code></td>
+<td><code>INT</code></td>
+<td>Mês de competência (<code>AAAAMM</code>)</td>
+<td><code>fato_venda_medicamento.id_periodo</code></td>
+<td>AAAAMM</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>ano</code></td>
+<td><code>INT</code></td>
+<td>Ano extraído de <code>id_periodo / 100</code></td>
+<td><code>fato_venda_medicamento.id_periodo</code></td>
+<td>ano</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>mes</code></td>
+<td><code>INT</code></td>
+<td>Mês (<code>1</code> a <code>12</code>) extraído de <code>id_periodo % 100</code></td>
+<td><code>fato_venda_medicamento.id_periodo</code></td>
+<td>mês</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>dispensacoes</code></td>
+<td><code>BIGINT</code></td>
+<td>Total de dispensações no município e mês</td>
+<td><code>COUNT(*)</code> em <code>fato_venda_medicamento</code></td>
+<td>dispensações</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>antimicrobianos</code></td>
+<td><code>BIGINT</code></td>
+<td>Dispensações de antimicrobianos no município e mês</td>
+<td><code>COUNT(*) FILTER (WHERE eh_antimicrobiano)</code></td>
+<td>dispensações</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>portaria_344</code></td>
+<td><code>BIGINT</code></td>
+<td>Dispensações de controlados (<code>dispensacoes - antimicrobianos</code>)</td>
+<td>Cálculo em <code>sql/18</code></td>
+<td>dispensações</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>embalagens</code></td>
+<td><code>NUMERIC(18,2)</code></td>
+<td>Soma total de <code>quantidade_vendida</code></td>
+<td><code>COALESCE(SUM(quantidade_vendida), 0)</code></td>
+<td>embalagens / unidades</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>embalagens_antimicrobianos</code></td>
+<td><code>NUMERIC(18,2)</code></td>
+<td>Soma de <code>quantidade_vendida</code> para antimicrobianos</td>
+<td><code>SUM(quantidade_vendida) FILTER (WHERE eh_antimicrobiano)</code></td>
+<td>embalagens / unidades</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>embalagens_portaria_344</code></td>
+<td><code>NUMERIC(18,2)</code></td>
+<td>Soma de <code>quantidade_vendida</code> para Portaria 344</td>
+<td><code>SUM(quantidade_vendida) FILTER (WHERE NOT eh_antimicrobiano)</code></td>
+<td>embalagens / unidades</td>
+<td>Não (0%)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="agg_principio_ativo_uf-sql18_agregados_painel_consumosql"><code>agg_principio_ativo_uf</code> (<code>sql/18_agregados_painel_consumo.sql</code>)</h3>
+<p>Grão: UF × ano × princípio ativo × classe (<code>eh_antimicrobiano</code>). Lida na Aba 4 do painel.</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sigla_uf</code></td>
+<td><code>CHAR(2)</code></td>
+<td>Sigla da UF</td>
+<td><code>dim_municipio.sigla_uf</code></td>
+<td>código UF</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>regiao</code></td>
+<td><code>VARCHAR(20)</code></td>
+<td>Macrorregião geográfica</td>
+<td><code>dim_municipio.regiao</code></td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>ano</code></td>
+<td><code>INT</code></td>
+<td>Ano da venda (<code>id_periodo / 100</code>)</td>
+<td><code>fato_venda_medicamento.id_periodo</code></td>
+<td>ano</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>principio_ativo</code></td>
+<td><code>TEXT</code></td>
+<td>Substância ativa dispensada</td>
+<td><code>dim_medicamento.principio_ativo</code></td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>eh_antimicrobiano</code></td>
+<td><code>BOOLEAN</code></td>
+<td><code>TRUE</code> para antimicrobiano e <code>FALSE</code> para Portaria 344</td>
+<td><code>fato_venda_medicamento.eh_antimicrobiano</code></td>
+<td>booleano</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>dispensacoes</code></td>
+<td><code>BIGINT</code></td>
+<td>Total de dispensações do princípio ativo na UF e ano</td>
+<td><code>COUNT(*)</code> agregado em <code>sql/18</code></td>
+<td>dispensações</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>embalagens</code></td>
+<td><code>NUMERIC(18,2)</code></td>
+<td>Soma de <code>quantidade_vendida</code> do princípio ativo na UF e ano</td>
+<td><code>SUM(quantidade_vendida)</code> agregado em <code>sql/18</code></td>
+<td>embalagens / unidades</td>
+<td>Não (0%)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="agg_cid10_uf-sql18_agregados_painel_consumosql"><code>agg_cid10_uf</code> (<code>sql/18_agregados_painel_consumo.sql</code>)</h3>
+<p>Grão: UF × ano × código CID-10 (apenas antimicrobianos). Lida na Aba 6 do painel.</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sigla_uf</code></td>
+<td><code>CHAR(2)</code></td>
+<td>Sigla da UF</td>
+<td><code>dim_municipio.sigla_uf</code></td>
+<td>código UF</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>regiao</code></td>
+<td><code>VARCHAR(20)</code></td>
+<td>Macrorregião geográfica</td>
+<td><code>dim_municipio.regiao</code></td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>ano</code></td>
+<td><code>INT</code></td>
+<td>Ano da dispensação</td>
+<td><code>fato_venda_medicamento.id_periodo</code></td>
+<td>ano</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>cid_codigo</code></td>
+<td><code>TEXT</code></td>
+<td>Código CID-10 ou literal <code>'SEM_CID'</code> quando ausente na receita</td>
+<td><code>COALESCE(cid10.codigo, 'SEM_CID')</code></td>
+<td>código CID-10</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>cid_descricao</code></td>
+<td><code>TEXT</code></td>
+<td>Descrição clínica ou <code>'Não informado / Receita de controle geral'</code></td>
+<td><code>COALESCE(cid10.descricao, ...)</code></td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>dispensacoes</code></td>
+<td><code>BIGINT</code></td>
+<td>Dispensações de antimicrobianos para o diagnóstico na UF/ano</td>
+<td><code>COUNT(*)</code> em <code>fato_venda_medicamento</code> (<code>eh_antimicrobiano</code>)</td>
+<td>dispensações</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>volume_dispensado</code></td>
+<td><code>NUMERIC(18,2)</code></td>
+<td>Soma de <code>quantidade_vendida</code> para o diagnóstico na UF/ano</td>
+<td><code>SUM(quantidade_vendida)</code></td>
+<td>embalagens / unidades</td>
+<td>Não (0%)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-governanca-lgpd-views-suprimidas-painel-e-retencao-lgpd-sql19-e-sql20">3. Governança LGPD: Views Suprimidas (<code>painel.*</code>) e Retenção (<code>lgpd.*</code>) (<code>sql/19</code> e <code>sql/20</code>)</h2>
+<h3 id="views-com-security_barrier-e-supressao-k-ge-5-schema-painel-sql19_lgpd_acessosql">Views com <code>security_barrier</code> e supressão $k \ge 5$ (<code>schema painel</code>, <code>sql/19_lgpd_acesso.sql</code>)</h3>
+<p>Possuem exatamente as <strong>mesmas colunas e tipos</strong> das respectivas views materializadas em <code>public</code>, filtrando células com contagem $&lt; 5$ (supressão primária) e também a menor célula seguinte quando a soma das suprimidas na partição fica entre 1 e 4 (supressão complementar, impedindo reconstrução por subtração):
+- <code>painel.agg_antimicrobiano_uf_faixa_sexo</code> (partição de supressão: <code>sigla_uf</code>)
+- <code>painel.agg_cid10_uf</code> (partição de supressão: <code>sigla_uf, ano</code>)
+- <code>painel.agg_portaria344_municipio_classe</code> (partição de supressão: <code>id_municipio</code>)
+- <code>painel.agg_principio_ativo_uf</code> (partição de supressão: <code>sigla_uf, ano, eh_antimicrobiano</code>)</p>
+<h3 id="tabelas-de-controle-de-acesso-e-retencao-schema-lgpd-sql19-e-sql20">Tabelas de controle de acesso e retenção (<code>schema lgpd</code>, <code>sql/19</code> e <code>sql/20</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Tabela</th>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lgpd.analista_uf_permissao</code></td>
+<td><code>login</code></td>
+<td><code>NAME</code></td>
+<td>Role PostgreSQL do analista estadual (PK composta)</td>
+<td><code>lgpd.conceder_analista_uf()</code></td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>lgpd.analista_uf_permissao</code></td>
+<td><code>sigla_uf</code></td>
+<td><code>CHAR(2)</code></td>
+<td>UF autorizada na política de RLS (PK composta, FK <code>unidade_federativa</code>)</td>
+<td><code>lgpd.conceder_analista_uf()</code></td>
+<td>código UF</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>lgpd.analista_uf_permissao</code></td>
+<td><code>concedido_em</code></td>
+<td><code>TIMESTAMPTZ</code></td>
+<td>Data/hora da concessão</td>
+<td><code>now()</code></td>
+<td>timestamp UTC</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>lgpd.analista_uf_permissao</code></td>
+<td><code>concedido_por</code></td>
+<td><code>NAME</code></td>
+<td>Usuário administrador que concedeu o acesso</td>
+<td><code>current_user</code></td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>lgpd.politica_retencao</code></td>
+<td><code>conjunto</code></td>
+<td><code>TEXT</code></td>
+<td>Identificador do ativo (<code>microdado</code>, <code>csv_bruto</code>, <code>lakehouse</code>) — PK</td>
+<td><code>sql/20_lgpd_retencao.sql</code></td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>lgpd.politica_retencao</code></td>
+<td><code>prazo_dias</code></td>
+<td><code>INT</code></td>
+<td>Prazo máximo de guarda (<code>180</code>, <code>30</code> e <code>180</code> dias)</td>
+<td><code>sql/20_lgpd_retencao.sql</code></td>
+<td>dias</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>lgpd.politica_retencao</code></td>
+<td><code>conta_de</code></td>
+<td><code>TEXT</code></td>
+<td>Marco inicial da contagem de prazo</td>
+<td><code>sql/20_lgpd_retencao.sql</code></td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>lgpd.politica_retencao</code></td>
+<td><code>descarte</code></td>
+<td><code>TEXT</code></td>
+<td>Ação técnica executada ao vencer o prazo</td>
+<td><code>sql/20_lgpd_retencao.sql</code></td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>lgpd.descarte_log</code></td>
+<td><code>id</code></td>
+<td><code>BIGSERIAL</code></td>
+<td>Identificador sequencial do evento de descarte (PK)</td>
+<td><code>lgpd.descartar_vencidos()</code></td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>lgpd.descarte_log</code></td>
+<td><code>executado_em</code></td>
+<td><code>TIMESTAMPTZ</code></td>
+<td>Momento da execução do descarte</td>
+<td><code>now()</code></td>
+<td>timestamp UTC</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>lgpd.descarte_log</code></td>
+<td><code>executado_por</code></td>
+<td><code>NAME</code></td>
+<td>Papel que executou a rotina</td>
+<td><code>current_user</code></td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>lgpd.descarte_log</code></td>
+<td><code>arquivo</code></td>
+<td><code>TEXT</code></td>
+<td>Nome do CSV cujos campos sensíveis foram anulados</td>
+<td><code>carga_arquivo.arquivo</code></td>
+<td>nome de arquivo</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>lgpd.descarte_log</code></td>
+<td><code>carregado_em</code></td>
+<td><code>TIMESTAMPTZ</code></td>
+<td>Data original da carga do arquivo</td>
+<td><code>carga_arquivo.carregado_em</code></td>
+<td>timestamp UTC</td>
+<td>Sim (opcional)</td>
+</tr>
+<tr>
+<td><code>lgpd.descarte_log</code></td>
+<td><code>linhas_venda</code></td>
+<td><code>BIGINT</code></td>
+<td>Linhas cujos atributos sensíveis foram anulados em <code>public.venda_medicamento</code></td>
+<td><code>ROW_COUNT</code> em <code>lgpd.descartar_vencidos()</code></td>
+<td>linhas</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>lgpd.descarte_log</code></td>
+<td><code>linhas_fato</code></td>
+<td><code>BIGINT</code></td>
+<td>Linhas cujos atributos sensíveis foram anulados em <code>public.fato_venda_medicamento</code></td>
+<td><code>ROW_COUNT</code> em <code>lgpd.descartar_vencidos()</code></td>
+<td>linhas</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>lgpd.descarte_log</code></td>
+<td><code>linhas_dbt</code></td>
+<td><code>BIGINT</code></td>
+<td>Linhas cujos atributos sensíveis foram anulados em <code>dbt_marts.fct_venda_medicamento</code></td>
+<td><code>ROW_COUNT</code> em <code>lgpd.descartar_vencidos()</code></td>
+<td>linhas</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>lgpd.historico_perfil</code></td>
+<td><code>arquivo</code></td>
+<td><code>TEXT</code></td>
+<td>Nome do CSV mensal descartado (PK composta)</td>
+<td><code>carga_arquivo.arquivo</code></td>
+<td>nome de arquivo</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>lgpd.historico_perfil</code></td>
+<td><code>sigla_uf</code></td>
+<td><code>CHAR(2)</code></td>
+<td>UF agregada antes da anonimização (PK composta)</td>
+<td><code>municipio.sigla_uf</code></td>
+<td>código UF</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>lgpd.historico_perfil</code></td>
+<td><code>faixa</code></td>
+<td><code>TEXT</code></td>
+<td>Faixa etária decenal calculada por <code>lgpd.faixa_etaria()</code> (PK composta)</td>
+<td><code>venda_medicamento.idade_paciente</code></td>
+<td>faixa de anos</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>lgpd.historico_perfil</code></td>
+<td><code>sexo</code></td>
+<td><code>CHAR(1)</code></td>
+<td>Sexo do paciente (<code>'F'</code>/<code>'M'</code>, PK composta)</td>
+<td><code>venda_medicamento.sexo_paciente</code></td>
+<td>código (<code>F</code>/<code>M</code>)</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>lgpd.historico_perfil</code></td>
+<td><code>dispensacoes</code></td>
+<td><code>BIGINT</code></td>
+<td>Total de dispensações preservado com $k \ge 5$ e supressão complementar (<code>CHECK &gt;= 5</code>)</td>
+<td><code>lgpd.descartar_vencidos()</code></td>
+<td>dispensações</td>
+<td>Não (0%)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-camada-analitica-aberta-delta-lake-parquet-scriptslakehouseexportar_deltapy">4. Camada Analítica Aberta: Delta Lake / Parquet (<code>scripts/lakehouse/exportar_delta.py</code>)</h2>
+<p>Caminho: <code>data/lakehouse/delta/venda_medicamento/</code> (<code>_delta_log/</code> + arquivos Parquet comprimidos com ZSTD nível 3, particionados por <code>ano</code> e <code>mes</code> e ordenados internamente por <code>sigla_uf, id_medicamento</code>). Consultada via DuckDB (<code>delta_scan</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Coluna Arrow / Parquet</th>
+<th>Tipo PyArrow</th>
+<th>Descrição</th>
+<th>Origem (<code>SQL_MES</code>)</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_venda</code></td>
+<td><code>int64</code></td>
+<td>Identificador da dispensação</td>
+<td><code>venda_medicamento.id_venda</code></td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>data_venda</code></td>
+<td><code>date32</code></td>
+<td>Primeiro dia do mês da venda</td>
+<td><code>venda_medicamento.data_venda</code></td>
+<td>data ISO</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>ano</code></td>
+<td><code>int32</code></td>
+<td>Ano da venda (coluna de partição Delta)</td>
+<td><code>periodo.ano</code></td>
+<td>ano</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>mes</code></td>
+<td><code>int32</code></td>
+<td>Mês da venda de 1 a 12 (coluna de partição Delta)</td>
+<td><code>periodo.mes</code></td>
+<td>mês</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>trimestre</code></td>
+<td><code>int32</code></td>
+<td>Trimestre civil (1 a 4)</td>
+<td><code>periodo.trimestre</code></td>
+<td>trimestre</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>id_municipio</code></td>
+<td><code>int32</code></td>
+<td>Identificador do município</td>
+<td><code>venda_medicamento.id_municipio</code></td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>nome_municipio</code></td>
+<td><code>string</code></td>
+<td>Nome do município desnormalizado</td>
+<td><code>municipio.nome_municipio</code></td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>sigla_uf</code></td>
+<td><code>string</code></td>
+<td>Sigla da UF (1ª chave de ordenação interna dos row groups)</td>
+<td><code>municipio.sigla_uf</code></td>
+<td>código UF</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>regiao</code></td>
+<td><code>string</code></td>
+<td>Macrorregião geográfica</td>
+<td><code>unidade_federativa.regiao</code></td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>id_medicamento</code></td>
+<td><code>int64</code></td>
+<td>Identificador do medicamento (2ª chave de ordenação interna)</td>
+<td><code>venda_medicamento.id_medicamento</code></td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>principio_ativo</code></td>
+<td><code>string</code></td>
+<td>Princípio ativo desnormalizado</td>
+<td><code>medicamento.principio_ativo</code></td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>tipo_receituario</code></td>
+<td><code>string</code></td>
+<td>Descrição do tipo de receituário</td>
+<td><code>tipo_receituario.descricao</code> (<code>LEFT JOIN</code>)</td>
+<td>—</td>
+<td>Sim (100% na carga padrão)</td>
+</tr>
+<tr>
+<td><code>quantidade_vendida</code></td>
+<td><code>float64</code></td>
+<td>Quantidade comercial dispensada</td>
+<td><code>venda_medicamento.quantidade_vendida::float8</code></td>
+<td>embalagens / unidades</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>unidade_medida</code></td>
+<td><code>string</code></td>
+<td>Descrição da unidade comercial</td>
+<td><code>unidade_medida.descricao</code> (<code>LEFT JOIN</code>)</td>
+<td>—</td>
+<td>Sim (100% na carga padrão)</td>
+</tr>
+<tr>
+<td><code>codigo_cid10</code></td>
+<td><code>string</code></td>
+<td>Código CID-10 informado em antimicrobianos</td>
+<td><code>venda_medicamento.codigo_cid10</code></td>
+<td>código CID-10</td>
+<td>Sim (~99,5%)</td>
+</tr>
+<tr>
+<td><code>sexo_paciente</code></td>
+<td><code>string</code></td>
+<td>Sexo do paciente (<code>M</code>/<code>F</code>)</td>
+<td><code>venda_medicamento.sexo_paciente</code></td>
+<td>código (<code>M</code>/<code>F</code>)</td>
+<td>Sim (~25% nos antimicrobianos; 100% na Portaria 344)</td>
+</tr>
+<tr>
+<td><code>idade_paciente</code></td>
+<td><code>int16</code></td>
+<td>Idade do paciente em anos</td>
+<td><code>venda_medicamento.idade_paciente</code></td>
+<td>anos</td>
+<td>Sim (~25,2% nos antimicrobianos; 100% na Portaria 344)</td>
+</tr>
+<tr>
+<td><code>unidade_idade</code></td>
+<td><code>string</code></td>
+<td>Descrição da unidade de idade</td>
+<td><code>unidade_idade.descricao</code> (<code>LEFT JOIN</code>)</td>
+<td>—</td>
+<td>Sim (100% na carga padrão)</td>
+</tr>
+<tr>
+<td><code>eh_antimicrobiano</code></td>
+<td><code>bool</code></td>
+<td>Indicador de antimicrobiano</td>
+<td><code>venda_medicamento.eh_antimicrobiano</code></td>
+<td>booleano</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>arquivo_origem</code></td>
+<td><code>string</code></td>
+<td>Nome do CSV mensal de origem</td>
+<td><code>venda_medicamento.arquivo_origem</code></td>
+<td>nome de arquivo</td>
+<td>Não (0%)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-evento-de-cdc-debezium-kafka-farmadatapublicvenda_medicamento">5. Evento de CDC: Debezium + Kafka (<code>farmadata.public.venda_medicamento</code>)</h2>
+<p>Produzido pelo conector <code>farmadata-venda-cdc</code> (<code>scripts/cdc/registrar_conector.js</code>) lendo o WAL lógico (<code>pgoutput</code>, slot <code>farmadata_slot</code>, <code>REPLICA IDENTITY FULL</code> e <code>decimal.handling.mode = string</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Campo JSON (<code>payload</code>)</th>
+<th>Tipo JSON</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>op</code></td>
+<td><code>string</code></td>
+<td>Código da operação capturada (<code>"c"</code> = INSERT, <code>"u"</code> = UPDATE, <code>"d"</code> = DELETE, <code>"r"</code> = snapshot)</td>
+<td>WAL PostgreSQL via Debezium</td>
+<td>código</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>before</code></td>
+<td><code>object &#124; null</code></td>
+<td>Imagem completa das 16 colunas de <code>venda_medicamento</code> antes da mudança (<code>REPLICA IDENTITY FULL</code>)</td>
+<td>Tupla anterior no WAL</td>
+<td>objeto registro</td>
+<td>Sim (<code>null</code> em <code>op = "c"</code>; preenchido em <code>"u"</code> e <code>"d"</code>)</td>
+</tr>
+<tr>
+<td><code>after</code></td>
+<td><code>object &#124; null</code></td>
+<td>Imagem completa das 16 colunas de <code>venda_medicamento</code> após a mudança (<code>quantidade_vendida</code> serializada como <code>string</code>)</td>
+<td>Nova tupla no WAL</td>
+<td>objeto registro</td>
+<td>Sim (<code>null</code> em <code>op = "d"</code>; preenchido em <code>"c"</code> e <code>"u"</code>)</td>
+</tr>
+<tr>
+<td><code>source.lsn</code></td>
+<td><code>int64</code></td>
+<td>Posição Log Sequence Number exata da transação no WAL do PostgreSQL</td>
+<td>Metadado de transação PostgreSQL</td>
+<td>LSN</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>source.ts_ms</code></td>
+<td><code>int64</code></td>
+<td>Timestamp em milissegundos do commit da transação na origem</td>
+<td>Relógio da transação PostgreSQL</td>
+<td>ms epoch</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>ts_ms</code></td>
+<td><code>int64</code></td>
+<td>Timestamp em milissegundos em que o Debezium processou o evento</td>
+<td>Kafka Connect / Debezium</td>
+<td>ms epoch</td>
+<td>Não (0%)</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

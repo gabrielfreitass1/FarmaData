@@ -1,0 +1,2693 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentação técnica do FarmaData — venda de medicamentos controlados e antimicrobianos (SNGPC/Anvisa)">
+      
+      
+        <meta name="author" content="Equipe de desenvolvimento">
+      
+      
+      
+        <link rel="prev" href="../QUALIDADE_DADOS/">
+      
+      
+        <link rel="next" href="../performance/RELATORIO_PERFORMANCE/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>LGPD e Controle de Acesso - FarmaData</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lgpd-e-controle-de-acesso-issue-47" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href=".." title="FarmaData" class="md-header__button md-logo" aria-label="FarmaData" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            FarmaData
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              LGPD e Controle de Acesso
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Abas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Início
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../adr/ADR-001/" class="md-tabs__link">
+          
+  
+  
+  ADR
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../entregas/E1/" class="md-tabs__link">
+          
+  
+  
+  Entregas
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../diario/DIARIO_DE_BORDO/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Diario de Bordo
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../BASES_PUBLICAS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Bases de Dados
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../CORRELACOES/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Correlação Socioeconômica
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../dicionario/" class="md-tabs__link">
+          
+  
+  
+  Catálogo, Linhagem e Dicionário
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../CAMADA_ANALITICA/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Camada Analítica
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../METRICAS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Métricas
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../MODELO_DIMENSIONAL/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Modelo Dimensional
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../QUALIDADE_DADOS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Qualidade dos Dados
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="./" class="md-tabs__link">
+        
+  
+  
+    
+  
+  LGPD e Controle de Acesso
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../performance/RELATORIO_PERFORMANCE/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Otimização de Performance
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../orchestration/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Orquestração
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../QUERIES/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Consultas
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../ARQUITETURA/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Arquitetura
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="FarmaData" class="md-nav__button md-logo" aria-label="FarmaData" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    FarmaData
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ADR
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/ADR-001/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-001 — Modelagem do Sistema de Origem FarmaData
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/ADR-002/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-002 — Mecanismo de Ingestão e Formato de Armazenamento Aberto (Issue #9)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/ADR-003/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0003 — Realocar eventos atrasados para o período da dispensação com rastreabilidade por arquivo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/ADR-004/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-004 — Modelo Dimensional e Dimensão de Variação Lenta (SCD)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/ADR-005/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-005 — Disponibilização: camada semântica, painel e ETL reverso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entregas
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Entregas
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../entregas/E1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 1 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../entregas/E2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 2 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../entregas/E3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 3 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diario/DIARIO_DE_BORDO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diario de Bordo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../BASES_PUBLICAS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bases de Dados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CORRELACOES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Correlação Socioeconômica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo, Linhagem e Dicionário
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Catálogo, Linhagem e Dicionário
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visão Geral do Dicionário
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/SNGPC_E_OLTP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: SNGPC e OLTP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/IBGE_POPULACAO_E_DEMOGRAFIA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: IBGE População e Demografia
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/DATASUS_CID10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: DATASUS CID-10
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/IBGE_SOCIOECONOMICO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: IBGE socioeconômico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/DIMENSIONAL_AGREGADOS_E_LGPD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: Dimensional, Agregados, LGPD, Lakehouse e CDC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/DBT_E_MARTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: Modelos dbt e Camada Semântica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LINHAGEM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linhagem Ponta a Ponta e Exemplo Trabalhado
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../catalogo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo Interativo (dbt docs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CAMADA_ANALITICA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Camada Analítica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../METRICAS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Métricas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../MODELO_DIMENSIONAL/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modelo Dimensional
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../QUALIDADE_DADOS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qualidade dos Dados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LGPD e Controle de Acesso
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LGPD e Controle de Acesso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-isto-e-dado-pessoal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Isto é dado pessoal?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-inventario-dado-base-legal-finalidade-retencao-e-descarte" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Inventário: dado, base legal, finalidade, retenção e descarte
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Inventário: dado, base legal, finalidade, retenção e descarte">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-onde-mais-o-dado-esta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Onde mais o dado está
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-como-o-descarte-roda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Como o descarte roda
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-como-o-risco-foi-medido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Como o risco foi medido
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-reidentificacao-resultados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Reidentificação: resultados
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Reidentificação: resultados">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-combinando-municipio-mes-idade-sexo-e-cid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Combinando município, mês, idade, sexo e CID
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-municipio-pequeno-e-onde-o-risco-mora" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Município pequeno é onde o risco mora
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-cruzando-com-a-base-da-issue-2-renda-pib-escolaridade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Cruzando com a base da issue 2 (renda, PIB, escolaridade)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-o-que-nao-estava-na-lista-e-tambem-identifica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 O que não estava na lista e também identifica
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-supressao-e-generalizacao-aplicadas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Supressão e generalização aplicadas
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-controle-de-acesso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Controle de acesso
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Controle de acesso">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-uso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Uso
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-conferido-na-base-completa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Conferido na base completa
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-riscos-que-continuam" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Riscos que continuam
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/RELATORIO_PERFORMANCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Otimização de Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../orchestration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orquestração
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../QUERIES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Consultas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ARQUITETURA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-isto-e-dado-pessoal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Isto é dado pessoal?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-inventario-dado-base-legal-finalidade-retencao-e-descarte" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Inventário: dado, base legal, finalidade, retenção e descarte
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Inventário: dado, base legal, finalidade, retenção e descarte">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-onde-mais-o-dado-esta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Onde mais o dado está
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-como-o-descarte-roda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Como o descarte roda
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-como-o-risco-foi-medido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Como o risco foi medido
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-reidentificacao-resultados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Reidentificação: resultados
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Reidentificação: resultados">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-combinando-municipio-mes-idade-sexo-e-cid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Combinando município, mês, idade, sexo e CID
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-municipio-pequeno-e-onde-o-risco-mora" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Município pequeno é onde o risco mora
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-cruzando-com-a-base-da-issue-2-renda-pib-escolaridade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Cruzando com a base da issue 2 (renda, PIB, escolaridade)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-o-que-nao-estava-na-lista-e-tambem-identifica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 O que não estava na lista e também identifica
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-supressao-e-generalizacao-aplicadas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Supressão e generalização aplicadas
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-controle-de-acesso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Controle de acesso
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Controle de acesso">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-uso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Uso
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-conferido-na-base-completa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Conferido na base completa
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-riscos-que-continuam" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Riscos que continuam
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="lgpd-e-controle-de-acesso-issue-47">LGPD e controle de acesso (issue #47)</h1>
+<p>O que o FarmaData guarda sobre pessoas, por que pode guardar, por quanto tempo, como descarta, qual é
+o risco medido de reidentificar alguém e quem consegue ler o quê.</p>
+<table>
+<thead>
+<tr>
+<th>Pergunta</th>
+<th>Onde está a prova</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Acesso permitido e negado, por coluna e por linha</td>
+<td><a href="../evidencias/lgpd_acesso.txt"><code>evidencias/lgpd_acesso.txt</code></a> (<code>make test-lgpd-acesso</code>)</td>
+</tr>
+<tr>
+<td>Descarte funcionando</td>
+<td><a href="../evidencias/lgpd_descarte.txt"><code>evidencias/lgpd_descarte.txt</code></a> (<code>make test-lgpd-descarte</code>)</td>
+</tr>
+<tr>
+<td>Grupos com k &lt; 5 na base real</td>
+<td><a href="../evidencias/lgpd_reidentificacao.txt"><code>evidencias/lgpd_reidentificacao.txt</code></a> (<code>make lgpd-reidentificacao</code>)</td>
+</tr>
+<tr>
+<td>Papéis, RLS e views suprimidas</td>
+<td><a href="https://github.com/gabrielfreitass1/FarmaData/blob/main/sql/19_lgpd_acesso.sql"><code>sql/19_lgpd_acesso.sql</code></a></td>
+</tr>
+<tr>
+<td>Prazos e função de descarte</td>
+<td><a href="https://github.com/gabrielfreitass1/FarmaData/blob/main/sql/20_lgpd_retencao.sql"><code>sql/20_lgpd_retencao.sql</code></a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-isto-e-dado-pessoal">1. Isto é dado pessoal?</h2>
+<p>A Anvisa publica o SNGPC sem nome, CPF ou registro do prescritor. Dado anonimizado sai do alcance da
+lei (art. 12), mas só enquanto o processo não puder ser revertido com esforço razoável. A seção 4 mede
+isso: <strong>86,2% das dispensações de antimicrobianos em municípios com menos de 5 mil habitantes caem em
+grupos com menos de 5 registros</strong> usando só município, mês, idade e sexo. Quem mora na cidade reconhece a
+pessoa. Por isso tratamos o microdado como <strong>dado pessoal</strong>, e o que dele revela a saúde (CID, e o
+próprio medicamento) como <strong>dado pessoal sensível</strong> (art. 5º, II, e art. 11).</p>
+<p>Sexo e idade não são sensíveis sozinhos. Viram parte do tratamento sensível porque estão na mesma
+linha que o diagnóstico e o remédio (art. 11, § 1º: vale para todo tratamento que <em>revele</em> dado sensível).</p>
+<p>O fato de a base ser pública não libera o uso: o art. 7º, § 3º exige considerar a finalidade, a boa-fé e o
+interesse público que justificaram a publicação.</p>
+<h2 id="2-inventario-dado-base-legal-finalidade-retencao-e-descarte">2. Inventário: dado, base legal, finalidade, retenção e descarte</h2>
+<p>Base legal de todos os dados do paciente: <strong>estudo por órgão de pesquisa</strong> (art. 7º, IV, para os dados
+comuns; art. 11, II, "c", para os sensíveis), com finalidade exclusivamente acadêmica (art. 4º, II, "b",
+que mantém os arts. 7º e 11 aplicáveis). Os dois incisos pedem anonimização sempre que possível, e é o
+que a seção 5 aplica. Consentimento não serve: não há como contatar os titulares.</p>
+<table>
+<thead>
+<tr>
+<th>Dado</th>
+<th>Classificação</th>
+<th>Base legal</th>
+<th>Finalidade</th>
+<th>Retenção</th>
+<th>Descarte</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>codigo_cid10</code></td>
+<td><strong>Sensível</strong> (saúde)</td>
+<td>art. 11, II, "c"</td>
+<td>Para quais diagnósticos se vende antimicrobiano (aba 6)</td>
+<td>180 dias da carga</td>
+<td>Coluna anulada por <code>lgpd.descartar_vencidos()</code></td>
+</tr>
+<tr>
+<td><code>sexo_paciente</code></td>
+<td>Pessoal; sensível em conjunto (art. 11, § 1º)</td>
+<td>art. 7º, IV, e art. 11, II, "c"</td>
+<td>Perfil de consumo por sexo (aba 5)</td>
+<td>180 dias da carga</td>
+<td>Idem; antes, vai para <code>lgpd.historico_perfil</code> (UF × faixa × sexo, k ≥ 5)</td>
+</tr>
+<tr>
+<td><code>idade_paciente</code>, <code>id_unidade_idade</code></td>
+<td>Pessoal; sensível em conjunto</td>
+<td>art. 7º, IV, e art. 11, II, "c"</td>
+<td>Taxa por faixa etária, ajuste por idade entre UFs (aba 5)</td>
+<td>180 dias da carga</td>
+<td>Idem</td>
+</tr>
+<tr>
+<td><code>id_municipio</code> (município <strong>da venda</strong>)</td>
+<td>Pessoal indireto (quase-identificador)</td>
+<td>art. 7º, IV</td>
+<td>Consumo per capita e cruzamento com IBGE (abas 1 a 4)</td>
+<td>Sem prazo depois que os demais saem</td>
+<td>Fica: sem idade, sexo e CID é contagem territorial. Enquanto eles existem, só o analista da UF vê a combinação</td>
+</tr>
+<tr>
+<td><code>id_medicamento</code></td>
+<td><strong>Sensível em conjunto</strong> (o remédio revela a doença)</td>
+<td>art. 11, II, "c"</td>
+<td>Princípios ativos mais vendidos</td>
+<td>Sem prazo depois que os demais saem</td>
+<td>Fica sem os dados do paciente; <code>painel_publico</code> não lê por linha, só por UF com k ≥ 5</td>
+</tr>
+<tr>
+<td><code>id_conselho</code> (conselho do prescritor)</td>
+<td>Pessoal indireto do prescritor</td>
+<td>art. 7º, IV, se for usado</td>
+<td><strong>Nenhuma hoje</strong></td>
+<td>Não coletado</td>
+<td>O loader não grava (0 linhas preenchidas na base real). Se vier a ser gravado, a função de descarte já o anula</td>
+</tr>
+<tr>
+<td>UF do conselho (só no CSV)</td>
+<td>Pessoal indireto do prescritor</td>
+<td>—</td>
+<td>Nenhuma</td>
+<td>30 dias, no CSV</td>
+<td>CSV apagado por <code>scripts/lgpd/descartar.py</code></td>
+</tr>
+<tr>
+<td><code>numero_notificacao</code></td>
+<td>Pessoal (identificador direto da receita)</td>
+<td>—</td>
+<td><strong>Nenhuma</strong></td>
+<td>Não coletado</td>
+<td>0 linhas preenchidas; o CSV não traz. Anulado no descarte se aparecer</td>
+</tr>
+<tr>
+<td><code>id_tipo_receituario</code></td>
+<td>Pessoal indireto</td>
+<td>—</td>
+<td>Nenhuma hoje (o loader só deriva <code>eh_antimicrobiano</code>)</td>
+<td>Não coletado</td>
+<td>Anulado no descarte se aparecer</td>
+</tr>
+<tr>
+<td><code>id_periodo</code>, <code>data_venda</code></td>
+<td>Quase-identificador (mês)</td>
+<td>art. 7º, IV</td>
+<td>Série mensal</td>
+<td>Sem prazo depois que os demais saem</td>
+<td>Fica: a fonte só informa mês e ano</td>
+</tr>
+<tr>
+<td>Indicadores IBGE (renda, PIB, escolaridade, população)</td>
+<td>Não pessoal sozinho; <strong>quase-identificador do município</strong> (seção 4.3)</td>
+<td>—</td>
+<td>Correlação (abas 2 e 3)</td>
+<td>Sem prazo</td>
+<td>Não se aplica</td>
+</tr>
+<tr>
+<td>Login do analista (<code>lgpd.analista_uf_permissao</code>, log do Postgres)</td>
+<td>Pessoal da equipe</td>
+<td>art. 7º, IX (legítimo interesse na segurança, art. 46)</td>
+<td>Saber quem acessou (art. 37)</td>
+<td>Enquanto durar o acesso</td>
+<td><code>lgpd.revogar_analista_uf()</code> e <code>DROP ROLE</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Por que 180 dias.</strong> É um semestre letivo, o tempo do projeto que justifica o tratamento. Acabada a
+finalidade, o art. 15, I manda terminar o tratamento e o art. 16 manda eliminar; a exceção do art. 16, II
+para pesquisa pede anonimização, e é só o agregado anonimizado que fica. Se a squad precisar de mais
+tempo, muda uma linha em <code>lgpd.politica_retencao</code>, com justificativa no diário.</p>
+<h3 id="21-onde-mais-o-dado-esta">2.1 Onde mais o dado está</h3>
+<p>Descartar só da tabela principal deixaria cópias. Cada uma tem o seu prazo:</p>
+<table>
+<thead>
+<tr>
+<th>Cópia</th>
+<th>O que contém</th>
+<th>Retenção</th>
+<th>Descarte</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>venda_medicamento</code></td>
+<td>Microdado</td>
+<td>180 dias</td>
+<td><code>lgpd.descartar_vencidos()</code> + <code>VACUUM ANALYZE</code> (disco e estatísticas)</td>
+</tr>
+<tr>
+<td><code>fato_venda_medicamento</code></td>
+<td>Microdado</td>
+<td>180 dias</td>
+<td>Mesma função + <code>VACUUM ANALYZE</code></td>
+</tr>
+<tr>
+<td><code>dbt_marts.fct_venda_medicamento</code></td>
+<td>Microdado</td>
+<td>180 dias</td>
+<td>Mesma função, se a tabela existir</td>
+</tr>
+<tr>
+<td><code>agg_cid10_uf</code>, <code>agg_antimicrobiano_uf_faixa_sexo</code></td>
+<td>Agregado <strong>com células k &lt; 5</strong></td>
+<td>Segue o microdado</td>
+<td><code>REFRESH</code> ao final do descarte</td>
+</tr>
+<tr>
+<td><code>tmp/EDA_Industrializados_*.csv</code> (e <code>controlados_*.csv</code>, nome antigo)</td>
+<td>Microdado + conselho do prescritor</td>
+<td>30 dias</td>
+<td><code>scripts/lgpd/descartar.py</code> apaga o arquivo</td>
+</tr>
+<tr>
+<td><code>data/lakehouse/delta</code> e <code>bench_ingenuo</code> (cópia do benchmark)</td>
+<td>Microdado, com versões antigas (<em>time travel</em>)</td>
+<td>180 dias</td>
+<td>O script apaga as duas inteiras: apagar só a partição deixaria as versões anteriores</td>
+</tr>
+<tr>
+<td>Tópico Kafka do CDC</td>
+<td>Linhas alteradas. Com <code>REPLICA IDENTITY FULL</code>, o <code>UPDATE</code> do descarte publica a linha <strong>antiga</strong> em <code>before</code></td>
+<td>7 dias (padrão do Kafka)</td>
+<td>Retenção do próprio broker; pause o conector durante o descarte se o CDC estiver ligado</td>
+</tr>
+<tr>
+<td>Backups</td>
+<td>Não existem</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-como-o-descarte-roda">2.2 Como o descarte roda</h3>
+<ul>
+<li><code>make lgpd-descarte</code> <strong>simula</strong> e lista o que venceu. <code>make lgpd-descarte EXECUTAR=1</code> descarta.</li>
+<li>A DAG <code>farmadata_lgpd_descarte</code> (Airflow, <code>@monthly</code>) roda o mesmo script: simula e depois descarta. Nasce
+  <strong>pausada</strong>, porque é irreversível; alguém da squad confere a simulação e ativa.</li>
+<li>As colunas são anuladas, as linhas ficam. O total de vendas e as métricas per capita continuam exatos.</li>
+<li>Recarregar um CSV já descartado (<code>SNGPC_FORCE=1</code>) renova <code>carregado_em</code>, mas não reinicia o prazo: a
+  função procura o arquivo em <code>lgpd.descarte_log</code> e descarta de novo. O teste cobre isso.</li>
+<li><strong>Efeito no painel:</strong> depois do descarte, a aba de CID fica só com "Não informado" e a de idade/sexo, sem dado real,
+  cai no modo de demonstração que o painel já tinha (dado fictício, com aviso na tela). O perfil
+  anonimizado continua consultável em <code>lgpd.historico_perfil</code>.</li>
+</ul>
+<h2 id="3-como-o-risco-foi-medido">3. Como o risco foi medido</h2>
+<p>Base real: SNGPC 2020 completo, <strong>68.264.756</strong> dispensações, 48.836.190 antimicrobianos com sexo e idade
+informados, 279.173 deles também com CID. Um grupo é um conjunto de linhas com os mesmos valores nos
+quase-identificadores, e <em>k</em> é o tamanho dele.</p>
+<p>Duas ressalvas que mudam a leitura:</p>
+<ul>
+<li><strong>k conta dispensações, não pessoas.</strong> A mesma pessoa pode ter várias compras, então o k em pessoas é menor
+  ou igual. Todo percentual abaixo é um <strong>piso</strong> do risco.</li>
+<li><strong>O município é o da farmácia</strong>, não o da residência. Isso atrapalha um pouco quem tenta reidentificar, mas
+  não protege quem compra na própria cidade.</li>
+</ul>
+<h2 id="4-reidentificacao-resultados">4. Reidentificação: resultados</h2>
+<h3 id="41-combinando-municipio-mes-idade-sexo-e-cid">4.1 Combinando município, mês, idade, sexo e CID</h3>
+<table>
+<thead>
+<tr>
+<th>Nível</th>
+<th>Combinação</th>
+<th style="text-align: right;">Grupos com k &lt; 5</th>
+<th style="text-align: right;">Dispensações em k &lt; 5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>município, mês, idade, sexo</td>
+<td style="text-align: right;">64,8% (3.407.379)</td>
+<td style="text-align: right;">13,12% (6.407.288)</td>
+</tr>
+<tr>
+<td>C</td>
+<td>A + CID</td>
+<td style="text-align: right;"><strong>86,3%</strong> (75.581)</td>
+<td style="text-align: right;"><strong>43,56%</strong> (121.611)</td>
+</tr>
+<tr>
+<td>D</td>
+<td>C com mês → ano</td>
+<td style="text-align: right;">70,0%</td>
+<td style="text-align: right;">10,93%</td>
+</tr>
+<tr>
+<td>E</td>
+<td>D com idade → faixa</td>
+<td style="text-align: right;">72,5%</td>
+<td style="text-align: right;">3,98%</td>
+</tr>
+<tr>
+<td>F</td>
+<td>E com CID → letra do capítulo</td>
+<td style="text-align: right;">60,6%</td>
+<td style="text-align: right;">2,59%</td>
+</tr>
+<tr>
+<td>H</td>
+<td>F com município → UF</td>
+<td style="text-align: right;">47,9%</td>
+<td style="text-align: right;">0,73%</td>
+</tr>
+<tr>
+<td>I</td>
+<td>F com município → região</td>
+<td style="text-align: right;">33,2%</td>
+<td style="text-align: right;">0,26%</td>
+</tr>
+<tr>
+<td>J</td>
+<td><strong>UF, ano, faixa, sexo, sem CID</strong></td>
+<td style="text-align: right;"><strong>0%</strong></td>
+<td style="text-align: right;"><strong>0%</strong></td>
+</tr>
+<tr>
+<td>K</td>
+<td><strong>UF, ano, CID, sem idade e sexo</strong></td>
+<td style="text-align: right;">67,9% (1.261)</td>
+<td style="text-align: right;">0,72% (2.006)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Com CID, 46.283 combinações são de <strong>uma única dispensação</strong>.</li>
+<li>Generalizar ajuda, mas <strong>nenhum nível com idade, sexo e CID juntos chega a zero</strong>, nem por região.</li>
+<li>Saída: publicar em dois cortes que não se cruzam, J (idade e sexo, sem CID) e K (CID, sem idade e sexo). O J já nasce
+  com k ≥ 5; o K precisa de supressão.</li>
+</ul>
+<h3 id="42-municipio-pequeno-e-onde-o-risco-mora">4.2 Município pequeno é onde o risco mora</h3>
+<table>
+<thead>
+<tr>
+<th>População</th>
+<th style="text-align: right;">Municípios</th>
+<th style="text-align: right;">% em k &lt; 5 sem CID</th>
+<th style="text-align: right;">% em k &lt; 5 com CID</th>
+<th style="text-align: right;">% únicas com CID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&lt; 5 mil</td>
+<td style="text-align: right;">1.051</td>
+<td style="text-align: right;"><strong>86,2%</strong></td>
+<td style="text-align: right;">99,3%</td>
+<td style="text-align: right;">67,7%</td>
+</tr>
+<tr>
+<td>5 a 10 mil</td>
+<td style="text-align: right;">1.067</td>
+<td style="text-align: right;">74,9%</td>
+<td style="text-align: right;">99,1%</td>
+<td style="text-align: right;">72,0%</td>
+</tr>
+<tr>
+<td>10 a 30 mil</td>
+<td style="text-align: right;">1.787</td>
+<td style="text-align: right;">44,5%</td>
+<td style="text-align: right;">86,8%</td>
+<td style="text-align: right;">40,7%</td>
+</tr>
+<tr>
+<td>30 a 100 mil</td>
+<td style="text-align: right;">808</td>
+<td style="text-align: right;">12,5%</td>
+<td style="text-align: right;">76,0%</td>
+<td style="text-align: right;">24,5%</td>
+</tr>
+<tr>
+<td>100 mil ou mais</td>
+<td style="text-align: right;">326</td>
+<td style="text-align: right;">1,0%</td>
+<td style="text-align: right;">24,7%</td>
+<td style="text-align: right;">8,5%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>k ≥ 5 também não basta.</strong> Dos 2.041 grupos (município, ano, faixa, sexo) com 5 ou mais dispensações com CID, 1.130
+(<strong>55,4%</strong>) têm um CID só. Quem sabe que o vizinho está no grupo sabe o diagnóstico sem precisar achar a linha
+dele. É mais um motivo para não publicar município × idade × sexo × CID em nenhuma versão.</p>
+<h3 id="43-cruzando-com-a-base-da-issue-2-renda-pib-escolaridade">4.3 Cruzando com a base da issue 2 (renda, PIB, escolaridade)</h3>
+<p><strong>Trocar o nome do município pelos indicadores não esconde nada:</strong></p>
+<table>
+<thead>
+<tr>
+<th>O que se publicaria no lugar do nome</th>
+<th style="text-align: right;">Municípios identificados sozinhos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Renda exata</td>
+<td style="text-align: right;">4.884 de 5.039 (<strong>96,9%</strong>)</td>
+</tr>
+<tr>
+<td>PIB exato</td>
+<td style="text-align: right;">98,9%</td>
+</tr>
+<tr>
+<td>UF + renda exata</td>
+<td style="text-align: right;">99,6%</td>
+</tr>
+<tr>
+<td>Renda + escolaridade exatas</td>
+<td style="text-align: right;"><strong>100%</strong></td>
+</tr>
+<tr>
+<td>UF + porte + quintil de renda + quintil de PIB</td>
+<td style="text-align: right;">6,2% (312)</td>
+</tr>
+<tr>
+<td>UF + quintil de renda</td>
+<td style="text-align: right;">0,3% (15)</td>
+</tr>
+<tr>
+<td>Região + quintil de renda</td>
+<td style="text-align: right;"><strong>0%</strong> (menor grupo: 3 municípios)</td>
+</tr>
+</tbody>
+</table>
+<p>Um extrato "sem município" com a renda do lado é um extrato <strong>com</strong> município. Regra: indicador do IBGE só
+acompanha microdado em <strong>quintil e por região</strong>.</p>
+<p><strong>Cruzando com a população por idade do Censo 2022:</strong> em municípios com menos de 5 mil habitantes, 33,05% das
+dispensações são de pacientes cuja idade e sexo têm menos de 20 moradores candidatos. Em 1.151
+dispensações do país há, além disso, o CID.</p>
+<p><strong>Quem mais precisa de proteção é quem mais some com ela:</strong> 59,7% das dispensações do quintil de municípios mais
+pobres ficam em k &lt; 5 (município, mês, idade, sexo), contra 4,9% no mais rico. Suprimir no nível do município apagaria os mais pobres
+da análise. Por isso idade e sexo sobem para a UF, em vez de serem suprimidos por município.</p>
+<h3 id="44-o-que-nao-estava-na-lista-e-tambem-identifica">4.4 O que não estava na lista e também identifica</h3>
+<ul>
+<li><strong>O medicamento.</strong> Município × mês × princípio ativo, sem idade, sexo ou CID, tem k &lt; 5 em 71,3% dos grupos da
+  Portaria 344 (27,22% das dispensações). Remédio para demência em cidade pequena é diagnóstico. Por
+  isso <code>painel_publico</code> não lê <code>id_medicamento</code> por linha.</li>
+<li><strong>O conselho do prescritor.</strong> Não está no banco, mas está no CSV. Em janeiro de 2020, 25,2% dos municípios com receita de
+  dentista e 36,7% dos com receita de veterinário têm menos de 5 no mês; em 8,3% e 15,8% há uma só. Numa
+  cidade com um único dentista, isso aponta o profissional. Fica fora do banco, e o CSV sai em 30 dias.</li>
+</ul>
+<h2 id="5-supressao-e-generalizacao-aplicadas">5. Supressão e generalização aplicadas</h2>
+<p>O <code>painel_publico</code> lê os agregados por views do schema <code>painel</code>:</p>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>Generalização</th>
+<th>Supressão</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>painel.agg_antimicrobiano_uf_faixa_sexo</code></td>
+<td>município → UF, idade → 10 faixas, mês → total</td>
+<td>k &lt; 5 + complementar</td>
+</tr>
+<tr>
+<td><code>painel.agg_cid10_uf</code></td>
+<td>município → UF, mês → ano, sem idade e sexo</td>
+<td>k &lt; 5 + complementar</td>
+</tr>
+<tr>
+<td><code>painel.agg_portaria344_municipio_classe</code></td>
+<td>medicamento → 8 classes, mês → total</td>
+<td>k &lt; 5 + complementar</td>
+</tr>
+<tr>
+<td><code>painel.agg_principio_ativo_uf</code></td>
+<td>município → UF, mês → ano</td>
+<td>k &lt; 5 + complementar</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Supressão complementar.</strong> Esconder só a célula pequena não adianta se o total da UF é publicado: total menos as
+visíveis devolve o valor. Quando o que foi escondido soma menos de 5, a menor célula restante
+sai junto. O teste tem o caso: DF com A50 = 3, J02 = 7, J01 = 10 publica só J01.</p>
+<p>Efeito na base real (<code>lgpd_reidentificacao.txt</code>, item 8):</p>
+<table>
+<thead>
+<tr>
+<th>Agregado</th>
+<th style="text-align: right;">Células cruas</th>
+<th style="text-align: right;">Com k &lt; 5</th>
+<th style="text-align: right;">Células publicadas</th>
+<th style="text-align: right;">Menor célula</th>
+<th style="text-align: right;">Complementares</th>
+<th style="text-align: right;">Volume perdido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UF × faixa × sexo</td>
+<td style="text-align: right;">540</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">540</td>
+<td style="text-align: right;">918</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr>
+<td>UF × CID</td>
+<td style="text-align: right;">1.884</td>
+<td style="text-align: right;">1.261</td>
+<td style="text-align: right;">618</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3,81%</td>
+</tr>
+<tr>
+<td>Município × classe da Portaria 344</td>
+<td style="text-align: right;">38.507</td>
+<td style="text-align: right;">1.415</td>
+<td style="text-align: right;">36.256</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">836</td>
+<td style="text-align: right;">0,11%</td>
+</tr>
+<tr>
+<td>UF × princípio ativo</td>
+<td style="text-align: right;">18.994</td>
+<td style="text-align: right;">4.633</td>
+<td style="text-align: right;">14.361</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0,01%</td>
+</tr>
+</tbody>
+</table>
+<p>Os 3,81% de UF × CID vêm quase todos de "Não informado": em UF com quase nenhum CID preenchido, ele é a
+menor célula restante e precisa sair para não devolver a escondida por subtração. Dos 279 mil diagnósticos
+informados, os grupos k &lt; 5 somam 2.006 (0,72%).</p>
+<p>As views têm o mesmo nome dos agregados e vêm antes no <code>search_path</code> do papel. O painel recebe a versão suprimida
+sem mudar nenhuma consulta. Os agregados crus continuam em <code>public</code> e nenhum dos dois papéis lê.</p>
+<h2 id="6-controle-de-acesso">6. Controle de acesso</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>painel_publico</code></th>
+<th><code>analista_uf</code></th>
+<th>dono (<code>POSTGRES_USER</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recorte</td>
+<td><strong>coluna</strong> (GRANT por coluna)</td>
+<td><strong>linha</strong> (RLS) e coluna</td>
+<td>nenhum</td>
+</tr>
+<tr>
+<td>Linhas de venda</td>
+<td>todas as UFs</td>
+<td>só as UFs em <code>lgpd.analista_uf_permissao</code></td>
+<td>todas</td>
+</tr>
+<tr>
+<td>Município, mês, quantidade, <code>eh_antimicrobiano</code></td>
+<td>✅</td>
+<td>✅ (na UF)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Sexo, idade, CID, medicamento por linha</td>
+<td>❌</td>
+<td>✅ (na UF)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Conselho, notificação, receituário, <code>id_venda</code></td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Agregado cru (com k &lt; 5)</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Agregado suprimido (<code>painel.*</code>)</td>
+<td>✅</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Escrita, tabela temporária, descarte</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Acesso registrado no log</td>
+<td>—</td>
+<td>✅ (<code>log_statement = all</code>)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Decisões que o teste confere:</p>
+<ul>
+<li><strong>Coluna proibida também não serve de filtro.</strong> <code>WHERE sexo_paciente = 'F'</code>, <code>ORDER BY idade_paciente</code>, <code>SELECT v FROM venda v</code>,
+  <code>COPY</code> e <code>pg_stats</code> são barrados, porque dão para inferir o valor sem exibir a coluna.</li>
+<li><strong>A UF do analista vem de uma tabela que ele não altera.</strong> Um <code>SET app.uf = 'SP'</code> deixaria o próprio usuário escolher.</li>
+<li><strong>Falha fechada.</strong> Login sem UF cadastrada recebe zero linhas, não todas.</li>
+<li><strong>Sem senha no repositório.</strong> <code>painel_publico</code> nasce sem senha e não entra pela rede até <code>make lgpd-senha-painel</code>.</li>
+</ul>
+<p>Os testes abrem conexão com o login de cada papel (não usam <code>SET ROLE</code>) e rodam no CI. Conferimos que eles <strong>falham</strong>
+quando a proteção é retirada: conceder <code>sexo_paciente</code> ao painel, remover a RLS da fato ou tirar a supressão
+complementar derruba a suíte.</p>
+<h3 id="61-uso">6.1 Uso</h3>
+<div class="highlight"><pre><span></span><code>make<span class="w"> </span>lgpd-acesso<span class="w">           </span><span class="c1"># aplica em banco já criado (idempotente)</span>
+make<span class="w"> </span>lgpd-senha-painel<span class="w">     </span><span class="c1"># define a senha do painel_publico no terminal</span>
+make<span class="w"> </span>test-lgpd<span class="w">             </span><span class="c1"># acesso + descarte, em banco temporário</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">lgpd</span><span class="p">.</span><span class="n">conceder_analista_uf</span><span class="p">(</span><span class="s1">'ana'</span><span class="p">,</span><span class="w"> </span><span class="s1">'DF'</span><span class="p">);</span><span class="w">   </span><span class="c1">-- cria o login e libera o DF (senha: \password ana)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">lgpd</span><span class="p">.</span><span class="n">revogar_analista_uf</span><span class="p">(</span><span class="s1">'ana'</span><span class="p">,</span><span class="w"> </span><span class="s1">'DF'</span><span class="p">);</span><span class="w">    </span><span class="c1">-- corta na consulta seguinte</span>
+</code></pre></div>
+<h3 id="62-conferido-na-base-completa">6.2 Conferido na base completa</h3>
+<p>Rodamos as sete consultas do painel (<code>src/dashboard/queries.py</code>) conectadas só como <code>painel_publico</code>, sobre os 68,3 milhões de
+linhas: todas responderam com dado real, inclusive o freshness, sem cair no dado fictício de contingência. Um
+analista do DF contou as 850.872 linhas da UF em 0,7 s, usando <code>idx_venda_municipio_periodo</code>: a política da RLS vira filtro de
+índice, sem varrer as outras 67 milhões.</p>
+<h2 id="7-riscos-que-continuam">7. Riscos que continuam</h2>
+<table>
+<thead>
+<tr>
+<th>Risco</th>
+<th>Situação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>O microdado é público no site da Anvisa</td>
+<td>O descarte aqui não apaga lá. Reduz a nossa cópia e o que republicamos</td>
+</tr>
+<tr>
+<td>O analista vê grupos k &lt; 5 da própria UF</td>
+<td>É o trabalho dele; o acesso é nominal, por UF e registrado em log</td>
+</tr>
+<tr>
+<td>Total municipal por mês tem células pequenas</td>
+<td><code>agg_venda_mensal_municipio</code> não traz idade, sexo, CID nem medicamento; diz só que houve venda</td>
+</tr>
+<tr>
+<td>A conexão principal do painel ainda é o dono do banco</td>
+<td>Por padrão, só as abas de idade/sexo e CID usam o papel restrito, quando <code>DATABASE_URL_RESTRITO</code> está definida. O painel já roda inteiro como <code>painel_publico</code> (6.2); falta trocar a <code>DATABASE_URL</code> do serviço, que hoje também atende ao descarte</td>
+</tr>
+<tr>
+<td>Senha padrão <code>postgres</code> no compose</td>
+<td>Aceitável em desenvolvimento local; precisa do <code>.env</code> em qualquer outro lugar</td>
+</tr>
+<tr>
+<td>Homogeneidade (55,4% no nível município)</td>
+<td>Resolvida por não publicar o cruzamento; k-anonimato sozinho não resolveria</td>
+</tr>
+<tr>
+<td><code>dbt_marts</code> sem concessão</td>
+<td>Proposital: os dois papéis não leem. Se precisarem, conceder por coluna, não <code>SELECT</code> na tabela</td>
+</tr>
+</tbody>
+</table>
+<p>Esta análise foi feita pela squad como trabalho acadêmico e não substitui parecer jurídico nem do encarregado (DPO) da UnB.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

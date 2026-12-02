@@ -1,0 +1,95 @@
+=== Reidentificação — base SNGPC real — 2026-11-30T17:04:17-0300 ===
+
+[0] Base medida (antimicrobianos com sexo e idade informados)
+ dispensacoes | antimicrobianos | com_sexo_e_idade | com_sexo_idade_e_cid | meses | municipios 
+--------------+-----------------+------------------+----------------------+-------+------------
+     68264756 |        48927671 |         48836190 |               279173 |    12 |       4949
+
+ com_conselho | com_receituario | com_notificacao 
+--------------+-----------------+-----------------
+            0 |               0 |               0
+
+[1] Combinações do microdado e o efeito de cada generalização
+Só linhas com CID a partir do nível C, porque é a combinação que revela o diagnóstico
+                nivel                | grupos  | grupos_k1 | grupos_k_menor_5 | pct_grupos_k_menor_5 | linhas_k_menor_5 | pct_linhas_k_menor_5 
+-------------------------------------+---------+-----------+------------------+----------------------+------------------+----------------------
+ A  município, mês, idade, sexo      | 5261300 |   1649528 |          3407379 |                 64.8 |          6407288 |                13.12
+ B  A + CID (vazio conta como valor) | 5341256 |   1696101 |          3482399 |                 65.2 |          6526283 |                13.36
+ C  município, mês, idade, sexo, CID |   87578 |     46283 |            75581 |                 86.3 |           121611 |                43.56
+ D  mês -> ano                       |   27418 |     12228 |            19200 |                 70.0 |            30508 |                10.93
+ E  D + idade -> faixa               |    9719 |      4507 |             7043 |                 72.5 |            11108 |                 3.98
+ F  E + CID -> letra do capítulo     |    6798 |      2271 |             4122 |                 60.6 |             7243 |                 2.59
+ G  E + município -> UF              |    7200 |      3354 |             5452 |                 75.7 |             8827 |                 3.16
+ H  F + município -> UF              |    2234 |       506 |             1070 |                 47.9 |             2029 |                 0.73
+ I  F + município -> região          |    1116 |       165 |              370 |                 33.2 |              738 |                 0.26
+ J  UF, ano, faixa, sexo (sem CID)   |     540 |         0 |                0 |                  0.0 |                - |                 0.00
+ K  UF, ano, CID (sem idade e sexo)  |    1857 |       792 |             1261 |                 67.9 |             2006 |                 0.72
+
+[2] Por porte do município: % das dispensações em grupos com k < 5
+      porte       | municipios | dispensacoes | pct_k5_sem_cid | com_cid | pct_k5_com_cid | pct_unicas_com_cid 
+------------------+------------+--------------+----------------+---------+----------------+--------------------
+ 1. < 5 mil       |       1051 |       663458 |           86.2 |    2148 |           99.3 |               67.7
+ 2. 5-10 mil      |       1067 |      1532091 |           74.9 |    2928 |           99.1 |               72.0
+ 3. 10-30 mil     |       1787 |      6671133 |           44.5 |   31821 |           86.8 |               40.7
+ 4. 30-100 mil    |        808 |     11061354 |           12.5 |   56738 |           76.0 |               24.5
+ 5. 100 mil+      |        326 |     28551330 |            1.0 |  185534 |           24.7 |                8.5
+ 6. sem população |         49 |       356824 |           18.9 |       4 |          100.0 |              100.0
+
+[3] k >= 5 não basta: grupos (município, ano, faixa, sexo) com 5 ou mais dispensações com CID
+em que todas têm o mesmo CID (quem sabe que a pessoa está no grupo sabe o diagnóstico)
+ grupos_k5 | homogeneos | pct_homogeneos 
+-----------+------------+----------------
+      2041 |       1130 |           55.4
+
+[4] Cruzamento com a base da issue 2: trocar o nome do município pelos indicadores esconde o município?
+(únicos = municípios identificados sozinhos pela combinação)
+                       chave                       | municipios | combinacoes | unicos | pct_unicos | menor_grupo 
+---------------------------------------------------+------------+-------------+--------+------------+-------------
+ 1. renda exata (R$)                               |       5039 |        4961 |   4884 |       96.9 |           1
+ 2. UF + renda exata                               |       5039 |        5029 |   5019 |       99.6 |           1
+ 3. PIB exato                                      |       5039 |        5012 |   4985 |       98.9 |           1
+ 4. renda + escolaridade exatas                    |       5039 |        5039 |   5039 |      100.0 |           1
+ 5. UF + porte + quintil de renda + quintil de PIB |       5039 |         876 |    312 |        6.2 |           1
+ 6. UF + quintil de renda                          |       5039 |         106 |     15 |        0.3 |           1
+ 7. região + quintil de renda                      |       5039 |          24 |      0 |        0.0 |           3
+
+[5] Cruzamento com a população do IBGE: quantas pessoas existem com aquela idade e sexo no município?
+candidatos = população da faixa de 5 anos / 5 idades / 2 sexos (o Censo carregado não separa sexo)
+     porte     | dispensacoes_ate_79_anos | pct_menos_de_5_pessoas | pct_menos_de_20_pessoas | com_cid_e_menos_de_20 
+---------------+--------------------------+------------------------+-------------------------+-----------------------
+ 1. < 5 mil    |                   630355 |                   0.14 |                   33.05 |                  1098
+ 2. 5-10 mil   |                  1462974 |                   0.00 |                    2.74 |                    44
+ 3. 10-30 mil  |                  6401761 |                   0.00 |                    0.09 |                     9
+ 4. 30-100 mil |                 10663548 |                   0.00 |                    0.00 |                     0
+ 5. 100 mil+   |                 27313223 |                   0.00 |                    0.00 |                     0
+ -             |                 46471861 |                   0.00 |                    0.55 |                  1151
+
+[6] Quem perde mais com a supressão: % das dispensações em k < 5 (município, mês, idade, sexo) por quintil de renda
+ quintil_renda_1_mais_pobre | dispensacoes | pct_k_menor_5 
+----------------------------+--------------+---------------
+                          1 |      1436936 |          59.7
+                          2 |      4289612 |          29.8
+                          3 |      6181125 |          22.1
+                          4 |      9420378 |          16.0
+                          5 |     27151315 |           4.9
+
+[7] O medicamento também identifica: município x mês x princípio ativo (sem sexo, idade ou CID)
+      grupo      | grupos  | grupos_k_menor_5 | pct_grupos | pct_dispensacoes 
+-----------------+---------+------------------+------------+------------------
+ Portaria 344    | 3965337 |          2825694 |       71.3 |            27.22
+ antimicrobianos | 3094192 |          1804959 |       58.3 |             6.96
+
+[8] Depois da supressão: o que o painel_publico recebe (agregado cru -> view do schema painel)
+               agregado                | celulas_cru | k_menor_5_cru | menor_cru | celulas_painel | menor_painel | supressao_complementar | pct_volume_perdido 
+---------------------------------------+-------------+---------------+-----------+----------------+--------------+------------------------+--------------------
+ 1. UF x faixa x sexo                  |         540 |             0 |       918 |            540 |          918 |                      0 |             0.0000
+ 2. UF x CID                           |        1884 |          1261 |         1 |            618 |            5 |                      5 |             3.8127
+ 3. município x classe da Portaria 344 |       38507 |          1415 |         1 |          36256 |            5 |                    836 |             0.1147
+ 4. UF x princípio ativo               |       18994 |          4633 |         1 |          14361 |            5 |                      0 |             0.0126
+
+[9] O conselho do prescritor não é carregado no banco. E se fosse? (EDA_Industrializados_202001.csv, CSV bruto)
+conselho   dispensacoes   municipios    com_k_menor_5     com_uma_so
+CRM             5602152         4897        33 ( 0.7%)     15 ( 0.3%)
+CRO              400790         4069      1027 (25.2%)    337 ( 8.3%)
+CRMV             101306         3018      1107 (36.7%)    476 (15.8%)
+RMS               42975         1963       714 (36.4%)    315 (16.0%)

@@ -1,0 +1,2621 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentação técnica do FarmaData — venda de medicamentos controlados e antimicrobianos (SNGPC/Anvisa)">
+      
+      
+        <meta name="author" content="Equipe de desenvolvimento">
+      
+      
+      
+        <link rel="prev" href="../E2/">
+      
+      
+        <link rel="next" href="../../diario/DIARIO_DE_BORDO/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Release Notes 3 — Banco de Dados 2 - FarmaData</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#release-notes-3-banco-de-dados-2" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href="../.." title="FarmaData" class="md-header__button md-logo" aria-label="FarmaData" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            FarmaData
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Release Notes 3 — Banco de Dados 2
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Abas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Início
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../adr/ADR-001/" class="md-tabs__link">
+          
+  
+  
+  ADR
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../E1/" class="md-tabs__link">
+          
+  
+  
+  Entregas
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../diario/DIARIO_DE_BORDO/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Diario de Bordo
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../BASES_PUBLICAS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Bases de Dados
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../CORRELACOES/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Correlação Socioeconômica
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../dicionario/" class="md-tabs__link">
+          
+  
+  
+  Catálogo, Linhagem e Dicionário
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../CAMADA_ANALITICA/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Camada Analítica
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../METRICAS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Métricas
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../MODELO_DIMENSIONAL/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Modelo Dimensional
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../QUALIDADE_DADOS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Qualidade dos Dados
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../LGPD/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  LGPD e Controle de Acesso
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../performance/RELATORIO_PERFORMANCE/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Otimização de Performance
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../orchestration/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Orquestração
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../QUERIES/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Consultas
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../ARQUITETURA/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Arquitetura
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="FarmaData" class="md-nav__button md-logo" aria-label="FarmaData" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    FarmaData
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ADR
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-001/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-001 — Modelagem do Sistema de Origem FarmaData
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-002/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-002 — Mecanismo de Ingestão e Formato de Armazenamento Aberto (Issue #9)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-003/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0003 — Realocar eventos atrasados para o período da dispensação com rastreabilidade por arquivo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-004/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-004 — Modelo Dimensional e Dimensão de Variação Lenta (SCD)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-005/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-005 — Disponibilização: camada semântica, painel e ETL reverso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entregas
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Entregas
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../E1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 1 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../E2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 2 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 3 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 3 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-integrantes-da-squad-e-atribuicoes-na-entrega-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Integrantes da Squad e Atribuições na Entrega 3
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-resumo-executivo-da-entrega-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Resumo Executivo da Entrega 3
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-checklist-de-aceite-da-e3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Checklist de Aceite da E3
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-modelo-dimensional-e-scd-tipo-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Modelo Dimensional e SCD Tipo 2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Modelo Dimensional e SCD Tipo 2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-granularidade-declarada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Granularidade declarada
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-dimensao-de-variacao-lenta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Dimensão de variação lenta
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-transformacao-declarativa-em-camadas-dbt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Transformação Declarativa em Camadas (dbt)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-testes-de-qualidade-de-dados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Testes de Qualidade de Dados
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-orquestracao-com-airflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Orquestração com Airflow
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Orquestração com Airflow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-grafo-e-agendamento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 Grafo e agendamento
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72-falhas-exercitadas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 Falhas exercitadas
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-otimizacao-de-performance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Otimização de Performance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-sla-e-freshness-da-tabela-de-consumo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. SLA e Freshness da Tabela de Consumo
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9. SLA e Freshness da Tabela de Consumo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#91-definicao-e-sla" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1 Definição e SLA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#92-verificacao-em-tres-pontos-com-a-mesma-regra" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2 Verificação em três pontos, com a mesma regra
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-decisoes-arquiteturais-da-entrega-adrs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Decisões Arquiteturais da Entrega (ADRs)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10. Decisões Arquiteturais da Entrega (ADRs)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#101-adr-004-modelo-dimensional-e-scd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.1 ADR-004: Modelo Dimensional e SCD
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#102-adr-005-ferramenta-de-visualizacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.2 ADR-005: Ferramenta de Visualização
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-painel-analitico" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Painel Analítico
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-diario-de-bordo-semanas-11-a-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Diário de Bordo (Semanas 11 a 13)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-guia-de-reprodutibilidade-da-entrega-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. Guia de Reprodutibilidade da Entrega 3
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../diario/DIARIO_DE_BORDO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diario de Bordo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../BASES_PUBLICAS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bases de Dados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CORRELACOES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Correlação Socioeconômica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo, Linhagem e Dicionário
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Catálogo, Linhagem e Dicionário
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dicionario/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visão Geral do Dicionário
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dicionario/SNGPC_E_OLTP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: SNGPC e OLTP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dicionario/IBGE_POPULACAO_E_DEMOGRAFIA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: IBGE População e Demografia
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dicionario/DATASUS_CID10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: DATASUS CID-10
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dicionario/IBGE_SOCIOECONOMICO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: IBGE socioeconômico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dicionario/DIMENSIONAL_AGREGADOS_E_LGPD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: Dimensional, Agregados, LGPD, Lakehouse e CDC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dicionario/DBT_E_MARTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: Modelos dbt e Camada Semântica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LINHAGEM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linhagem Ponta a Ponta e Exemplo Trabalhado
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalogo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo Interativo (dbt docs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CAMADA_ANALITICA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Camada Analítica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../METRICAS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Métricas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../MODELO_DIMENSIONAL/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modelo Dimensional
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../QUALIDADE_DADOS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qualidade dos Dados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LGPD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LGPD e Controle de Acesso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance/RELATORIO_PERFORMANCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Otimização de Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../orchestration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orquestração
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../QUERIES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Consultas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ARQUITETURA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-integrantes-da-squad-e-atribuicoes-na-entrega-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Integrantes da Squad e Atribuições na Entrega 3
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-resumo-executivo-da-entrega-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Resumo Executivo da Entrega 3
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-checklist-de-aceite-da-e3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Checklist de Aceite da E3
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-modelo-dimensional-e-scd-tipo-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Modelo Dimensional e SCD Tipo 2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Modelo Dimensional e SCD Tipo 2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-granularidade-declarada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Granularidade declarada
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-dimensao-de-variacao-lenta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Dimensão de variação lenta
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-transformacao-declarativa-em-camadas-dbt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Transformação Declarativa em Camadas (dbt)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-testes-de-qualidade-de-dados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Testes de Qualidade de Dados
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-orquestracao-com-airflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Orquestração com Airflow
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Orquestração com Airflow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-grafo-e-agendamento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 Grafo e agendamento
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72-falhas-exercitadas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 Falhas exercitadas
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-otimizacao-de-performance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Otimização de Performance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-sla-e-freshness-da-tabela-de-consumo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. SLA e Freshness da Tabela de Consumo
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9. SLA e Freshness da Tabela de Consumo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#91-definicao-e-sla" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1 Definição e SLA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#92-verificacao-em-tres-pontos-com-a-mesma-regra" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2 Verificação em três pontos, com a mesma regra
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-decisoes-arquiteturais-da-entrega-adrs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Decisões Arquiteturais da Entrega (ADRs)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10. Decisões Arquiteturais da Entrega (ADRs)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#101-adr-004-modelo-dimensional-e-scd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.1 ADR-004: Modelo Dimensional e SCD
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#102-adr-005-ferramenta-de-visualizacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.2 ADR-005: Ferramenta de Visualização
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-painel-analitico" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Painel Analítico
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-diario-de-bordo-semanas-11-a-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Diário de Bordo (Semanas 11 a 13)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-guia-de-reprodutibilidade-da-entrega-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. Guia de Reprodutibilidade da Entrega 3
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="release-notes-3-banco-de-dados-2">Release Notes 3 — Banco de Dados 2</h1>
+<p><strong>Nome do grupo:</strong> FarmaData<br />
+<strong>Tag da entrega:</strong> <code>e3</code><br />
+<strong>Data:</strong> 11/11/2026 <br />
+<strong>Semana:</strong> Semana 13 no cronograma<br />
+<strong>Domínio:</strong> Análise de Venda de Medicamentos Controlados e Antimicrobianos no Brasil (SNGPC/Anvisa) e Camada Analítica Dimensional  </p>
+<hr />
+<h2 id="1-integrantes-da-squad-e-atribuicoes-na-entrega-3">1. Integrantes da Squad e Atribuições na Entrega 3</h2>
+<table>
+<thead>
+<tr>
+<th>Integrante</th>
+<th>Matrícula / Identificador</th>
+<th>GitHub</th>
+<th>Atribuições Principais na E3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>João Paulo Lima da Silva</strong></td>
+<td>Membro da Squad</td>
+<td><a href="https://github.com/jpaulohe4rt">@jpaulohe4rt</a></td>
+<td>Modelo dimensional em esquema estrela com <code>dim_municipio</code> em SCD Tipo 2 e ADR-004 (PR #31, issue #24).</td>
+</tr>
+<tr>
+<td><strong>Pedro Augusto Sousa Siqueira</strong></td>
+<td>Membro da Squad</td>
+<td><a href="https://github.com/PedroSiq">@PedroSiq</a></td>
+<td>Transformação declarativa com dbt em camadas staging, intermediate e marts, com fato incremental (PR #39, issue #25).</td>
+</tr>
+<tr>
+<td><strong>Gabriel Freitas Balbino</strong></td>
+<td>180075462</td>
+<td><a href="https://github.com/gabrielfreitass1">@gabrielfreitass1</a></td>
+<td>Suíte de testes de qualidade de dados (esquema, unicidade, integridade referencial, volume e distribuição) com execução no CI (PR #35, issue #26).</td>
+</tr>
+<tr>
+<td><strong>João Pedro Ferreira Moraes</strong></td>
+<td>231028989</td>
+<td><a href="https://github.com/JoaoPedro2206">@JoaoPedro2206</a></td>
+<td>Orquestração no Airflow: DAG com grafo de dependências, retry com backoff exponencial, falha injetada e backfill (PR #34, issue #27).</td>
+</tr>
+<tr>
+<td><strong>Paola Rebeca Nascimento</strong></td>
+<td>Membro da Squad</td>
+<td><a href="https://github.com/paolaalim">@paolaalim</a></td>
+<td>Otimização da consulta crítica a partir do <code>EXPLAIN (ANALYZE, BUFFERS)</code>, com planos antes/depois e estudo de ablação (PR #33, issue #28).</td>
+</tr>
+<tr>
+<td><strong>Eduardo de Almeida Morais</strong></td>
+<td>231011275</td>
+<td><a href="https://github.com/Edumorais08">@Edumorais08</a></td>
+<td>SLA e métrica de freshness da tabela de consumo, com DAG diária e bloqueio do painel (PR #32 e complemento, issue #29); revisão do painel e benchmark real do ADR-005.</td>
+</tr>
+<tr>
+<td><strong>Ruan Sobreira Carvalho</strong></td>
+<td>211043763</td>
+<td><a href="https://github.com/Ruan-Carvalho">@Ruan-Carvalho</a></td>
+<td>ADR-005 e painel analítico em Streamlit respondendo à pergunta da E1 (PR #37, issue #30).</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-resumo-executivo-da-entrega-3">2. Resumo Executivo da Entrega 3</h2>
+<p>Na E2 o dado foi movido: do SNGPC para o PostgreSQL (lote idempotente e CDC) e daí para a camada aberta em Delta Lake. Na E3 ele passa a ser <strong>modelado para consumo, testado e posto para rodar sozinho</strong>:</p>
+<ol>
+<li><strong>Modelo dimensional:</strong> esquema estrela com fato no grão de uma dispensação e <code>dim_municipio</code> em SCD Tipo 2, cobrindo os <strong>68.264.756 registros</strong> de 2020 (12 meses).</li>
+<li><strong>Transformação declarativa:</strong> projeto dbt em três camadas (staging → intermediate → marts), com fato incremental.</li>
+<li><strong>Testes de dados:</strong> esquema, unicidade, integridade referencial, domínios, volume e distribuição, rodando no CI.</li>
+<li><strong>Orquestração:</strong> DAG no Airflow com retry, falha injetada e backfill executado.</li>
+<li><strong>Performance:</strong> consulta crítica de 40,0 s para 4,9 s a partir do plano de execução.</li>
+<li><strong>Freshness:</strong> SLA declarado para a tabela de consumo, verificado por função no banco, DAG diária e pelo próprio painel.</li>
+<li><strong>Painel analítico:</strong> Streamlit sobre o esquema estrela, com uma aba para cada parte da pergunta da E1.</li>
+</ol>
+<hr />
+<h2 id="3-checklist-de-aceite-da-e3">3. Checklist de Aceite da E3</h2>
+<table>
+<thead>
+<tr>
+<th>Item do Checklist de Aceite</th>
+<th>Status</th>
+<th>Onde está implementado / evidenciado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Modelo analítico com fato e dimensão, granularidade declarada e ao menos uma SCD</strong></td>
+<td>Concluído</td>
+<td><code>sql/11_dimensional_dim_municipio_scd.sql</code>, <code>sql/12_dimensional_fato_venda.sql</code>, granularidade em <code>docs/MODELO_DIMENSIONAL.md</code>, prova do SCD2 em <code>make test-scd2</code> e <code>docs/evidencias/scd2.txt</code>.</td>
+</tr>
+<tr>
+<td><strong>Transformações versionadas em ferramenta declarativa, organizadas em camadas</strong></td>
+<td>Concluído</td>
+<td>Projeto <code>dbt/</code> (staging, intermediate e marts), <code>make test-dbt</code>, evidência em <code>docs/evidencias/dbt.txt</code>.</td>
+</tr>
+<tr>
+<td><strong>Testes de dados: esquema, volume, unicidade, integridade referencial e distribuição</strong></td>
+<td>Concluído</td>
+<td><code>tests/qualidade_dados.sql</code> (<code>make test-qualidade</code>), CI em <code>.github/workflows/qualidade-dados.yml</code>, documentação em <code>docs/QUALIDADE_DADOS.md</code>, evidência em <code>docs/evidencias/qualidade_dados.txt</code>.</td>
+</tr>
+<tr>
+<td><strong>Orquestração agendada com grafo de dependência, retry e backfill demonstrado</strong></td>
+<td>Concluído</td>
+<td><code>airflow/dags/farmadata_pipeline.py</code>, documentação e capturas de tela em <code>docs/orchestration/README.md</code>.</td>
+</tr>
+<tr>
+<td><strong>Consulta otimizada com <code>EXPLAIN (ANALYZE, BUFFERS)</code> antes e depois</strong></td>
+<td>Concluído</td>
+<td><code>docs/performance/explain_before.txt</code>, <code>docs/performance/explain_after.txt</code>, <code>docs/performance/RELATORIO_PERFORMANCE.md</code>, <code>sql/14_otimizacao_performance.sql</code> (<code>make benchmark-performance</code>).</td>
+</tr>
+<tr>
+<td><strong>Métrica de freshness e SLA declarado para uma tabela de consumo</strong></td>
+<td>Concluído</td>
+<td><code>sql/13_controle_build.sql</code>, <code>make checar-freshness</code>, <code>airflow/dags/farmadata_freshness.py</code>, SLA em <code>docs/CAMADA_ANALITICA.md</code>, evidências <code>freshness.txt</code>, <code>freshness_airflow.txt</code> e <code>freshness_real.txt</code>, CI em <code>.github/workflows/freshness.yml</code>.</td>
+</tr>
+<tr>
+<td><strong>1 ADR sobre a escolha de modelagem analítica ou de ferramenta de transformação</strong></td>
+<td>Concluído</td>
+<td><code>docs/adr/ADR-004.md</code> (modelo dimensional e SCD). Complementar: <code>docs/adr/ADR-005.md</code> (ferramenta de visualização).</td>
+</tr>
+<tr>
+<td><strong>Painel analítico respondendo à pergunta de gestão da E1</strong></td>
+<td>Concluído</td>
+<td><code>src/dashboard/app.py</code> (<code>make dashboard</code>), decisão e benchmark em <code>docs/adr/ADR-005.md</code>.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-modelo-dimensional-e-scd-tipo-2">4. Modelo Dimensional e SCD Tipo 2</h2>
+<h3 id="41-granularidade-declarada">4.1 Granularidade declarada</h3>
+<blockquote>
+<p><strong>Uma linha em <code>fato_venda_medicamento</code> = uma dispensação (venda) de medicamento controlado ou antimicrobiano registrada no SNGPC, atribuída à versão do município vigente na data da venda.</strong></p>
+</blockquote>
+<p>É o mesmo grão de <code>venda_medicamento</code>, sem pré-agregação na fato. Agregar por UF e depois por município não duplica linhas, porque o único join versionado (<code>dim_municipio</code>) devolve exatamente uma versão por venda.</p>
+<h3 id="42-dimensao-de-variacao-lenta">4.2 Dimensão de variação lenta</h3>
+<ul>
+<li><code>dim_municipio</code> é SCD Tipo 2, com <code>valid_from</code>, <code>valid_to</code> e <code>is_current</code>. Um município renomeado ou com UF corrigida ganha uma nova versão, e as vendas antigas continuam ligadas ao nome da época.</li>
+<li>A fato faz o join temporal na carga:
+  <div class="highlight"><pre><span></span><code><span class="k">JOIN</span><span class="w"> </span><span class="n">dim_municipio</span><span class="w"> </span><span class="n">dm</span>
+<span class="w">  </span><span class="k">ON</span><span class="w"> </span><span class="n">dm</span><span class="p">.</span><span class="n">id_municipio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">id_municipio</span>
+<span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">data_venda</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">dm</span><span class="p">.</span><span class="n">valid_from</span>
+<span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">data_venda</span><span class="w"> </span><span class="o">&lt;</span><span class="w">  </span><span class="k">COALESCE</span><span class="p">(</span><span class="n">dm</span><span class="p">.</span><span class="n">valid_to</span><span class="p">,</span><span class="w"> </span><span class="s1">'infinity'</span><span class="p">)</span>
+</code></pre></div></li>
+<li>As chaves substitutas são determinísticas (md5 da chave natural), sem depender de sequências.</li>
+<li>A carga da fato falha se a contagem não bater com <code>venda_medicamento</code>, para que nenhuma venda suma em silêncio no join temporal.</li>
+</ul>
+<p>Prova do versionamento: <code>make test-scd2</code>, evidência em <a href="../../evidencias/scd2.txt"><code>docs/evidencias/scd2.txt</code></a>. Documento completo em <a href="../../MODELO_DIMENSIONAL/"><code>docs/MODELO_DIMENSIONAL.md</code></a>.</p>
+<hr />
+<h2 id="5-transformacao-declarativa-em-camadas-dbt">5. Transformação Declarativa em Camadas (dbt)</h2>
+<p>O projeto <code>dbt/</code> (dbt Core 1.12 com dbt-postgres) lê as tabelas de <code>public</code> como <em>sources</em> e grava em três schemas:</p>
+<table>
+<thead>
+<tr>
+<th>Camada</th>
+<th>Schema</th>
+<th>Materialização</th>
+<th>Conteúdo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>staging</strong></td>
+<td><code>dbt_staging</code></td>
+<td>view</td>
+<td>13 modelos que limpam texto, renomeiam colunas legadas e fixam tipos. Só esta camada lê a origem.</td>
+</tr>
+<tr>
+<td><strong>intermediate</strong></td>
+<td><code>dbt_intermediate</code></td>
+<td>view</td>
+<td>3 modelos com os joins de UF, CID-10, população do IBGE e clima do INMET, faixa etária e cálculo per capita.</td>
+</tr>
+<tr>
+<td><strong>marts</strong></td>
+<td><code>dbt_marts</code></td>
+<td>table</td>
+<td>4 dimensões e 2 fatos: <code>fct_venda_medicamento</code> (grão de venda) e <code>fct_venda_mensal_municipio</code> (grão mês × município).</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Fato incremental:</strong> <code>fct_venda_medicamento</code> usa <code>delete+insert</code> por <code>arquivo_origem</code>. Na recarga de um CSV, as linhas voltam com <code>id_venda</code> novo, e o arquivo é substituído por inteiro, sem duplicar.</li>
+<li><strong>Mudança de esquema:</strong> <code>on_schema_change: fail</code> faz o <code>dbt run</code> falhar em vez de ignorar uma coluna nova; <code>--full-refresh</code> reconstrói.</li>
+<li><strong>SCD2:</strong> a <code>dim_municipio</code> do dbt guarda só o estado atual. O histórico continua na <code>dim_municipio</code> do PL/pgSQL, como decidido no ADR-004, e é dela que o painel lê.</li>
+</ul>
+<p>Validação em banco temporário (<code>make test-dbt</code>): 22 modelos sem erro, linhagem sem ciclos, venda atrasada de janeiro absorvida pelo fato e recarga forçada de fevereiro sem duplicar. Evidência em <a href="../../evidencias/dbt.txt"><code>docs/evidencias/dbt.txt</code></a>.</p>
+<hr />
+<h2 id="6-testes-de-qualidade-de-dados">6. Testes de Qualidade de Dados</h2>
+<p>Suíte em <code>tests/qualidade_dados.sql</code>, executada por <code>make test-qualidade</code> e no CI a cada push:</p>
+<table>
+<thead>
+<tr>
+<th>Categoria</th>
+<th>O que é verificado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Esquema e unicidade</strong></td>
+<td>Constraints de chave presentes; chaves primárias únicas e sem nulos.</td>
+</tr>
+<tr>
+<td><strong>Integridade referencial</strong></td>
+<td>Todas as chaves estrangeiras declaradas, inclusive as chaves substitutas da fato.</td>
+</tr>
+<tr>
+<td><strong>Domínios</strong></td>
+<td>Quantidade, idade, sexo, campos exclusivos de antimicrobianos, regiões, receituário, calendário, população e clima; rejeição de datas futuras.</td>
+</tr>
+<tr>
+<td><strong>Volume</strong></td>
+<td>Mínimo de 1.000.000 vendas (configurável por <code>MIN_VENDAS</code>). Na base real: 68.264.756.</td>
+</tr>
+<tr>
+<td><strong>Distribuição</strong></td>
+<td>Série mensal nacional: falha se algum mês variar 40% ou mais contra a mediana dos meses do recorte.</td>
+</tr>
+<tr>
+<td><strong>Origem × fato</strong></td>
+<td>Contagem igual entre <code>venda_medicamento</code> e a fato: 68.264.756 / 68.264.756.</td>
+</tr>
+</tbody>
+</table>
+<p>O teste de distribuição tem um <strong>cenário negativo</strong>: a mesma função que avalia a série real recebe uma queda sintética de 50% e precisa detectá-la (detectada em 202005). Resultado na base real: <strong>APROVADO</strong>. Evidência em <a href="../../evidencias/qualidade_dados.txt"><code>docs/evidencias/qualidade_dados.txt</code></a> e documentação em <a href="../../QUALIDADE_DADOS/"><code>docs/QUALIDADE_DADOS.md</code></a>.</p>
+<hr />
+<h2 id="7-orquestracao-com-airflow">7. Orquestração com Airflow</h2>
+<h3 id="71-grafo-e-agendamento">7.1 Grafo e agendamento</h3>
+<p>DAG <code>farmadata_pipeline</code> (Airflow 2.10), agendada <code>@monthly</code>:</p>
+<div class="highlight"><pre><span></span><code>verificar_fonte_sngpc → extrair_sngpc → transformar_modelo_dimensional → validar_qualidade
+</code></pre></div>
+<ul>
+<li><code>max_active_runs=1</code>: a carga usa lock consultivo e a fato é recarregada por inteiro, então dois meses não rodam em paralelo.</li>
+<li><code>catchup=False</code>: o histórico só é reprocessado por backfill explícito.</li>
+</ul>
+<h3 id="72-falhas-exercitadas">7.2 Falhas exercitadas</h3>
+<ul>
+<li><strong>Retry com backoff:</strong> 3 retries (4 tentativas), espera base de 20 s, backoff exponencial com teto de 10 min. Com falha injetada por Airflow Variable (<code>make airflow-falha FALHAS=2</code>), a fonte falhou duas vezes e passou na terceira, com esperas de 39 s e 79 s.</li>
+<li><strong>Backfill:</strong> jan–jun/2020 reprocessados mês a mês (<code>make airflow-backfill</code>), sem duplicação.</li>
+<li><strong>Falha definitiva:</strong> o mês 202007, cujo CSV não existe, esgotou as 4 tentativas, disparou o alerta de falha e deixou as tasks seguintes como <code>upstream_failed</code>, sem carga parcial.</li>
+</ul>
+<p>Capturas de tela e logs em <a href="../../orchestration/"><code>docs/orchestration/README.md</code></a>.</p>
+<hr />
+<h2 id="8-otimizacao-de-performance">8. Otimização de Performance</h2>
+<p>A consulta crítica do esquema estrela (fato + três dimensões, recorte jan/2020, 6,1 milhões de linhas) levava <strong>40,0 s</strong>. O <code>EXPLAIN (ANALYZE, BUFFERS)</code> mostrou que as dimensões em view calculavam a chave substituta em tempo de execução como <code>TEXT</code>, enquanto a fato guarda <code>CHAR(32)</code>: o PostgreSQL fazia cast em todas as linhas, errava a cardinalidade em 31x e despejava 1,83 GB em disco temporário.</p>
+<table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>Antes</th>
+<th>Depois</th>
+<th>Ganho</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tempo de execução</td>
+<td>40,0 s</td>
+<td><strong>4,9 s</strong></td>
+<td>−87,7% (8,1x)</td>
+</tr>
+<tr>
+<td>Blocos compartilhados lidos</td>
+<td>1.264 MB</td>
+<td><strong>334 MB</strong></td>
+<td>−73,6%</td>
+</tr>
+<tr>
+<td>Spill temporário em disco</td>
+<td>1.829 MB</td>
+<td><strong>0 MB</strong></td>
+<td>−100%</td>
+</tr>
+<tr>
+<td>HashAggregate</td>
+<td>129 batches</td>
+<td><strong>1 batch</strong></td>
+<td>todo em memória</td>
+</tr>
+</tbody>
+</table>
+<p>Intervenções, medidas uma a uma no estudo de ablação: chaves substitutas persistidas com o mesmo tipo da fato, índice parcial de cobertura com <code>INCLUDE</code> (Index Only Scan, <code>Heap Fetches: 0</code>) e <code>work_mem = '256MB'</code> com <code>jit = off</code>. Planos completos em <code>docs/performance/explain_before.txt</code> e <code>explain_after.txt</code>; análise em <a href="../../performance/RELATORIO_PERFORMANCE/"><code>docs/performance/RELATORIO_PERFORMANCE.md</code></a>.</p>
+<hr />
+<h2 id="9-sla-e-freshness-da-tabela-de-consumo">9. SLA e Freshness da Tabela de Consumo</h2>
+<h3 id="91-definicao-e-sla">9.1 Definição e SLA</h3>
+<ul>
+<li><strong>Tabela coberta:</strong> <code>fato_venda_medicamento</code>.</li>
+<li><strong>Freshness:</strong> defasagem entre a última carga (<code>carga_arquivo.carregado_em</code>) e a última construção da fato (<code>controle_build.construido_em</code>). A construção é registrada na mesma transação da recarga, então só conta fato construída por inteiro.</li>
+<li><strong>SLA:</strong> a fato é reconstruída em até <strong>24 horas</strong> depois de cada carga, recarga ou backfill.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Estado</th>
+<th>Condição</th>
+<th>Ação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OK</td>
+<td>nenhuma carga posterior à última construção</td>
+<td>nenhuma</td>
+</tr>
+<tr>
+<td>WARN</td>
+<td>carga pendente há mais de 24 h</td>
+<td>alerta <code>FRESHNESS_WARN</code> e reconstrução</td>
+</tr>
+<tr>
+<td>ERRO</td>
+<td>carga pendente há mais de 48 h, ou fato nunca construída</td>
+<td>bloqueio do painel e reconstrução</td>
+</tr>
+</tbody>
+</table>
+<h3 id="92-verificacao-em-tres-pontos-com-a-mesma-regra">9.2 Verificação em três pontos, com a mesma regra</h3>
+<p>A regra fica numa função só, <code>checar_freshness(tabela, warn_h, erro_h)</code> (<code>sql/13_controle_build.sql</code>):
+- <strong>CLI:</strong> <code>make checar-freshness</code>, com código de saída 0, 1 ou 2.
+- <strong>Airflow:</strong> DAG diária <code>farmadata_freshness</code>. No WARN grava alerta e passa; no ERRO falha sem retry, e a task a jusante <code>atualizar_painel</code> fica <code>upstream_failed</code>.
+- <strong>Painel:</strong> ao abrir, o Streamlit chama a mesma função. No ERRO mostra o erro e não exibe os gráficos; no WARN mostra um aviso.</p>
+<p>Evidências: atraso induzido em <a href="../../evidencias/freshness.txt"><code>freshness.txt</code></a>, os quatro cenários da DAG em <a href="../../evidencias/freshness_airflow.txt"><code>freshness_airflow.txt</code></a> e a checagem no banco real em <a href="../../evidencias/freshness_real.txt"><code>freshness_real.txt</code></a>. O teste roda no CI a cada push. Documentação em <a href="../../CAMADA_ANALITICA/"><code>docs/CAMADA_ANALITICA.md</code></a>.</p>
+<hr />
+<h2 id="10-decisoes-arquiteturais-da-entrega-adrs">10. Decisões Arquiteturais da Entrega (ADRs)</h2>
+<h3 id="101-adr-004-modelo-dimensional-e-scd">10.1 ADR-004: Modelo Dimensional e SCD</h3>
+<ul>
+<li><strong>Decisão:</strong> esquema estrela nativo no PostgreSQL 16, com SCD2 idempotente em PL/pgSQL e chaves substitutas md5.</li>
+<li><strong>Alternativas descartadas:</strong> esquema estrela no Delta Lake (duplicaria a OBT já otimizada da E2) e SCD2 via <code>dbt snapshot</code> (ferramenta nova só para o versionamento).</li>
+<li>Documento completo: <a href="../../adr/ADR-004/"><code>docs/adr/ADR-004.md</code></a>.</li>
+</ul>
+<h3 id="102-adr-005-ferramenta-de-visualizacao">10.2 ADR-005: Ferramenta de Visualização</h3>
+<ul>
+<li><strong>Decisão:</strong> Streamlit conectado ao esquema estrela no PostgreSQL, com cache em memória.</li>
+<li><strong>Alternativas:</strong> opção nula (SQL puro / CLI) e Streamlit sobre DuckDB/Delta Lake.</li>
+<li><strong>Medição real</strong> (aba de clima, 68 milhões de linhas, mesma máquina, 5 execuções sem cache):</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Alternativa</th>
+<th>p50</th>
+<th>máx</th>
+<th>Total conferido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B — Streamlit + PostgreSQL (escolhida)</td>
+<td>50,1 s</td>
+<td>58,0 s</td>
+<td>113.310.463</td>
+</tr>
+<tr>
+<td>C — Streamlit + DuckDB / Delta Lake</td>
+<td>24,6 s</td>
+<td>27,3 s</td>
+<td>113.310.463</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Por que B, mesmo mais lenta:</strong> C também fica muito acima da meta de 2,5 s; o que resolve é uma tabela agregada, e com ela a diferença deixa de importar. B lê tudo de um lugar (fato com SCD2, IBGE, clima, CID) e usa a mesma checagem de freshness. A primeira carga lenta está registrada como problema conhecido.</li>
+<li>Documento completo: <a href="../../adr/ADR-005/"><code>docs/adr/ADR-005.md</code></a>.</li>
+</ul>
+<hr />
+<h2 id="11-painel-analitico">11. Painel Analítico</h2>
+<p><code>src/dashboard/app.py</code>, aberto com <code>make dashboard</code> em <code>http://localhost:8501</code>. Uma aba para cada parte da pergunta da E1, todas lendo a <code>fato_venda_medicamento</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Aba</th>
+<th>Pergunta</th>
+<th>O que o dado mostrou (2020)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Território &amp; Per Capita (IBGE)</strong></td>
+<td>Volume alto é só porte populacional?</td>
+<td>São Paulo lidera em volume absoluto (~1,2 milhão de dispensações), mas o ranking por 1.000 habitantes (municípios com mais de 30 mil hab.) é liderado por cidades-polo do Sul, como Erechim/RS (~1.395 por 1.000 hab.).</td>
+</tr>
+<tr>
+<td><strong>2. Sazonalidade Climática (INMET)</strong></td>
+<td>Meses frios têm mais antimicrobiano?</td>
+<td>Correlação positiva e moderada (r = +0,56): os meses quentes tiveram mais antimicrobiano, e a hipótese <strong>não se confirmou</strong>. A pandemia derrubou abril e maio, e a média nacional mistura regiões sem inverno marcado.</td>
+</tr>
+<tr>
+<td><strong>3. Diagnóstico CID-10 (DATASUS)</strong></td>
+<td>Para que os antimicrobianos são receitados?</td>
+<td>Infecções intestinais bacterianas (A04, 163 mil) e infecção bacteriana não especificada (63 mil) lideram. Só 0,6% das vendas de antimicrobianos trazem CID, então a aba mostra uma amostra pequena.</td>
+</tr>
+</tbody>
+</table>
+<p>A métrica do ranking é <strong>dispensações</strong> (registros de venda), e não a soma da quantidade: a carga não grava a unidade de medida (caixa, frasco), e poucos registros enormes distorciam a soma. As abas 2 e 3 somam quantidade, com o rótulo "embalagens".</p>
+<hr />
+<h2 id="12-diario-de-bordo-semanas-11-a-13">12. Diário de Bordo (Semanas 11 a 13)</h2>
+<p>Reuniões, divisão das issues da E3, bloqueios e soluções estão registrados em:
+👉 <a href="../../diario/DIARIO_DE_BORDO/"><code>docs/diario/DIARIO_DE_BORDO.md</code></a></p>
+<hr />
+<h2 id="13-guia-de-reprodutibilidade-da-entrega-3">13. Guia de Reprodutibilidade da Entrega 3</h2>
+<div class="highlight"><pre><span></span><code><span class="c1"># 1. Subir o banco e carregar SNGPC 2020, CID-10, IBGE e INMET (20–60 min)</span>
+make<span class="w"> </span>up
+docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>carga<span class="w">          </span><span class="c1"># aguardar o container "carga" terminar</span>
+
+<span class="c1"># 2. Construir o modelo dimensional e provar o SCD2</span>
+make<span class="w"> </span>modelo-dimensional
+make<span class="w"> </span>test-scd2
+
+<span class="c1"># 3. Transformação declarativa (dbt, em banco temporário)</span>
+make<span class="w"> </span>test-dbt
+
+<span class="c1"># 4. Testes de qualidade de dados</span>
+make<span class="w"> </span>test-qualidade
+
+<span class="c1"># 5. Performance: índices e planos antes/depois</span>
+make<span class="w"> </span>otimizar-performance
+make<span class="w"> </span>benchmark-performance
+
+<span class="c1"># 6. Freshness: checagem e atraso induzido</span>
+make<span class="w"> </span>checar-freshness
+make<span class="w"> </span>test-freshness
+
+<span class="c1"># 7. Orquestração: Airflow com fixtures, falha injetada e backfill</span>
+make<span class="w"> </span>airflow-demo
+make<span class="w"> </span>airflow-falha<span class="w"> </span><span class="nv">FALHAS</span><span class="o">=</span><span class="m">2</span>
+make<span class="w"> </span>airflow-backfill<span class="w"> </span><span class="nv">INICIO</span><span class="o">=</span><span class="m">2020</span>-01-01<span class="w"> </span><span class="nv">FIM</span><span class="o">=</span><span class="m">2020</span>-06-01
+
+<span class="c1"># 8. DAG diária de freshness (precisa do passo 7: Airflow de pé e backfill feito)</span>
+make<span class="w"> </span>test-freshness-airflow
+
+<span class="c1"># 9. Painel analítico e benchmark do ADR-005</span>
+make<span class="w"> </span>modelo-dimensional<span class="w">               </span><span class="c1"># se já não tiver feito</span>
+make<span class="w"> </span>dashboard<span class="w">                        </span><span class="c1"># http://localhost:8501</span>
+make<span class="w"> </span>benchmark-painel
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

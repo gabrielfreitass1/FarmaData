@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmaData — E4: Catálogo, linhagem e dicionário de dados (#46)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css">
+  <style>
+    :root { --r-background-color: #0d1117; --r-main-color: #e6edf3; --r-heading-color: #58a6ff; --borda: #30363d; --suave: #8b949e; }
+    .reveal { font-family: -apple-system, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+    .reveal h2 { text-transform: none; font-size: 1.35em; border-bottom: 2px solid var(--borda); padding-bottom: 10px; margin-bottom: 22px; }
+    .reveal p { font-size: .62em; line-height: 1.45; }
+    .reveal table { width: 100%; font-size: .58em; border-collapse: collapse; }
+    .reveal th { color: #58a6ff; border-bottom: 2px solid var(--borda); padding: 7px 10px; }
+    .reveal td { border-bottom: 1px solid #21262d; padding: 7px 10px; }
+    .num { text-align: right !important; font-variant-numeric: tabular-nums; }
+    .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; text-align: left; }
+    .cartao { background: #161b22; border: 1px solid var(--borda); border-radius: 8px; padding: 14px 18px; }
+    .cartao p { margin: 0; }
+    .cartao strong { color: #58a6ff; }
+    .reveal p.grande { font-size: 1.5em; font-weight: 800; color: #3fb950; line-height: 1.1; }
+    .nao { color: #f85149; } .sim { color: #3fb950; }
+    .reveal pre { font-size: .42em; width: 100%; margin: 10px 0; box-shadow: none; }
+    .reveal pre code { background: #161b22; padding: 12px; border-radius: 6px; }
+    .fonte { color: var(--suave); font-size: .42em !important; margin-top: 14px !important; }
+  </style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+  <section>
+    <h2>Nenhuma coluna órfã: 100% das bases, tabelas e marts documentados</h2>
+    <div class="grade">
+      <div class="cartao">
+        <p class="grande">61 objetos</p>
+        <p>no catálogo dbt (<strong>30 sources + 31 modelos</strong>) com 100% das colunas descritas e validadas contra o <code>catalog.json</code> do PostgreSQL, além de Delta Lake e CDC</p>
+      </div>
+      <div class="cartao">
+        <p class="grande">3 exposures</p>
+        <p>declaradas de ponta a ponta: <strong>Painel Streamlit</strong> (views SQL <code>agg_*</code> + LGPD <code>k &ge; 5</code> em 0,28 s), <strong>GitHub Pages</strong> e <strong>ETL Reverso</strong> (<code>mrt_metricas</code>)</p>
+      </div>
+    </div>
+    <table style="margin-top:20px">
+      <thead><tr><th>Descoberta ao cruzar código × esquema</th><th>Por que precisava estar no dicionário</th></tr></thead>
+      <tbody>
+        <tr><td>Dois caminhos reais: SQL <code>agg_*</code> (<code>sql/16–19</code>) no painel e <code>mrt_metricas</code> no Pages/ETL reverso</td><td>Sem mapear os dois, a linhagem do Streamlit parava no meio ou apontava para tabela errada</td></tr>
+        <tr><td><code>id_conselho</code>, <code>id_tipo_receituario</code> e <code>id_unidade_*</code> têm <span class="nao">100% de nulos</span>; <code>codigo_cid10</code> tem <span class="nao">99,5%</span></td><td>Diferencia minimização LGPD e regra da receita de antimicrobiano de uma falha de carga</td></tr>
+        <tr><td><code>clima_mensal_uf</code> / <code>stg_clima_mensal_uf</code> mantidos sem dependentes downstream</td><td>Preserva reprodutibilidade da E2/E3 deixando explícito que zero métricas da E4 usam clima</td></tr>
+      </tbody>
+    </table>
+    <p class="fonte">Dicionário completo: docs/dicionario/README.md · Validação automática: make catalogo (docs/evidencias/catalogo_dbt.txt)</p>
+    <aside class="notes">Geramos o dbt docs --static num banco temporário com sql/01–20 aplicados e zero linhas de dados: captura todos os tipos físicos sem expor microdados no GitHub Pages.</aside>
+  </section>
+
+  <section>
+    <h2>Da tela até a URL pública sem parar no meio</h2>
+    <div class="cartao" style="text-align:left; margin-bottom:14px;">
+      <p><strong>Exemplo trabalhado — Aba 2, card &ldquo;Relação com a renda&rdquo; (Spearman = <span class="sim">0,69</span> nos municípios &gt; 30 mil hab / <span class="sim">0,63</span> por UF)</strong></p>
+      <pre><code>[Eixo X: Renda]   servicodados.ibge.gov.br/.../agregados/10295/periodos/2022/variaveis/13431 (Censo 2022)
+                  -> carregar_ibge_socioeconomico.js -> public.ibge_renda_municipio (sql/15)
+                  -> stg_ibge_renda_municipio -> int_socioeconomico_municipio -> fct_socioeconomico_municipio
+                  -> queries.carregar_indicadores_socioeconomicos() -> app.py (renda_pc, ex.: RS = R$ 2.042,10)
+
+[Eixo Y: Consumo] dados.anvisa.gov.br/dados/SNGPC/Industrializados/EDA_Industrializados_2020MM.csv + IBGE 6579
+                  -> carregar_sngpc.js / carregar_ibge_populacao.js -> venda_medicamento (sql/07) + ibge_populacao_municipio
+                  -> fato_venda_medicamento (sql/12) -> agg_venda_mensal_municipio (sql/18) -> app.py (RS = 572,8 / 1.000 hab)
+                  └─> ramo dbt: mrt_metricas.antimicrobianos_por_100k_hab -> P95 municipal -> ETL Reverso (Vigilância)</code></pre>
+    </div>
+    <div class="grade">
+      <div class="cartao">
+        <p><strong>Fora do dbt também rastreado</strong></p>
+        <p>WAL <code>pgoutput</code> &rarr; Debezium &rarr; Kafka (<code>farmadata.public.venda_medicamento</code>) e Parquet/Delta particionado (<code>ano, mes</code>) lido no DuckDB.</p>
+      </div>
+      <div class="cartao">
+        <p><strong>Catálogo publicado no Pages</strong></p>
+        <p><code>dbt docs generate --static</code> publicado junto ao MkDocs em <code>/catalogo/</code>, navegável sem servidor.</p>
+      </div>
+    </div>
+    <p class="fonte">Passo a passo auditável e diagrama Mermaid completo: docs/LINHAGEM.md</p>
+    <aside class="notes">Qualquer pessoa abre a URL da API SIDRA 10295 ou o CSV da Anvisa e confere os valores de entrada do card.</aside>
+  </section>
+
+  <section>
+    <h2>O que isso permite decidir</h2>
+    <table>
+      <thead><tr><th>Decisão</th><th>O que no catálogo e na linhagem decide</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Auditar divergências</strong> entre Streamlit, GitHub Pages e lista de fiscalização do ETL reverso</td><td>Rastreio coluna a coluna mostra onde cada consumidor lê (<code>agg_*</code> vs. <code>mrt_metricas</code>) e qual fórmula aplica</td></tr>
+        <tr><td><strong>Não abrir incidente falso</strong> por coluna vazia nem usar campo esparso como filtro nacional</td><td>Nulos esperados documentados: 100% em prescritor/receituário (LGPD), 99,5% em CID-10 e 0,9% (48 cidades) sem código IBGE</td></tr>
+        <tr><td><strong>Medir impacto de mudança</strong> antes de alterar schema, API externa ou rodar o descarte LGPD de 180 dias</td><td>Grafo de dependências mostra exatamente quais views, marts e abas usam idade/sexo/CID e quais ficam intactos</td></tr>
+        <tr><td><strong>Onde plugar um novo consumidor</strong> (API externa, relatório estadual ou novo painel)</td><td>Regra explícita: métricas territoriais saem prontas de <code>mrt_metricas</code> (soma/soma); cortes sensíveis saem de <code>painel.agg_*</code> (<code>k &ge; 5</code>)</td></tr>
+        <tr><td><strong>Desativar bases ou ramos sem risco</strong> (como clima INMET ou conector CDC parado)</td><td>Exposures comprovam zero consumidores ativos em <code>stg_clima_mensal_uf</code> e isolam CDC/Lakehouse como ramos independentes</td></tr>
+      </tbody>
+    </table>
+    <p class="fonte">Catálogo e linhagem completos: docs/LINHAGEM.md · docs/dicionario/README.md · docs/catalogo/index.html</p>
+  </section>
+
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>Reveal.initialize({ hash: true, slideNumber: 'c/t', plugins: [RevealNotes] });</script>
+</body>
+</html>

@@ -1,0 +1,2714 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentação técnica do FarmaData — venda de medicamentos controlados e antimicrobianos (SNGPC/Anvisa)">
+      
+      
+        <meta name="author" content="Equipe de desenvolvimento">
+      
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../IBGE_POPULACAO_E_DEMOGRAFIA/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Dicionário: SNGPC e OLTP - FarmaData</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#dicionario-de-dados-sngpc-anvisa-e-tabelas-oltp-controle" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href="../.." title="FarmaData" class="md-header__button md-logo" aria-label="FarmaData" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            FarmaData
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Dicionário: SNGPC e OLTP
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Abas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Início
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../adr/ADR-001/" class="md-tabs__link">
+          
+  
+  
+  ADR
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../entregas/E1/" class="md-tabs__link">
+          
+  
+  
+  Entregas
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../diario/DIARIO_DE_BORDO/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Diario de Bordo
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../BASES_PUBLICAS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Bases de Dados
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../CORRELACOES/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Correlação Socioeconômica
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Catálogo, Linhagem e Dicionário
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../CAMADA_ANALITICA/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Camada Analítica
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../METRICAS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Métricas
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../MODELO_DIMENSIONAL/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Modelo Dimensional
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../QUALIDADE_DADOS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Qualidade dos Dados
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../LGPD/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  LGPD e Controle de Acesso
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../performance/RELATORIO_PERFORMANCE/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Otimização de Performance
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../orchestration/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Orquestração
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../QUERIES/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Consultas
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../ARQUITETURA/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Arquitetura
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="FarmaData" class="md-nav__button md-logo" aria-label="FarmaData" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    FarmaData
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ADR
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-001/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-001 — Modelagem do Sistema de Origem FarmaData
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-002/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-002 — Mecanismo de Ingestão e Formato de Armazenamento Aberto (Issue #9)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-003/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0003 — Realocar eventos atrasados para o período da dispensação com rastreabilidade por arquivo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-004/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-004 — Modelo Dimensional e Dimensão de Variação Lenta (SCD)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/ADR-005/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-005 — Disponibilização: camada semântica, painel e ETL reverso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entregas
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Entregas
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../entregas/E1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 1 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../entregas/E2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 2 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../entregas/E3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 3 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../diario/DIARIO_DE_BORDO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diario de Bordo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../BASES_PUBLICAS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bases de Dados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CORRELACOES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Correlação Socioeconômica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo, Linhagem e Dicionário
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Catálogo, Linhagem e Dicionário
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visão Geral do Dicionário
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: SNGPC e OLTP
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: SNGPC e OLTP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-fonte-publica-csv-mensal-do-sngpc-anvisa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Fonte pública: CSV mensal do SNGPC / Anvisa
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Fonte pública: CSV mensal do SNGPC / Anvisa">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#layout-do-arquivo-bruto-eda_industrializados_aaaammcsv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layout do arquivo bruto (EDA_Industrializados_AAAAMM.csv)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-tabelas-oltp-de-dimensoes-e-dominios-public" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Tabelas OLTP de dimensões e domínios (public)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Tabelas OLTP de dimensões e domínios (public)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#unidade_federativa-sql01_geografia_ufsql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        unidade_federativa (sql/01_geografia_uf.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#municipio-sql02_geografia_municipiosql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        municipio (sql/02_geografia_municipio.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#periodo-sql03_tempo_periodosql-sql11_dimensional_dim_municipio_scdsql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        periodo (sql/03_tempo_periodo.sql + sql/11_dimensional_dim_municipio_scd.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#medicamento-sql04_medicamentosql-sql11_dimensional_dim_municipio_scdsql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        medicamento (sql/04_medicamento.sql + sql/11_dimensional_dim_municipio_scd.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dominios-fixos-do-dicionario-anvisa-sql06_prescritor_listassql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Domínios fixos do dicionário Anvisa (sql/06_prescritor_listas.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-tabela-fato-oltp-venda_medicamento-sql07_venda_medicamentosql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Tabela fato OLTP: venda_medicamento (sql/07_venda_medicamento.sql)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-tabelas-operacionais-de-controle-public" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Tabelas operacionais de controle (public)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Tabelas operacionais de controle (public)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#carga_arquivo-criada-por-scriptscarregar_sngpcjs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        carga_arquivo (criada por scripts/carregar_sngpc.js)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#controle_build-sql13_controle_buildsql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        controle_build (sql/13_controle_build.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../IBGE_POPULACAO_E_DEMOGRAFIA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: IBGE População e Demografia
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DATASUS_CID10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: DATASUS CID-10
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../IBGE_SOCIOECONOMICO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: IBGE socioeconômico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DIMENSIONAL_AGREGADOS_E_LGPD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: Dimensional, Agregados, LGPD, Lakehouse e CDC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DBT_E_MARTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: Modelos dbt e Camada Semântica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LINHAGEM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linhagem Ponta a Ponta e Exemplo Trabalhado
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalogo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo Interativo (dbt docs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CAMADA_ANALITICA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Camada Analítica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../METRICAS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Métricas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../MODELO_DIMENSIONAL/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modelo Dimensional
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../QUALIDADE_DADOS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qualidade dos Dados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LGPD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LGPD e Controle de Acesso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance/RELATORIO_PERFORMANCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Otimização de Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../orchestration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orquestração
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../QUERIES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Consultas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ARQUITETURA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-fonte-publica-csv-mensal-do-sngpc-anvisa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Fonte pública: CSV mensal do SNGPC / Anvisa
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Fonte pública: CSV mensal do SNGPC / Anvisa">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#layout-do-arquivo-bruto-eda_industrializados_aaaammcsv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layout do arquivo bruto (EDA_Industrializados_AAAAMM.csv)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-tabelas-oltp-de-dimensoes-e-dominios-public" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Tabelas OLTP de dimensões e domínios (public)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Tabelas OLTP de dimensões e domínios (public)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#unidade_federativa-sql01_geografia_ufsql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        unidade_federativa (sql/01_geografia_uf.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#municipio-sql02_geografia_municipiosql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        municipio (sql/02_geografia_municipio.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#periodo-sql03_tempo_periodosql-sql11_dimensional_dim_municipio_scdsql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        periodo (sql/03_tempo_periodo.sql + sql/11_dimensional_dim_municipio_scd.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#medicamento-sql04_medicamentosql-sql11_dimensional_dim_municipio_scdsql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        medicamento (sql/04_medicamento.sql + sql/11_dimensional_dim_municipio_scd.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dominios-fixos-do-dicionario-anvisa-sql06_prescritor_listassql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Domínios fixos do dicionário Anvisa (sql/06_prescritor_listas.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-tabela-fato-oltp-venda_medicamento-sql07_venda_medicamentosql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Tabela fato OLTP: venda_medicamento (sql/07_venda_medicamento.sql)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-tabelas-operacionais-de-controle-public" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Tabelas operacionais de controle (public)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Tabelas operacionais de controle (public)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#carga_arquivo-criada-por-scriptscarregar_sngpcjs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        carga_arquivo (criada por scripts/carregar_sngpc.js)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#controle_build-sql13_controle_buildsql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        controle_build (sql/13_controle_build.sql)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="dicionario-de-dados-sngpc-anvisa-e-tabelas-oltp-controle">Dicionário de Dados — SNGPC (Anvisa) e Tabelas OLTP / Controle</h1>
+<p>Documentação das colunas originais dos arquivos abertos do <strong>SNGPC/Anvisa</strong>, das tabelas normalizadas do esquema transacional OLTP (<code>sql/01</code> a <code>sql/04</code>, <code>sql/06</code>, <code>sql/07</code>) e das tabelas operacionais de controle (<code>carga_arquivo</code> e <code>controle_build</code>, <code>sql/13</code>).</p>
+<hr />
+<h2 id="1-fonte-publica-csv-mensal-do-sngpc-anvisa">1. Fonte pública: CSV mensal do SNGPC / Anvisa</h2>
+<ul>
+<li><strong>Conjunto de dados:</strong> Venda de Medicamentos Controlados e Antimicrobianos — Medicamentos Industrializados (SNGPC/Anvisa).</li>
+<li><strong>URL de catálogo (dados.gov.br):</strong> <code>https://dados.gov.br/dados/conjuntos-dados/venda-de-medicamentos-controlados-e-antimicrobianos---medicamentos-industrializados</code></li>
+<li><strong>URL direta de download dos arquivos:</strong> <code>https://dados.anvisa.gov.br/dados/SNGPC/Industrializados/EDA_Industrializados_{AAAAMM}.csv</code></li>
+<li><strong>Codificação e formato:</strong> <code>Windows-1252</code> (<code>latin1</code>), separador <code>;</code>, valores decimais com vírgula.</li>
+<li><strong>Script de carga:</strong> <code>scripts/carregar_sngpc.js</code> (<code>make carga-sngpc</code> / <code>make carga-incremental</code>).</li>
+</ul>
+<h3 id="layout-do-arquivo-bruto-eda_industrializados_aaaammcsv">Layout do arquivo bruto (<code>EDA_Industrializados_AAAAMM.csv</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Coluna no CSV</th>
+<th>Tipo bruto</th>
+<th>Descrição</th>
+<th>Destino no PostgreSQL</th>
+<th>Unidade</th>
+<th>Nulos / Regras na carga</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NU_ANO_VENDA</code></td>
+<td>texto numérico</td>
+<td>Ano em que ocorreu a dispensação na farmácia</td>
+<td><code>venda_medicamento.id_periodo</code> e <code>data_venda</code></td>
+<td>ano</td>
+<td>Obrigatório; fora de <code>periodo</code> rejeita linha (<code>periodo_fora_do_recorte</code>)</td>
+</tr>
+<tr>
+<td><code>NU_MES_VENDA</code></td>
+<td>texto numérico</td>
+<td>Mês em que ocorreu a dispensação (1 a 12). Define a janela real do evento mesmo quando chega em CSV posterior (ADR-003)</td>
+<td><code>venda_medicamento.id_periodo</code> e <code>data_venda</code></td>
+<td>mês</td>
+<td>Obrigatório; divergência frente ao nome do CSV contabiliza em <code>carga_arquivo.eventos_atrasados</code></td>
+</tr>
+<tr>
+<td><code>SG_UF_VENDA</code></td>
+<td>texto (2 letras)</td>
+<td>Sigla da UF do estabelecimento farmacêutico</td>
+<td><code>municipio.sigla_uf</code></td>
+<td>código UF</td>
+<td>Obrigatório; UF fora das 27 oficiais rejeita linha (<code>uf_invalida</code>)</td>
+</tr>
+<tr>
+<td><code>NO_MUNICIPIO_VENDA</code></td>
+<td>texto</td>
+<td>Nome do município da farmácia dispensadora</td>
+<td><code>municipio.nome_municipio</code> → <code>venda_medicamento.id_municipio</code></td>
+<td>—</td>
+<td>Obrigatório; vazio rejeita linha (<code>sem_municipio</code>)</td>
+</tr>
+<tr>
+<td><code>DS_PRINCIPIO_ATIVO</code></td>
+<td>texto</td>
+<td>Nome do princípio ativo (DCB) do medicamento dispensado</td>
+<td><code>medicamento.principio_ativo</code> → <code>venda_medicamento.id_medicamento</code></td>
+<td>—</td>
+<td>Obrigatório; vazio rejeita linha (<code>sem_principio_ativo</code>)</td>
+</tr>
+<tr>
+<td><code>DS_DESCRICAO_APRESENTACAO</code></td>
+<td>texto</td>
+<td>Apresentação comercial (concentração, forma farmacêutica e embalagem)</td>
+<td><code>medicamento.descricao_apresentacao</code> → <code>venda_medicamento.id_medicamento</code></td>
+<td>—</td>
+<td>Obrigatório; vazio rejeita linha (<code>sem_apresentacao</code>)</td>
+</tr>
+<tr>
+<td><code>QTD_VENDIDA</code> (ou <code>QT_VENDIDA</code>)</td>
+<td>texto decimal</td>
+<td>Quantidade comercial dispensada</td>
+<td><code>venda_medicamento.quantidade_vendida</code></td>
+<td>embalagens / unidades</td>
+<td>Obrigatório; valor $\le 0$ ou não numérico rejeita linha (<code>quantidade_invalida</code>)</td>
+</tr>
+<tr>
+<td><code>DS_UNIDADE_MEDIDA</code></td>
+<td>texto / código</td>
+<td>Unidade física da embalagem no dicionário Anvisa</td>
+<td>Não gravada pelo loader (<code>id_unidade_medida</code> fica <code>NULL</code>)</td>
+<td>—</td>
+<td>Ignorada na carga em lote</td>
+</tr>
+<tr>
+<td><code>SG_CONSELHO_PROFISSIONAL</code></td>
+<td>texto</td>
+<td>Sigla do conselho de classe do prescritor (CRM, CRO, CRMV etc.)</td>
+<td>Não gravada por minimização LGPD (<code>id_conselho</code> fica <code>NULL</code>)</td>
+<td>—</td>
+<td>Não coletada no banco</td>
+</tr>
+<tr>
+<td><code>TP_RECEITUARIO</code></td>
+<td>código numérico</td>
+<td>Tipo de receituário; código <code>'5'</code> identifica antimicrobianos no dicionário atualizado da Anvisa</td>
+<td>Usado para derivar <code>venda_medicamento.eh_antimicrobiano</code></td>
+<td>código</td>
+<td>Sim; quando vazio, <code>eh_antimicrobiano</code> também é verdadeiro se houver CID, sexo ou idade</td>
+</tr>
+<tr>
+<td><code>CO_CID10</code></td>
+<td>texto</td>
+<td>Código CID-10 informado na receita de antimicrobiano</td>
+<td><code>venda_medicamento.codigo_cid10</code> (validado contra <code>cid10.codigo</code>)</td>
+<td>código CID-10</td>
+<td>~99,5% vazio/nulo; códigos inexistentes em <code>cid10</code> viram <code>NULL</code></td>
+</tr>
+<tr>
+<td><code>SG_SEXO</code></td>
+<td>código (<code>1</code>/<code>2</code>)</td>
+<td>Sexo do paciente (<code>1</code> = Masculino, <code>2</code> = Feminino), exclusivo de antimicrobianos</td>
+<td><code>venda_medicamento.sexo_paciente</code> (<code>'M'</code> / <code>'F'</code>)</td>
+<td>—</td>
+<td>100% vazio em Portaria 344; ~25% vazio em antimicrobianos</td>
+</tr>
+<tr>
+<td><code>NU_IDADE</code></td>
+<td>texto inteiro</td>
+<td>Valor numérico da idade do paciente na receita de antimicrobiano</td>
+<td><code>venda_medicamento.idade_paciente</code> (convertido para anos)</td>
+<td>anos ou meses</td>
+<td>100% vazio em Portaria 344; ~25,2% vazio em antimicrobianos; idade convertida $&gt; 130$ anos vira <code>NULL</code></td>
+</tr>
+<tr>
+<td><code>NU_UNIDADE_IDADE</code></td>
+<td>código (<code>1</code>/<code>2</code>)</td>
+<td>Unidade da idade (<code>1</code> = Anos, <code>2</code> = Meses)</td>
+<td>Usada na conversão de <code>idade_paciente</code> (<code>1</code>: mantém; <code>2</code>: $\lfloor\text{idade}/12\rfloor$)</td>
+<td>código</td>
+<td>Sem <code>1</code> ou <code>2</code>, <code>idade_paciente</code> é gravada como <code>NULL</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-tabelas-oltp-de-dimensoes-e-dominios-public">2. Tabelas OLTP de dimensões e domínios (<code>public</code>)</h2>
+<h3 id="unidade_federativa-sql01_geografia_ufsql"><code>unidade_federativa</code> (<code>sql/01_geografia_uf.sql</code>)</h3>
+<p>Grão: 1 linha por Unidade da Federação (27 linhas fixas). PK: <code>sigla</code>; UNIQUE: <code>codigo_ibge</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sigla</code></td>
+<td><code>CHAR(2)</code></td>
+<td>Sigla oficial da Unidade da Federação (PK)</td>
+<td>Domínio fixo IBGE (<code>sql/01_geografia_uf.sql</code>)</td>
+<td>código UF</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>codigo_ibge</code></td>
+<td><code>INT</code></td>
+<td>Código numérico oficial de 2 dígitos da UF no IBGE (ex.: <code>35</code> = SP, <code>53</code> = DF)</td>
+<td>Domínio fixo IBGE (<code>sql/01_geografia_uf.sql</code>)</td>
+<td>código IBGE</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>nome</code></td>
+<td><code>VARCHAR(50)</code></td>
+<td>Nome oficial por extenso da UF</td>
+<td>Domínio fixo IBGE (<code>sql/01_geografia_uf.sql</code>)</td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>regiao</code></td>
+<td><code>VARCHAR(20)</code></td>
+<td>Macrorregião geográfica oficial (<code>Norte</code>, <code>Nordeste</code>, <code>Sudeste</code>, <code>Sul</code>, <code>Centro-Oeste</code>)</td>
+<td>Domínio fixo IBGE (<code>sql/01_geografia_uf.sql</code>)</td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="municipio-sql02_geografia_municipiosql"><code>municipio</code> (<code>sql/02_geografia_municipio.sql</code>)</h3>
+<p>Grão: 1 linha por par <code>(nome_municipio, sigla_uf)</code> observado nos CSVs do SNGPC (5.088 municípios em 2020). PK: <code>id_municipio</code>; FK: <code>sigla_uf</code> → <code>unidade_federativa(sigla)</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_municipio</code></td>
+<td><code>SERIAL</code> (<code>INT</code>)</td>
+<td>Identificador interno sequencial do município (PK)</td>
+<td>Gerado no PostgreSQL na 1ª passada de <code>carregar_sngpc.js</code></td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>nome_municipio</code></td>
+<td><code>VARCHAR(150)</code></td>
+<td>Nome do município exatamente como consta no SNGPC</td>
+<td>CSV SNGPC (<code>NO_MUNICIPIO_VENDA</code>)</td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>sigla_uf</code></td>
+<td><code>CHAR(2)</code></td>
+<td>Sigla da UF do município</td>
+<td>CSV SNGPC (<code>SG_UF_VENDA</code>)</td>
+<td>código UF</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>codigo_ibge</code></td>
+<td><code>INT</code></td>
+<td>Código oficial de 7 dígitos do município no IBGE, preenchido posteriormente por casamento normalizado de nome + UF</td>
+<td>API IBGE Localidades (<code>carregar_ibge_populacao.js</code>)</td>
+<td>código IBGE</td>
+<td>Sim (~0,9%: 48 de 5.088 municípios sem casamento por divergência de grafia)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="periodo-sql03_tempo_periodosql-sql11_dimensional_dim_municipio_scdsql"><code>periodo</code> (<code>sql/03_tempo_periodo.sql</code> + <code>sql/11_dimensional_dim_municipio_scd.sql</code>)</h3>
+<p>Grão: 1 linha por mês do ano de recorte (12 linhas para 2020). PK: <code>id_periodo</code>; UNIQUE: <code>(ano, mes)</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_periodo</code></td>
+<td><code>INT</code></td>
+<td>Chave numérica do mês no formato <code>AAAAMM</code> (ex.: <code>202001</code>)</td>
+<td>Bloco PL/pgSQL em <code>sql/03_tempo_periodo.sql</code></td>
+<td>AAAAMM</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>ano</code></td>
+<td><code>INT</code></td>
+<td>Ano civil (<code>CHECK BETWEEN 2000 AND 2100</code>)</td>
+<td><code>sql/03_tempo_periodo.sql</code></td>
+<td>ano</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>mes</code></td>
+<td><code>INT</code></td>
+<td>Número do mês no calendário (<code>CHECK BETWEEN 1 AND 12</code>)</td>
+<td><code>sql/03_tempo_periodo.sql</code></td>
+<td>mês</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>nome_mes</code></td>
+<td><code>VARCHAR(20)</code></td>
+<td>Nome do mês em português (<code>Janeiro</code> a <code>Dezembro</code>)</td>
+<td><code>sql/03_tempo_periodo.sql</code></td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>trimestre</code></td>
+<td><code>INT</code></td>
+<td>Trimestre civil do ano (<code>1</code> a <code>4</code>)</td>
+<td>Calculado <code>CEIL(mes / 3.0)</code> em <code>sql/03</code></td>
+<td>trimestre</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>semestre</code></td>
+<td><code>INT</code></td>
+<td>Semestre civil do ano (<code>1</code> ou <code>2</code>)</td>
+<td>Calculado em <code>sql/03</code></td>
+<td>semestre</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>data_inicio</code></td>
+<td><code>DATE</code></td>
+<td>Primeiro dia do mês (<code>AAAA-MM-01</code>)</td>
+<td><code>make_date(ano, mes, 1)</code> em <code>sql/03</code></td>
+<td>data ISO</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>data_fim</code></td>
+<td><code>DATE</code></td>
+<td>Último dia calendário do mês</td>
+<td>Calculado em <code>sql/03</code></td>
+<td>data ISO</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>sk_tempo</code></td>
+<td><code>CHAR(32)</code></td>
+<td>Surrogate key MD5 persistida (<code>GENERATED ALWAYS AS sk_hash('tempo', id_periodo) STORED</code>) para joins sem cast com a fato</td>
+<td><code>sql/11_dimensional_dim_municipio_scd.sql</code></td>
+<td>hash MD5</td>
+<td>Não (0%)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="medicamento-sql04_medicamentosql-sql11_dimensional_dim_municipio_scdsql"><code>medicamento</code> (<code>sql/04_medicamento.sql</code> + <code>sql/11_dimensional_dim_municipio_scd.sql</code>)</h3>
+<p>Grão: 1 linha por combinação única <code>(principio_ativo, descricao_apresentacao)</code> (1.231 princípios ativos distintos na carga de 2020). PK: <code>id_medicamento</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_medicamento</code></td>
+<td><code>BIGSERIAL</code> (<code>BIGINT</code>)</td>
+<td>Identificador interno sequencial do medicamento (PK)</td>
+<td>Gerado no PostgreSQL em <code>carregar_sngpc.js</code></td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>principio_ativo</code></td>
+<td><code>TEXT</code></td>
+<td>Nome do princípio ativo dispensado</td>
+<td>CSV SNGPC (<code>DS_PRINCIPIO_ATIVO</code>)</td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>descricao_apresentacao</code></td>
+<td><code>TEXT</code></td>
+<td>Apresentação comercial completa do produto</td>
+<td>CSV SNGPC (<code>DS_DESCRICAO_APRESENTACAO</code>)</td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>sk_medicamento</code></td>
+<td><code>CHAR(32)</code></td>
+<td>Surrogate key MD5 persistida (<code>GENERATED ALWAYS AS sk_hash('medicamento', id_medicamento) STORED</code>)</td>
+<td><code>sql/11_dimensional_dim_municipio_scd.sql</code></td>
+<td>hash MD5</td>
+<td>Não (0%)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="dominios-fixos-do-dicionario-anvisa-sql06_prescritor_listassql">Domínios fixos do dicionário Anvisa (<code>sql/06_prescritor_listas.sql</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Tabela</th>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>conselho_profissional</code></td>
+<td><code>id_conselho</code></td>
+<td><code>SMALLINT</code></td>
+<td>Chave primária do conselho (<code>1</code> a <code>8</code>)</td>
+<td>Domínio Anvisa (<code>sql/06</code>)</td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>conselho_profissional</code></td>
+<td><code>sigla</code></td>
+<td><code>VARCHAR(10)</code></td>
+<td>Sigla oficial (<code>CRM</code>, <code>CRO</code>, <code>CRMV</code>, <code>CRF</code>, <code>COREN</code>, <code>CRN</code>, <code>CREFITO</code>, <code>CRP</code>)</td>
+<td>Domínio Anvisa (<code>sql/06</code>)</td>
+<td>sigla</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>conselho_profissional</code></td>
+<td><code>descricao</code></td>
+<td><code>VARCHAR(80)</code></td>
+<td>Nome por extenso do conselho profissional</td>
+<td>Domínio Anvisa (<code>sql/06</code>)</td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>tipo_receituario</code></td>
+<td><code>id_tipo_receituario</code></td>
+<td><code>SMALLINT</code></td>
+<td>Chave primária do tipo de receituário (<code>1</code> a <code>5</code>)</td>
+<td>Domínio Anvisa (<code>sql/06</code>)</td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>tipo_receituario</code></td>
+<td><code>codigo</code></td>
+<td><code>VARCHAR(5)</code></td>
+<td>Código regulatório (<code>A</code>, <code>B1</code>, <code>B2</code>, <code>C1</code>, <code>D</code>)</td>
+<td>Domínio Anvisa (<code>sql/06</code>)</td>
+<td>código Anvisa</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>tipo_receituario</code></td>
+<td><code>descricao</code></td>
+<td><code>VARCHAR(100)</code></td>
+<td>Descrição normativa da receita ou notificação</td>
+<td>Domínio Anvisa (<code>sql/06</code>)</td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>unidade_medida</code></td>
+<td><code>id_unidade_medida</code></td>
+<td><code>SMALLINT</code></td>
+<td>Chave primária da unidade de apresentação (<code>1</code> a <code>6</code>)</td>
+<td>Domínio Anvisa (<code>sql/06</code>)</td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>unidade_medida</code></td>
+<td><code>descricao</code></td>
+<td><code>VARCHAR(30)</code></td>
+<td>Tipo de embalagem (<code>Caixa</code>, <code>Frasco</code>, <code>Ampola</code>, <code>Bisnaga</code>, <code>Envelope</code>, <code>Tubo</code>)</td>
+<td>Domínio Anvisa (<code>sql/06</code>)</td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>unidade_idade</code></td>
+<td><code>id_unidade_idade</code></td>
+<td><code>SMALLINT</code></td>
+<td>Chave primária da unidade de idade (<code>1</code> ou <code>2</code>)</td>
+<td>Domínio Anvisa (<code>sql/06</code>)</td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>unidade_idade</code></td>
+<td><code>descricao</code></td>
+<td><code>VARCHAR(20)</code></td>
+<td>Unidade temporal (<code>Anos</code> ou <code>Meses</code>)</td>
+<td>Domínio Anvisa (<code>sql/06</code>)</td>
+<td>—</td>
+<td>Não (0%)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-tabela-fato-oltp-venda_medicamento-sql07_venda_medicamentosql">3. Tabela fato OLTP: <code>venda_medicamento</code> (<code>sql/07_venda_medicamento.sql</code>)</h2>
+<p>Grão: 1 linha por registro de dispensação nos CSVs mensais do SNGPC (68.264.756 linhas nos 12 arquivos de 2020). PK: <code>id_venda</code>. Constraint <code>chk_antimicrobiano_campos</code> garante que registros com <code>eh_antimicrobiano = FALSE</code> tenham <code>codigo_cid10</code>, <code>sexo_paciente</code> e <code>idade_paciente</code> nulos.</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_venda</code></td>
+<td><code>BIGSERIAL</code> (<code>BIGINT</code>)</td>
+<td>Chave primária sequencial gerada na inserção; <strong>não é estável entre recargas</strong> (<code>DELETE</code> + <code>COPY</code> gera novos IDs)</td>
+<td>Sequência PostgreSQL em <code>carregar_sngpc.js</code></td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>id_periodo</code></td>
+<td><code>INT</code></td>
+<td>Mês de competência da dispensação (<code>AAAAMM</code>), FK para <code>periodo(id_periodo)</code> (respeita mês real da venda — ADR-003)</td>
+<td>CSV SNGPC (<code>NU_ANO_VENDA</code>, <code>NU_MES_VENDA</code>)</td>
+<td>AAAAMM</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>data_venda</code></td>
+<td><code>DATE</code></td>
+<td>Data representativa da venda fixada no dia <code>01</code> do mês de competência (<code>AAAA-MM-01</code>)</td>
+<td>Derivada de <code>NU_ANO_VENDA</code> e <code>NU_MES_VENDA</code> em <code>carregar_sngpc.js</code></td>
+<td>data ISO</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>id_municipio</code></td>
+<td><code>INT</code></td>
+<td>Município da farmácia dispensadora, FK para <code>municipio(id_municipio)</code></td>
+<td>CSV SNGPC (<code>NO_MUNICIPIO_VENDA</code> + <code>SG_UF_VENDA</code>)</td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>id_medicamento</code></td>
+<td><code>BIGINT</code></td>
+<td>Medicamento dispensado, FK para <code>medicamento(id_medicamento)</code></td>
+<td>CSV SNGPC (<code>DS_PRINCIPIO_ATIVO</code> + <code>DS_DESCRICAO_APRESENTACAO</code>)</td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>id_conselho</code></td>
+<td><code>SMALLINT</code></td>
+<td>FK para <code>conselho_profissional(id_conselho)</code></td>
+<td>Não preenchida pela carga padrão (minimização LGPD)</td>
+<td>identificador</td>
+<td>Sim (100% na carga padrão)</td>
+</tr>
+<tr>
+<td><code>id_tipo_receituario</code></td>
+<td><code>SMALLINT</code></td>
+<td>FK para <code>tipo_receituario(id_tipo_receituario)</code></td>
+<td>Não preenchida no <code>COPY</code> de <code>carregar_sngpc.js</code></td>
+<td>identificador</td>
+<td>Sim (100% na carga padrão)</td>
+</tr>
+<tr>
+<td><code>quantidade_vendida</code></td>
+<td><code>NUMERIC(10,3)</code></td>
+<td>Quantidade comercial dispensada (<code>CHECK &gt; 0</code>); mistura apresentações distintas quando <code>id_unidade_medida</code> é nulo</td>
+<td>CSV SNGPC (<code>QTD_VENDIDA</code> / <code>QT_VENDIDA</code>)</td>
+<td>embalagens / unidades</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>id_unidade_medida</code></td>
+<td><code>SMALLINT</code></td>
+<td>FK para <code>unidade_medida(id_unidade_medida)</code></td>
+<td>Não preenchida no <code>COPY</code> de <code>carregar_sngpc.js</code></td>
+<td>identificador</td>
+<td>Sim (100% na carga padrão)</td>
+</tr>
+<tr>
+<td><code>codigo_cid10</code></td>
+<td><code>VARCHAR(10)</code></td>
+<td>Código CID-10 em maiúsculas sem ponto, FK para <code>cid10(codigo)</code>. Exclusivo de antimicrobianos; anulado após 180 dias pelo descarte LGPD</td>
+<td>CSV SNGPC (<code>CO_CID10</code>), validado contra <code>cid10</code></td>
+<td>código CID-10</td>
+<td>Sim (~99,5% do total; preenchido em ~0,5% das linhas, todas de antimicrobianos)</td>
+</tr>
+<tr>
+<td><code>sexo_paciente</code></td>
+<td><code>CHAR(1)</code></td>
+<td>Sexo do paciente (<code>'M'</code> ou <code>'F'</code>), exclusivo de antimicrobianos; anulado após 180 dias pelo descarte LGPD</td>
+<td>CSV SNGPC (<code>SG_SEXO</code>: <code>1</code>→<code>M</code>, <code>2</code>→<code>F</code>)</td>
+<td>código (<code>M</code>/<code>F</code>)</td>
+<td>Sim (100% em Portaria 344; ~25% nos antimicrobianos)</td>
+</tr>
+<tr>
+<td><code>idade_paciente</code></td>
+<td><code>SMALLINT</code></td>
+<td>Idade do paciente já convertida para anos completos (<code>CHECK &gt;= 0</code>, $&gt; 130$ descartado para <code>NULL</code>); anulada após 180 dias pelo descarte LGPD</td>
+<td>CSV SNGPC (<code>NU_IDADE</code> + <code>NU_UNIDADE_IDADE</code>)</td>
+<td>anos</td>
+<td>Sim (100% em Portaria 344; ~25,2% nos antimicrobianos — preenchida em 74,8% do mês de referência)</td>
+</tr>
+<tr>
+<td><code>id_unidade_idade</code></td>
+<td><code>SMALLINT</code></td>
+<td>FK para <code>unidade_idade(id_unidade_idade)</code></td>
+<td>Não gravada no <code>COPY</code> (idade já entra normalizada em anos)</td>
+<td>identificador</td>
+<td>Sim (100% na carga padrão)</td>
+</tr>
+<tr>
+<td><code>eh_antimicrobiano</code></td>
+<td><code>BOOLEAN</code></td>
+<td><code>TRUE</code> para antimicrobianos (RDC 20/2011) e <code>FALSE</code> para controlados da Portaria 344/98</td>
+<td>Derivada em <code>carregar_sngpc.js</code> (<code>TP_RECEITUARIO = '5'</code> ou presença de CID/sexo/idade)</td>
+<td>booleano</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>numero_notificacao</code></td>
+<td><code>VARCHAR(30)</code></td>
+<td>Identificador de notificação; não existe no CSV público agregado, usado apenas como marca de rastreio na demo de CDC</td>
+<td><code>scripts/cdc/demo_cdc.js</code> (<code>CDC-DEMO-...</code>)</td>
+<td>—</td>
+<td>Sim (100% na carga SNGPC em lote)</td>
+</tr>
+<tr>
+<td><code>arquivo_origem</code></td>
+<td><code>VARCHAR(80)</code></td>
+<td>Nome do arquivo CSV mensal que originou o registro (ex.: <code>EDA_Industrializados_202001.csv</code>); <strong>chave de idempotência</strong></td>
+<td>Nome do arquivo em <code>carregar_sngpc.js</code></td>
+<td>nome de arquivo</td>
+<td>Não na carga em lote (0%)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-tabelas-operacionais-de-controle-public">4. Tabelas operacionais de controle (<code>public</code>)</h2>
+<h3 id="carga_arquivo-criada-por-scriptscarregar_sngpcjs"><code>carga_arquivo</code> (criada por <code>scripts/carregar_sngpc.js</code>)</h3>
+<p>Grão: 1 linha por arquivo CSV mensal carregado. PK: <code>arquivo</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>arquivo</code></td>
+<td><code>TEXT</code></td>
+<td>Nome do CSV carregado (PK, ex.: <code>EDA_Industrializados_202001.csv</code>)</td>
+<td><code>scripts/carregar_sngpc.js</code></td>
+<td>nome de arquivo</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>linhas_lidas</code></td>
+<td><code>BIGINT</code></td>
+<td>Total de linhas de dados lidas do CSV no processamento</td>
+<td>Contador de <code>carregar_sngpc.js</code></td>
+<td>linhas</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>linhas_inseridas</code></td>
+<td><code>BIGINT</code></td>
+<td>Total de linhas efetivamente gravadas via <code>COPY</code> em <code>venda_medicamento</code></td>
+<td>Contador de <code>carregar_sngpc.js</code></td>
+<td>linhas</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>linhas_rejeitadas</code></td>
+<td><code>BIGINT</code></td>
+<td>Total de linhas descartadas por violação de domínio (<code>linhas_lidas - linhas_inseridas</code>)</td>
+<td>Contador de <code>carregar_sngpc.js</code></td>
+<td>linhas</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>motivos_rejeicao</code></td>
+<td><code>JSONB</code></td>
+<td>Mapa <code>{motivo: contagem}</code> das rejeições (ex.: <code>periodo_fora_do_recorte</code>, <code>quantidade_invalida</code>)</td>
+<td>Agregado em <code>carregar_sngpc.js</code></td>
+<td>JSON</td>
+<td>Não (default <code>'{}'::jsonb</code>)</td>
+</tr>
+<tr>
+<td><code>eventos_atrasados</code></td>
+<td><code>JSONB</code></td>
+<td>Contagem total e por período das vendas realocadas quando o mês da venda difere do mês do arquivo (ADR-003)</td>
+<td>Agregado em <code>carregar_sngpc.js</code></td>
+<td>JSON</td>
+<td>Não (default <code>'{}'::jsonb</code>)</td>
+</tr>
+<tr>
+<td><code>carregado_em</code></td>
+<td><code>TIMESTAMPTZ</code></td>
+<td>Data/hora do commit da carga; usada pelo SLA de freshness (<code>checar_freshness</code>) e pelo prazo de retenção LGPD (180 dias)</td>
+<td><code>now()</code> na transação de <code>carregar_sngpc.js</code></td>
+<td>timestamp UTC</td>
+<td>Não (0%)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="controle_build-sql13_controle_buildsql"><code>controle_build</code> (<code>sql/13_controle_build.sql</code>)</h3>
+<p>Grão: 1 linha por execução de reconstrução de tabela/camada de consumo. PK: <code>(tabela, construido_em)</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Descrição</th>
+<th>Origem</th>
+<th>Unidade</th>
+<th>Nulos esperados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tabela</code></td>
+<td><code>TEXT</code></td>
+<td>Nome do alvo construído (ex.: <code>fato_venda_medicamento</code>, <code>agregados_painel</code>)</td>
+<td><code>registrar_build()</code> em <code>sql/12</code> e <code>Makefile</code></td>
+<td>identificador</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>construido_em</code></td>
+<td><code>TIMESTAMPTZ</code></td>
+<td>Momento da conclusão da construção, comparado com <code>max(carga_arquivo.carregado_em)</code> por <code>checar_freshness()</code></td>
+<td><code>now()</code> em <code>registrar_build()</code></td>
+<td>timestamp UTC</td>
+<td>Não (0%)</td>
+</tr>
+<tr>
+<td><code>linhas</code></td>
+<td><code>BIGINT</code></td>
+<td>Quantidade de linhas materializadas na execução</td>
+<td>Parâmetro <code>p_linhas</code> de <code>registrar_build()</code></td>
+<td>linhas</td>
+<td>Sim (opcional na assinatura da função)</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

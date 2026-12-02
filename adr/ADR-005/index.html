@@ -19,16 +19,19 @@
         <link rel="next" href="../../entregas/E1/">
       
       
+        
+      
+      
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.6.15">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
-        <title>ADR-005 — Streamlit conectado ao PostgreSQL Star Schema para o painel analítico de dispensação - FarmaData</title>
+        <title>ADR-005 — Disponibilização: camada semântica, painel e ETL reverso - FarmaData</title>
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.342714a4.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
       
 
@@ -53,7 +56,6 @@
 
     
     
-    
   </head>
   
   
@@ -66,7 +68,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#adr-005-streamlit-conectado-ao-postgresql-star-schema-para-o-painel-analitico-de-dispensacao" class="md-skip">
+        <a href="#adr-005-disponibilizacao-camada-semantica-painel-e-etl-reverso" class="md-skip">
           Pular para conteúdo
         </a>
       
@@ -100,7 +102,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              ADR-005 — Streamlit conectado ao PostgreSQL Star Schema para o painel analítico de dispensação
+              ADR-005 — Disponibilização: camada semântica, painel e ETL reverso
             
           </span>
         </div>
@@ -274,6 +276,45 @@
   
   
     <li class="md-tabs__item">
+      <a href="../../CORRELACOES/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Correlação Socioeconômica
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../dicionario/" class="md-tabs__link">
+          
+  
+  
+  Catálogo, Linhagem e Dicionário
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
       <a href="../../CAMADA_ANALITICA/" class="md-tabs__link">
         
   
@@ -281,6 +322,25 @@
     
   
   Camada Analítica
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../METRICAS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Métricas
 
       </a>
     </li>
@@ -319,6 +379,25 @@
     
   
   Qualidade dos Dados
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../LGPD/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  LGPD e Controle de Acesso
 
       </a>
     </li>
@@ -446,9 +525,14 @@
   
   
   <span class="md-ellipsis">
+    
+  
     Início
+  
+
     
   </span>
+  
   
 
       </a>
@@ -489,9 +573,14 @@
   
   
   <span class="md-ellipsis">
+    
+  
     ADR
+  
+
     
   </span>
+  
   
 
             <span class="md-nav__icon md-icon"></span>
@@ -500,7 +589,11 @@
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
           <label class="md-nav__title" for="__nav_2">
             <span class="md-nav__icon md-icon"></span>
-            ADR
+            
+  
+    ADR
+  
+
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
@@ -516,9 +609,14 @@
   
   
   <span class="md-ellipsis">
+    
+  
     ADR-001 — Modelagem do Sistema de Origem FarmaData
+  
+
     
   </span>
+  
   
 
       </a>
@@ -539,9 +637,14 @@
   
   
   <span class="md-ellipsis">
+    
+  
     ADR-002 — Mecanismo de Ingestão e Formato de Armazenamento Aberto (Issue #9)
+  
+
     
   </span>
+  
   
 
       </a>
@@ -562,9 +665,14 @@
   
   
   <span class="md-ellipsis">
+    
+  
     0003 — Realocar eventos atrasados para o período da dispensação com rastreabilidade por arquivo
+  
+
     
   </span>
+  
   
 
       </a>
@@ -585,9 +693,14 @@
   
   
   <span class="md-ellipsis">
+    
+  
     ADR-004 — Modelo Dimensional e Dimensão de Variação Lenta (SCD)
+  
+
     
   </span>
+  
   
 
       </a>
@@ -617,9 +730,14 @@
   
   
   <span class="md-ellipsis">
-    ADR-005 — Streamlit conectado ao PostgreSQL Star Schema para o painel analítico de dispensação
+    
+  
+    ADR-005 — Disponibilização: camada semântica, painel e ETL reverso
+  
+
     
   </span>
+  
   
 
           <span class="md-nav__icon md-icon"></span>
@@ -630,9 +748,14 @@
   
   
   <span class="md-ellipsis">
-    ADR-005 — Streamlit conectado ao PostgreSQL Star Schema para o painel analítico de dispensação
+    
+  
+    ADR-005 — Disponibilização: camada semântica, painel e ETL reverso
+  
+
     
   </span>
+  
   
 
       </a>
@@ -653,46 +776,67 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#contexto" class="md-nav__link">
+  <a href="#decisao-original-e3" class="md-nav__link">
     <span class="md-ellipsis">
-      Contexto
+      
+        Decisão original (E3)
+      
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#alternativas-consideradas" class="md-nav__link">
+  <a href="#por-que-foi-revista" class="md-nav__link">
     <span class="md-ellipsis">
-      Alternativas consideradas
+      
+        Por que foi revista
+      
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Alternativas consideradas">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#alternativas-consideradas-na-revisao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Alternativas consideradas na revisão
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Alternativas consideradas na revisão">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#a-opcao-nula-manter-consumo-via-queries-sql-puras-e-scripts-cli" class="md-nav__link">
+  <a href="#onde-a-metrica-e-definida" class="md-nav__link">
     <span class="md-ellipsis">
-      A. Opção nula: manter consumo via queries SQL puras e scripts CLI
+      
+        Onde a métrica é definida
+      
     </span>
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#b-streamlit-conectado-diretamente-ao-postgresql-star-schema-escolhida" class="md-nav__link">
+  <a href="#como-o-painel-e-o-pages-leem" class="md-nav__link">
     <span class="md-ellipsis">
-      B. Streamlit conectado diretamente ao PostgreSQL Star Schema (Escolhida)
+      
+        Como o painel e o Pages leem
+      
     </span>
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#c-streamlit-consultando-a-camada-aberta-delta-lake-via-duckdb" class="md-nav__link">
+  <a href="#como-a-metrica-chega-ao-destino-operacional-issue-45" class="md-nav__link">
     <span class="md-ellipsis">
-      C. Streamlit consultando a camada aberta Delta Lake via DuckDB
+      
+        Como a métrica chega ao destino operacional (issue #45)
+      
     </span>
   </a>
   
@@ -706,7 +850,9 @@
         <li class="md-nav__item">
   <a href="#medicao" class="md-nav__link">
     <span class="md-ellipsis">
-      Medição
+      
+        Medição
+      
     </span>
   </a>
   
@@ -715,7 +861,9 @@
         <li class="md-nav__item">
   <a href="#decisao" class="md-nav__link">
     <span class="md-ellipsis">
-      Decisão
+      
+        Decisão
+      
     </span>
   </a>
   
@@ -724,16 +872,20 @@
         <li class="md-nav__item">
   <a href="#consequencias" class="md-nav__link">
     <span class="md-ellipsis">
-      Consequências
+      
+        Consequências
+      
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#gatilho-de-revisao" class="md-nav__link">
+  <a href="#gatilhos-de-revisao" class="md-nav__link">
     <span class="md-ellipsis">
-      Gatilho de revisão
+      
+        Gatilhos de revisão
+      
     </span>
   </a>
   
@@ -783,9 +935,14 @@
   
   
   <span class="md-ellipsis">
+    
+  
     Entregas
+  
+
     
   </span>
+  
   
 
             <span class="md-nav__icon md-icon"></span>
@@ -794,7 +951,11 @@
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
-            Entregas
+            
+  
+    Entregas
+  
+
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
@@ -810,9 +971,14 @@
   
   
   <span class="md-ellipsis">
+    
+  
     Release Notes 1 — Banco de Dados 2
+  
+
     
   </span>
+  
   
 
       </a>
@@ -833,9 +999,42 @@
   
   
   <span class="md-ellipsis">
+    
+  
     Release Notes 2 — Banco de Dados 2
+  
+
     
   </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../entregas/E3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 3 — Banco de Dados 2
+  
+
+    
+  </span>
+  
   
 
       </a>
@@ -863,9 +1062,14 @@
   
   
   <span class="md-ellipsis">
+    
+  
     Diario de Bordo
+  
+
     
   </span>
+  
   
 
       </a>
@@ -885,12 +1089,355 @@
   
   
   <span class="md-ellipsis">
+    
+  
     Bases de Dados
+  
+
     
   </span>
   
+  
 
       </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CORRELACOES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Correlação Socioeconômica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo, Linhagem e Dicionário
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Catálogo, Linhagem e Dicionário
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dicionario/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visão Geral do Dicionário
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dicionario/SNGPC_E_OLTP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: SNGPC e OLTP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dicionario/IBGE_POPULACAO_E_DEMOGRAFIA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: IBGE População e Demografia
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dicionario/DATASUS_CID10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: DATASUS CID-10
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dicionario/IBGE_SOCIOECONOMICO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: IBGE socioeconômico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dicionario/DIMENSIONAL_AGREGADOS_E_LGPD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: Dimensional, Agregados, LGPD, Lakehouse e CDC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dicionario/DBT_E_MARTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: Modelos dbt e Camada Semântica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LINHAGEM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linhagem Ponta a Ponta e Exemplo Trabalhado
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalogo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo Interativo (dbt docs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -907,9 +1454,41 @@
   
   
   <span class="md-ellipsis">
+    
+  
     Camada Analítica
+  
+
     
   </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../METRICAS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Métricas
+  
+
+    
+  </span>
+  
   
 
       </a>
@@ -929,9 +1508,14 @@
   
   
   <span class="md-ellipsis">
+    
+  
     Modelo Dimensional
+  
+
     
   </span>
+  
   
 
       </a>
@@ -951,9 +1535,41 @@
   
   
   <span class="md-ellipsis">
+    
+  
     Qualidade dos Dados
+  
+
     
   </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LGPD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LGPD e Controle de Acesso
+  
+
+    
+  </span>
+  
   
 
       </a>
@@ -973,9 +1589,14 @@
   
   
   <span class="md-ellipsis">
+    
+  
     Otimização de Performance
+  
+
     
   </span>
+  
   
 
       </a>
@@ -995,9 +1616,14 @@
   
   
   <span class="md-ellipsis">
+    
+  
     Orquestração
+  
+
     
   </span>
+  
   
 
       </a>
@@ -1017,9 +1643,14 @@
   
   
   <span class="md-ellipsis">
+    
+  
     Consultas
+  
+
     
   </span>
+  
   
 
       </a>
@@ -1039,9 +1670,14 @@
   
   
   <span class="md-ellipsis">
+    
+  
     Arquitetura
+  
+
     
   </span>
+  
   
 
       </a>
@@ -1076,46 +1712,67 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#contexto" class="md-nav__link">
+  <a href="#decisao-original-e3" class="md-nav__link">
     <span class="md-ellipsis">
-      Contexto
+      
+        Decisão original (E3)
+      
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#alternativas-consideradas" class="md-nav__link">
+  <a href="#por-que-foi-revista" class="md-nav__link">
     <span class="md-ellipsis">
-      Alternativas consideradas
+      
+        Por que foi revista
+      
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Alternativas consideradas">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#alternativas-consideradas-na-revisao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Alternativas consideradas na revisão
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Alternativas consideradas na revisão">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#a-opcao-nula-manter-consumo-via-queries-sql-puras-e-scripts-cli" class="md-nav__link">
+  <a href="#onde-a-metrica-e-definida" class="md-nav__link">
     <span class="md-ellipsis">
-      A. Opção nula: manter consumo via queries SQL puras e scripts CLI
+      
+        Onde a métrica é definida
+      
     </span>
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#b-streamlit-conectado-diretamente-ao-postgresql-star-schema-escolhida" class="md-nav__link">
+  <a href="#como-o-painel-e-o-pages-leem" class="md-nav__link">
     <span class="md-ellipsis">
-      B. Streamlit conectado diretamente ao PostgreSQL Star Schema (Escolhida)
+      
+        Como o painel e o Pages leem
+      
     </span>
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#c-streamlit-consultando-a-camada-aberta-delta-lake-via-duckdb" class="md-nav__link">
+  <a href="#como-a-metrica-chega-ao-destino-operacional-issue-45" class="md-nav__link">
     <span class="md-ellipsis">
-      C. Streamlit consultando a camada aberta Delta Lake via DuckDB
+      
+        Como a métrica chega ao destino operacional (issue #45)
+      
     </span>
   </a>
   
@@ -1129,7 +1786,9 @@
         <li class="md-nav__item">
   <a href="#medicao" class="md-nav__link">
     <span class="md-ellipsis">
-      Medição
+      
+        Medição
+      
     </span>
   </a>
   
@@ -1138,7 +1797,9 @@
         <li class="md-nav__item">
   <a href="#decisao" class="md-nav__link">
     <span class="md-ellipsis">
-      Decisão
+      
+        Decisão
+      
     </span>
   </a>
   
@@ -1147,16 +1808,20 @@
         <li class="md-nav__item">
   <a href="#consequencias" class="md-nav__link">
     <span class="md-ellipsis">
-      Consequências
+      
+        Consequências
+      
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#gatilho-de-revisao" class="md-nav__link">
+  <a href="#gatilhos-de-revisao" class="md-nav__link">
     <span class="md-ellipsis">
-      Gatilho de revisão
+      
+        Gatilhos de revisão
+      
     </span>
   </a>
   
@@ -1172,114 +1837,188 @@
           
           
             <div class="md-content" data-md-component="content">
+              
               <article class="md-content__inner md-typeset">
                 
                   
 
 
 
-<h1 id="adr-005-streamlit-conectado-ao-postgresql-star-schema-para-o-painel-analitico-de-dispensacao">ADR-005 — Streamlit conectado ao PostgreSQL Star Schema para o painel analítico de dispensação</h1>
+<h1 id="adr-005-disponibilizacao-camada-semantica-painel-e-etl-reverso">ADR-005 — Disponibilização: camada semântica, painel e ETL reverso</h1>
 <ul>
-<li><strong>Status:</strong> aceito</li>
-<li><strong>Data:</strong> 2026-11-09</li>
+<li><strong>Status:</strong> Revisado na E4 (substitui a versão aceita na E3, tag <code>e3</code>)</li>
+<li><strong>Data:</strong> 2026-11-09 (original) · 2026-11-30 (revisão)</li>
 <li><strong>Decisores:</strong> Ruan Sobreira Carvalho, Gabriel Freitas Balbino, Eduardo de Almeida Morais, João Pedro Ferreira Moraes, João Paulo Lima da Silva, Paola Rebeca Nascimento, Pedro Augusto Sousa Siqueira</li>
 </ul>
-<h2 id="contexto">Contexto</h2>
-<p>A Entrega 3 (E3) consolidou o modelo dimensional da plataforma FarmaData (<code>fato_venda_medicamento</code> e dimensões com SCD Tipo 2 no PostgreSQL) e integrou as bases públicas complementares (IBGE População, IBGE Faixa Etária, INMET Clima e DATASUS CID-10). A issue #30 exige a definição da arquitetura de visualização e entrega analítica que responda de ponta a ponta à pergunta central de negócio do projeto: analisar a demanda absoluta versus per capita por município, testar a hipótese de sazonalidade climática e mapear as indicações diagnósticas dos antimicrobianos.</p>
-<p>A carga de trabalho do domínio compreende 68.264.756 registros na fato (ano de recorte 2020, 12 meses, entre 4,7 e 6,2 milhões de linhas por mês), 5.570 municípios e 27 UFs. As consultas analíticas realizam agregações multidimensionais intensivas (<em>GROUP BY</em> temporal, regional e por princípio ativo/CID-10).</p>
-<p>As restrições não funcionais que governam a decisão são:
-1. <strong>Latência de interação humana:</strong> Resposta interativa na interface com p95 &lt; 2,5 s para agregações filtradas por UF e período.
-2. <strong>Custo operacional e simplicidade de infraestrutura:</strong> A solução deve rodar localmente com um único comando (<code>make dashboard</code>) ou em container leve, sem exigir a manutenção de servidores dedicados complexos (ex.: cluster Superset/Metabase).
-3. <strong>Consistência com a camada transacional/DW:</strong> O painel deve refletir o estado mais recente do modelo dimensional validado na E3 e respeitar as métricas de <em>freshness</em> (&lt; 24 h).
-4. <strong>Competência da equipe:</strong> Todo o ecossistema analítico da Squad foi construído em Python e SQL, favorecendo ecossistemas nativos nessas linguagens.</p>
-<h2 id="alternativas-consideradas">Alternativas consideradas</h2>
-<h3 id="a-opcao-nula-manter-consumo-via-queries-sql-puras-e-scripts-cli">A. Opção nula: manter consumo via queries SQL puras e scripts CLI</h3>
-<p>Manter o consumo analítico restrito às consultas documentadas em <code>QUERIES.md</code> executadas via <code>psql</code> ou scripts Python pontuais que exportam tabelas e gráficos estáticos (PNG) sob demanda.
-- <strong>Por que é viável:</strong> Custo de desenvolvimento e manutenção de infraestrutura nulo. Zero consumo de portas adicionais, zero dependências de frameworks frontend e tempo de execução puramente limitado à eficiência do plano de execução do banco relacional.
-- <strong>Por que não foi escolhida:</strong> Não atende ao requisito pedagógico e operacional de um painel interativo acessível a gestores de saúde pública e tomadores de decisão da indústria farmacêutica. A exploração ad-hoc de hipóteses (ex.: alternar entre UFs, filtrar faixas etárias do IBGE ou cruzar frio e antimicrobianos) exige alteração manual de comandos SQL, inviabilizando o autoatendimento.</p>
-<h3 id="b-streamlit-conectado-diretamente-ao-postgresql-star-schema-escolhida">B. Streamlit conectado diretamente ao PostgreSQL Star Schema (Escolhida)</h3>
-<p>Desenvolver uma aplicação leve em Python/Streamlit (<code>src/dashboard/app.py</code>) conectada diretamente ao banco PostgreSQL via SQLAlchemy, com consultas parametrizadas sobre a <code>fato_venda_medicamento</code> e caching inteligente em memória (<code>@st.cache_data(ttl=3600)</code>).
-- <strong>O que ela oferece:</strong> Desenvolvimento ágil e declarativo com componentes nativos do ecossistema Python (Plotly, Pandas); renderização reativa sem complexidade de frontend (JavaScript/Node); cache em memória (<code>st.cache_data</code>) que evita repetir no banco a consulta da primeira carga, que leva ~50 s na aba de clima (ver Medição); acoplamento direto com as views e tabelas dimensionais otimizadas da E3.
-- <strong>O que ela cobra:</strong> Reexecução do script pelo Streamlit a cada mudança de estado de widgets caso o cache não seja utilizado criteriosamente; concorrência de CPU e conexões no PostgreSQL com jobs de orquestração do Airflow.</p>
-<h3 id="c-streamlit-consultando-a-camada-aberta-delta-lake-via-duckdb">C. Streamlit consultando a camada aberta Delta Lake via DuckDB</h3>
-<p>Conectar a aplicação Streamlit diretamente aos arquivos colunares Parquet gerenciados pelo Delta Lake (<code>data/lakehouse/delta/venda_medicamento/</code>) utilizando o motor colunar embutido DuckDB.
-- <strong>O que ela oferece:</strong> Consultas analíticas colunares (scans com data skipping aproveitando a ordenação interna por UF/medicamento e partição temporal da E2); isolamento completo de I/O em relação ao banco relacional PostgreSQL.
-- <strong>O que ela cobra:</strong> Descompasso com as novas entidades dimensionais criadas exclusivamente no PostgreSQL durante a E3 (<code>dim_municipio</code> em SCD2, integridade de SKs persistidas); necessidade de sincronizar pipelines adicionais de exportação Delta Lake antes de atualizar o painel.</p>
-<h2 id="medicao">Medição</h2>
-<p>Script <code>scripts/benchmark_painel.py</code> (<code>make benchmark-painel</code>). Ele roda 5 vezes, sem o cache do Streamlit, a consulta mais pesada do painel: a da aba 2 (antimicrobianos por mês cruzados com o clima do INMET, visão de todas as UFs), sobre o ano inteiro de 2020.</p>
-<ul>
-<li><strong>B:</strong> <code>fato_venda_medicamento</code> + <code>dim_municipio</code> + <code>clima_mensal_uf</code> no PostgreSQL 16, com os índices do <code>sql/14_otimizacao_performance.sql</code>.</li>
-<li><strong>C:</strong> DuckDB 1.1.3 lendo a tabela Delta (<code>data/lakehouse/delta/venda_medicamento</code>) + <code>clima_mensal_uf</code> (324 linhas, lida do PostgreSQL uma vez, fora da cronometragem).</li>
-<li><strong>A:</strong> não medida à parte. Roda a mesma consulta da B no mesmo banco, então tem o mesmo tempo de banco.</li>
-</ul>
-<p>Ambiente: notebook Windows com Docker Desktop (WSL 2), mesma máquina para B e C, em 2026-11-11.</p>
+<h2 id="decisao-original-e3">Decisão original (E3)</h2>
+<p>Versão completa: <code>git show e3:docs/adr/ADR-005.md</code>.</p>
+<p>O painel analítico foi feito em <strong>Streamlit conectado direto ao star schema do PostgreSQL</strong>, com
+<code>@st.cache_data(ttl=3600)</code> (alternativa B). Foram descartadas a opção nula (SQL/CLI, A) e o
+Streamlit sobre Delta Lake via DuckDB (C). A medição da consulta mais pesada do painel (aba de
+clima, 68,3 milhões de linhas, 5 execuções sem cache) deu:</p>
 <table>
 <thead>
 <tr>
 <th>Alternativa</th>
-<th>Linhas lidas</th>
 <th>p50</th>
 <th>máx</th>
-<th>Total de embalagens</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>A (SQL / CLI)</strong></td>
-<td>68.264.756</td>
-<td>= B</td>
-<td>= B</td>
-<td>= B</td>
+<td>B (Streamlit + PostgreSQL, escolhida)</td>
+<td>50,1 s</td>
+<td>58,0 s</td>
 </tr>
 <tr>
-<td><strong>B (Streamlit + PostgreSQL, escolhida)</strong></td>
-<td>68.264.756</td>
-<td><strong>50,1 s</strong></td>
-<td><strong>58,0 s</strong></td>
-<td>113.310.463</td>
-</tr>
-<tr>
-<td><strong>C (Streamlit + DuckDB / Delta Lake)</strong></td>
-<td>68.264.756</td>
+<td>C (Streamlit + DuckDB / Delta)</td>
 <td>24,6 s</td>
 <td>27,3 s</td>
-<td>113.310.463</td>
 </tr>
 </tbody>
 </table>
-<p>Tempos brutos (ms): B = 45.322, 48.386, 50.066, 55.712, 57.956; C = 23.945, 23.980, 24.640, 24.833, 27.305. Uma rodada anterior da B na mesma máquina deu p50 50,0 s e máx 71,7 s.</p>
-<p>Leitura:
-- B e C devolvem o mesmo total, então a comparação é da mesma consulta.
-- Com 5 execuções não há p95 confiável; o pior caso aparece como máx.
-- Nenhuma das duas atende à restrição de p95 &lt; 2,5 s na primeira carga. Depois dela, o <code>st.cache_data</code> responde da memória por 1 hora, sem consultar o banco.
-- O ambiente pesa muito: a mesma consulta C, num Linux com o Delta em disco nativo, levou 0,74 s (p50). No Windows o Delta é lido pelo volume montado do Docker Desktop, o que provavelmente explica a diferença. A B não foi medida nesse Linux, porque a fato não estava construída lá.
-- Memória e tempo até o primeiro gráfico não foram medidos.</p>
-<h2 id="decisao">Decisão</h2>
-<p>Escolhemos a <strong>Alternativa B</strong>: <strong>Streamlit conectado diretamente ao PostgreSQL Star Schema</strong>, utilizando caching estratégico em memória (<code>@st.cache_data</code>) e orquestrado via comando unificado <code>make dashboard</code>.</p>
+<p>Nenhuma atendia à meta. A B foi escolhida por ler tudo de um lugar só (fato, <code>dim_municipio</code> em
+SCD2, IBGE, CID-10) e pela mesma checagem de freshness. A primeira carga lenta ficou como problema
+conhecido, com uma tabela agregada como correção prevista e um gatilho: revisar se a primeira carga
+sem cache continuasse acima de <strong>7,0 s</strong>.</p>
+<h2 id="por-que-foi-revista">Por que foi revista</h2>
 <ol>
-<li>O painel interativo responde às 3 dimensões da pergunta central:</li>
-<li><em>Aba 1 (Territorial/IBGE)</em>: Volume absoluto vs. taxa por 1.000 habitantes;</li>
-<li><em>Aba 2 (Climática/INMET)</em>: Correlação temporal e dispersão entre temperatura média e demanda de antimicrobianos;</li>
-<li><em>Aba 3 (Demográfica/CID-10)</em>: Distribuição de patologias clínicas prescritas.</li>
-<li><strong>Por que a B, mesmo sendo mais lenta.</strong> A C foi cerca de 2 vezes mais rápida na mesma máquina (24,6 s contra 50,1 s), mas também ficou muito acima da meta de 2,5 s. Trocar de alternativa não resolve a lentidão. O que resolve é não varrer as ~49 milhões de linhas de antimicrobianos a cada abertura (item 3), e com isso a diferença entre B e C deixa de importar. Sem essa vantagem, pesa o que só a B oferece: o painel lê tudo de um lugar só (fato, <code>dim_municipio</code> em SCD2, população do IBGE, clima e CID), usa a mesma checagem de freshness da tabela de consumo (<code>checar_freshness()</code>) e não depende de reexportar o Delta a cada carga. O cache cobre as navegações seguintes à primeira carga.</li>
-<li>A primeira carga de ~50 s fica registrada como problema conhecido. A correção prevista é uma tabela agregada para o painel (por exemplo, antimicrobianos por UF e mês, 27 × 12 linhas), reconstruída junto com a fato e registrada em <code>controle_build</code>. Com ela, a consulta passa a ler centenas de linhas em vez de milhões, na B ou na C.</li>
+<li><strong>O gatilho 1 disparou.</strong> O pior caso medido foi <strong>58,0 s</strong> contra o limite de <strong>7,0 s</strong>, e
+   cada aba do painel fazia a sua própria agregação sobre a fato. Duas consultas diferentes para a
+   "mesma" métrica (por exemplo, a taxa per capita da UF calculada como média dos municípios em um
+   lugar e como soma/soma em outro) podiam mostrar números diferentes.</li>
+<li><strong>Apontamento sobre o GitHub Pages.</strong> O painel só existe com um servidor Python e o banco no ar;
+   o site do projeto no GitHub Pages serve apenas arquivos estáticos, então quem abre o link público
+   não vê o painel.</li>
+<li><strong>A E4 pede ETL reverso</strong> (issue #45): uma métrica precisa voltar a um sistema operacional. Com
+   três consumidores (painel, Pages e ETL reverso), a definição da métrica não pode morar dentro de
+   cada um.</li>
+</ol>
+<h2 id="alternativas-consideradas-na-revisao">Alternativas consideradas na revisão</h2>
+<h3 id="onde-a-metrica-e-definida">Onde a métrica é definida</h3>
+<ul>
+<li><strong>Ferramenta semântica (MetricFlow / dbt Semantic Layer).</strong> Métricas declaradas em YAML e
+  compiladas em SQL sob demanda, em qualquer combinação de dimensões. Cobra um runtime para servir
+  as consultas: no dbt Core só existe o <code>mf query</code> na linha de comando; a API que o painel ou o
+  Pages chamariam é do dbt Cloud. O Pages, estático, não consegue chamar nada.</li>
+<li><strong>Mart escrito à mão (<code>dbt_marts.mrt_metricas</code>, escolhida).</strong> Um modelo dbt que materializa cada
+  métrica em todos os grãos que os consumidores usam (município, UF, região, Brasil × mês, ano),
+  com as razões recalculadas em cada grão. Qualquer cliente SQL lê, e o export do Pages é um
+  <code>select</code>. Cobra o número de grãos fixo: uma combinação nova de dimensões exige mexer no modelo.</li>
+</ul>
+<h3 id="como-o-painel-e-o-pages-leem">Como o painel e o Pages leem</h3>
+<ul>
+<li><strong>Leitura do warehouse</strong> (painel Streamlit, issue #43): consulta <code>mrt_metricas</code> e os agregados
+  <code>sql/16</code>–<code>sql/18</code>. Sempre atualizado, exige servidor e banco.</li>
+<li><strong>Arquivo exportado</strong> (Pages, issue #44): JSON/Parquet gerado de <code>mrt_metricas</code> e versionado.
+  Abre sem servidor; fica tão atual quanto o último export.</li>
+</ul>
+<h3 id="como-a-metrica-chega-ao-destino-operacional-issue-45">Como a métrica chega ao destino operacional (issue #45)</h3>
+<ul>
+<li><strong>Push:</strong> a DAG do Airflow escreve no destino depois do <code>dbt build</code>; o destino fora do ar vira
+  retry na task.</li>
+<li><strong>Pull:</strong> o consumidor lê o warehouse quando quiser; exige que ele tenha acesso ao banco.</li>
+<li><strong>Opção nula — CSV agendado:</strong> um <code>\copy</code> diário de <code>mrt_metricas</code> para um arquivo. Custo mínimo,
+  mas sem confirmação de entrega e sem tratamento de falha.</li>
+</ul>
+<h2 id="medicao">Medição</h2>
+<table>
+<thead>
+<tr>
+<th>Caminho</th>
+<th>Medida</th>
+<th>Resultado</th>
+<th>Fonte</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Painel lendo a fato (E3)</td>
+<td>1ª carga sem cache, p50 / máx</td>
+<td>524,2 s / 572,0 s</td>
+<td><code>make benchmark-painel</code>, PR #48</td>
+</tr>
+<tr>
+<td>Painel lendo a camada agregada</td>
+<td>1ª carga sem cache, p50 / máx</td>
+<td><strong>0,28 s / 0,95 s</strong></td>
+<td><code>make benchmark-painel</code>, PR #48</td>
+</tr>
+<tr>
+<td>Painel, conferência</td>
+<td>dispensações antes = depois</td>
+<td>68.264.756 = 68.264.756</td>
+<td>PR #48</td>
+</tr>
+<tr>
+<td><code>mrt_metricas</code></td>
+<td>linhas (5.570 municípios + 27 UFs + 5 regiões + Brasil) × 13 períodos</td>
+<td>≈ 72,8 mil (cálculo)</td>
+<td>este ADR</td>
+</tr>
+<tr>
+<td><code>mrt_metricas</code></td>
+<td>total da métrica = soma da fato, em todos os grãos</td>
+<td>teste dbt, falha provocada em <code>make test-dbt</code></td>
+<td><code>docs/evidencias/dbt.txt</code></td>
+</tr>
+<tr>
+<td>Pages (arquivo exportado) × warehouse</td>
+<td>latência e tamanho</td>
+<td><em>pendente</em></td>
+<td>issue #44</td>
+</tr>
+<tr>
+<td>ETL reverso push × CSV agendado</td>
+<td>tempo de entrega, comportamento com destino fora</td>
+<td><em>pendente</em></td>
+<td>issue #45</td>
+</tr>
+</tbody>
+</table>
+<p>A medição da E3 (58,0 s) e a do PR #48 (572,0 s) usam a mesma consulta da fato em máquinas
+diferentes; a comparação que vale é antes/depois na mesma máquina, de 572 s para 0,95 s.</p>
+<h2 id="decisao">Decisão</h2>
+<ol>
+<li><strong>Camada semântica como mart dbt, não como ferramenta semântica.</strong> As métricas ficam em
+   <code>dbt_marts.mrt_metricas</code>, com fórmula, unidade e grão documentados em <code>mrt_metricas.yml</code> e em
+   <code>docs/METRICAS.md</code>. Testes dbt garantem não nulo, faixas válidas e o total da métrica igual à
+   soma da fato. Os três consumidores leem dali e não recalculam. A ferramenta semântica não se
+   paga: os grãos que os consumidores usam são poucos e fixos, e um deles (Pages) não pode chamar
+   um runtime.</li>
+<li><strong>Painel lê o warehouse; Pages lê arquivo exportado.</strong> O painel continua no PostgreSQL (B da
+   E3), agora sobre a camada agregada, o que resolve o gatilho 1 (máx 0,95 s). O Pages lê o export
+   de <code>mrt_metricas</code>, gerado pelo mesmo <code>dbt build</code>, então mostra os mesmos números.</li>
+<li><strong>ETL reverso por push na DAG</strong>, frente à opção nula do CSV agendado, pela confirmação de
+   entrega e pelo retry. Os números que sustentam ou derrubam esta escolha vêm da issue #45; se a
+   medição não mostrar ganho sobre o CSV, a decisão volta para a opção nula.</li>
 </ol>
 <h2 id="consequencias">Consequências</h2>
 <p><strong>O que ganhamos:</strong>
-- Resposta visual completa e interativa à pergunta de gestão do projeto sem exigir que os usuários saibam SQL.
-- Aproveitamento integral do modelo dimensional da E3 (SCD2 e otimização de cardinalidade com persistência de surrogate keys).
-- Facilidade de implantação local ou em nuvem com zero dependência de infraestrutura externa (ex.: JVM, Spark ou catálogos).</p>
+- A mesma métrica tem o mesmo valor no painel, no Pages e no ETL reverso, porque é calculada uma
+  vez.
+- A primeira carga do painel caiu de minutos para menos de 1 s.
+- O link público do projeto mostra o painel sem servidor.</p>
 <p><strong>O que perdemos:</strong>
-- <strong>Concorrência com a camada OLTP/DW:</strong> O PostgreSQL atende tanto à carga/orquestração do pipeline quanto às leituras analíticas do painel. Em cenários de alta concorrência de usuários simultâneos, pode haver pressão de conexões e memória na instância de banco.
-- <strong>Primeira carga lenta:</strong> sem cache, a aba de clima leva ~50 s (p50) para abrir. Quem abre o painel primeiro depois de um reinício ou da expiração do cache (1 h) espera esse tempo.
-- <strong>Memória na aplicação:</strong> o cache guarda os DataFrames agregados no processo Streamlit. O consumo não foi medido.
-- <strong>Dependência de runtime Python:</strong> A camada de visualização introduz as dependências <code>streamlit</code>, <code>plotly</code> e <code>sqlalchemy</code> ao ambiente.</p>
+- Os grãos são fixos. Um corte novo (por exemplo, princípio ativo × município × mês) exige
+  alterar o modelo e pode multiplicar o tamanho da tabela.
+- O Pages fica tão atual quanto o último export.</p>
 <p><strong>O que se torna irreversível:</strong>
-- A modelagem das visões analíticas orientadas ao esquema estrela relacional (<code>fato_venda_medicamento</code>). Migrar o painel para ler exclusivamente da camada Lakehouse Delta Lake exigiria reescrever as rotinas de agregação para SQL colunar/DuckDB e replicar a lógica de SCD2 fora do PostgreSQL. O custo estimado de migração reversa seria de 2 a 3 dias de engenharia de dados.</p>
-<h2 id="gatilho-de-revisao">Gatilho de revisão</h2>
-<p>Esta decisão deverá ser revista se:
-1. O tempo da primeira carga sem cache continuar acima de <strong>7,0 segundos</strong> depois da tabela agregada da Decisão (item 3). Na medição atual (máx 58,0 s) esse limite já está ultrapassado, por isso a tabela agregada é a próxima ação. Se ela não resolver, a revisão considera réplica de leitura ou mudar o painel para a C.
-2. O número de usuários concorrentes no painel analítico degradar a janela de SLA/freshness da DAG diária de dados para além do limiar de tolerância de 24 horas.</p>
+- Nada de forma cara: <code>mrt_metricas</code> é derivado da fato e reconstruído a cada <code>dbt build</code>. Migrar
+  para MetricFlow é declarar as mesmas fórmulas em <code>semantic_models</code>, mantendo os testes.</p>
+<h2 id="gatilhos-de-revisao">Gatilhos de revisão</h2>
+<p>Esta decisão deve ser revista se:</p>
+<ol>
+<li>A primeira carga sem cache do painel voltar a passar de <strong>7,0 s</strong> (<code>make benchmark-painel</code>).</li>
+<li>A mesma métrica mostrar valores diferentes no painel, no Pages ou no ETL reverso. Isso indica
+   um consumidor recalculando fora da camada semântica.</li>
+<li>Os consumidores pedirem mais de <strong>3 dimensões novas</strong> além das de hoje, ou <code>mrt_metricas</code>
+   passar de <strong>1 milhão de linhas</strong> ou o export do Pages de <strong>10 MB</strong>. Aí uma ferramenta semântica
+   que gera o SQL sob demanda passa a compensar.</li>
+<li>O ETL reverso por push não mostrar ganho medido sobre o CSV agendado (issue #45).</li>
+<li>O número de usuários concorrentes no painel degradar o SLA de freshness da DAG diária para além
+   de 24 horas (mantido da E3).</li>
+</ol>
 
 
 
@@ -1334,10 +2073,11 @@
     
     
       
-      <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.d50fe291.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.56ea9cef.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

@@ -1,0 +1,3161 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentação técnica do FarmaData — venda de medicamentos controlados e antimicrobianos (SNGPC/Anvisa)">
+      
+      
+        <meta name="author" content="Equipe de desenvolvimento">
+      
+      
+      
+        <link rel="prev" href="../BASES_PUBLICAS/">
+      
+      
+        <link rel="next" href="../dicionario/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Correlação Socioeconômica - FarmaData</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#correlacoes-o-que-explica-a-dispensacao-per-capita" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href=".." title="FarmaData" class="md-header__button md-logo" aria-label="FarmaData" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            FarmaData
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Correlação Socioeconômica
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Abas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Início
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../adr/ADR-001/" class="md-tabs__link">
+          
+  
+  
+  ADR
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../entregas/E1/" class="md-tabs__link">
+          
+  
+  
+  Entregas
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../diario/DIARIO_DE_BORDO/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Diario de Bordo
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../BASES_PUBLICAS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Bases de Dados
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="./" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Correlação Socioeconômica
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../dicionario/" class="md-tabs__link">
+          
+  
+  
+  Catálogo, Linhagem e Dicionário
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../CAMADA_ANALITICA/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Camada Analítica
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../METRICAS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Métricas
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../MODELO_DIMENSIONAL/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Modelo Dimensional
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../QUALIDADE_DADOS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Qualidade dos Dados
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../LGPD/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  LGPD e Controle de Acesso
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../performance/RELATORIO_PERFORMANCE/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Otimização de Performance
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../orchestration/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Orquestração
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../QUERIES/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Consultas
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../ARQUITETURA/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Arquitetura
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="FarmaData" class="md-nav__button md-logo" aria-label="FarmaData" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    FarmaData
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ADR
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/ADR-001/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-001 — Modelagem do Sistema de Origem FarmaData
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/ADR-002/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-002 — Mecanismo de Ingestão e Formato de Armazenamento Aberto (Issue #9)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/ADR-003/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0003 — Realocar eventos atrasados para o período da dispensação com rastreabilidade por arquivo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/ADR-004/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-004 — Modelo Dimensional e Dimensão de Variação Lenta (SCD)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/ADR-005/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-005 — Disponibilização: camada semântica, painel e ETL reverso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entregas
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Entregas
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../entregas/E1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 1 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../entregas/E2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 2 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../entregas/E3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 3 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diario/DIARIO_DE_BORDO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diario de Bordo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../BASES_PUBLICAS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bases de Dados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Correlação Socioeconômica
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Correlação Socioeconômica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#resumo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resumo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#como-foi-medido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Como foi medido
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-renda-e-pib" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Renda e PIB
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Renda e PIB">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#por-municipio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por município
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#por-estado-n-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por estado (n = 27)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dentro-de-cada-estado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dentro de cada estado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#por-que-a-renda-explica-mais-que-o-pib" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que a renda explica mais que o PIB
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-temperatura-a-hipotese-da-e3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Temperatura: a hipótese da E3
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-idade-e-sexo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Idade e sexo
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Idade e sexo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#perfil-do-paciente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Perfil do paciente
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#idade-do-municipio-descontando-a-renda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Idade do município, descontando a renda
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#estados-comparados-com-a-idade-ajustada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Estados comparados com a idade ajustada
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-o-mapa-consumo-acima-ou-abaixo-do-esperado-pela-renda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. O mapa: consumo acima ou abaixo do esperado pela renda
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. O mapa: consumo acima ou abaixo do esperado pela renda">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#como-e-calculado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Como é calculado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#quanto-maior-a-renda-maior-a-venda-esperada-mas-cada-vez-menos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quanto maior a renda, maior a venda esperada, mas cada vez menos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#os-27-estados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Os 27 estados
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#por-que-um-local-foge-do-padrao-hipoteses-nao-medidas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que um local foge do padrão (hipóteses, não medidas)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-que-isso-permite-decidir" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O que isso permite decidir
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-saneamento-testado-nao-acrescenta-a-renda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Saneamento: testado, não acrescenta à renda
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-escolaridade-o-que-explica-cada-tipo-de-remedio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Escolaridade: o que explica cada tipo de remédio
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-limitacoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Limitações
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#como-reproduzir" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Como reproduzir
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo, Linhagem e Dicionário
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Catálogo, Linhagem e Dicionário
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visão Geral do Dicionário
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/SNGPC_E_OLTP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: SNGPC e OLTP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/IBGE_POPULACAO_E_DEMOGRAFIA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: IBGE População e Demografia
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/DATASUS_CID10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: DATASUS CID-10
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/IBGE_SOCIOECONOMICO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: IBGE socioeconômico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/DIMENSIONAL_AGREGADOS_E_LGPD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: Dimensional, Agregados, LGPD, Lakehouse e CDC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/DBT_E_MARTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: Modelos dbt e Camada Semântica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LINHAGEM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linhagem Ponta a Ponta e Exemplo Trabalhado
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../catalogo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo Interativo (dbt docs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CAMADA_ANALITICA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Camada Analítica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../METRICAS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Métricas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../MODELO_DIMENSIONAL/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modelo Dimensional
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../QUALIDADE_DADOS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qualidade dos Dados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LGPD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LGPD e Controle de Acesso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/RELATORIO_PERFORMANCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Otimização de Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../orchestration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orquestração
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../QUERIES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Consultas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ARQUITETURA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#resumo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resumo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#como-foi-medido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Como foi medido
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-renda-e-pib" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Renda e PIB
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Renda e PIB">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#por-municipio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por município
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#por-estado-n-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por estado (n = 27)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dentro-de-cada-estado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dentro de cada estado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#por-que-a-renda-explica-mais-que-o-pib" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que a renda explica mais que o PIB
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-temperatura-a-hipotese-da-e3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Temperatura: a hipótese da E3
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-idade-e-sexo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Idade e sexo
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Idade e sexo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#perfil-do-paciente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Perfil do paciente
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#idade-do-municipio-descontando-a-renda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Idade do município, descontando a renda
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#estados-comparados-com-a-idade-ajustada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Estados comparados com a idade ajustada
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-o-mapa-consumo-acima-ou-abaixo-do-esperado-pela-renda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. O mapa: consumo acima ou abaixo do esperado pela renda
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. O mapa: consumo acima ou abaixo do esperado pela renda">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#como-e-calculado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Como é calculado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#quanto-maior-a-renda-maior-a-venda-esperada-mas-cada-vez-menos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quanto maior a renda, maior a venda esperada, mas cada vez menos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#os-27-estados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Os 27 estados
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#por-que-um-local-foge-do-padrao-hipoteses-nao-medidas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que um local foge do padrão (hipóteses, não medidas)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-que-isso-permite-decidir" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O que isso permite decidir
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-saneamento-testado-nao-acrescenta-a-renda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Saneamento: testado, não acrescenta à renda
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-escolaridade-o-que-explica-cada-tipo-de-remedio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Escolaridade: o que explica cada tipo de remédio
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-limitacoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Limitações
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#como-reproduzir" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Como reproduzir
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="correlacoes-o-que-explica-a-dispensacao-per-capita">Correlações: o que explica a dispensação per capita</h1>
+<p>Issue 2 da E4. A professora apontou na avaliação da E3 que a correlação com temperatura não
+existia e sugeriu procurar variáveis com mais poder explicativo, como renda ou saneamento. Este
+documento registra o que foi medido, o que os números mostram e como reproduzir.</p>
+<h2 id="resumo">Resumo</h2>
+<ul>
+<li><strong>A renda domiciliar per capita é o principal fator.</strong> Nos municípios com mais de 30 mil
+  habitantes, o Spearman entre renda e dispensação por 1.000 habitantes é <strong>0,69</strong> (forte), e
+  chega a <strong>0,73</strong> para antimicrobianos. A correlação é positiva dentro de <strong>todas as 25 UFs</strong> com
+  municípios suficientes para calcular.</li>
+<li><strong>O PIB per capita explica menos que a renda</strong> (0,52 no mesmo recorte). O PIB mede a riqueza
+  produzida no município; a renda mede o dinheiro que chega às famílias, e o SNGPC só registra
+  venda em farmácia privada, que alguém paga.</li>
+<li><strong>A idade é o segundo fator, com efeito próprio.</strong> Municípios com mais idosos consomem mais,
+  e cerca de dois terços desse efeito continuam depois de descontar a renda (0,56 bruto, 0,37
+  descontando a renda). Por paciente, quem tem 80 anos ou mais recebe <strong>4,3 vezes</strong> mais
+  antimicrobiano por habitante que uma criança de 5 a 14 anos.</li>
+<li><strong>Cada tipo de remédio tem um motor diferente, e a escolaridade revela isso.</strong> O SNGPC tem dois
+  grupos: antimicrobianos e os controlados da Portaria 344 (psicotrópicos). A renda explica bem os
+  antimicrobianos (0,72) e pouco os psicotrópicos (0,40). Somando a idade e a escolaridade dos
+  moradores (Censo 2022), os psicotrópicos sobem para <strong>0,67</strong>. Com a mesma renda, os municípios
+  com mais adultos sem estudo compram cerca de <strong>2 vezes</strong> mais psicotrópicos, em 20 de 20 UFs.
+  Ver seção 6 e a aba 3 do painel.</li>
+<li><strong>A temperatura não explica o consumo de 2020.</strong> A correlação nacional saiu positiva (meses
+  quentes venderam mais), o contrário do que a hipótese da E3 previa, e é fraca dentro de cada
+  UF. A queda de abril, causada pelo isolamento, coincide com o começo do frio, então 2020 não
+  serve para testar a sazonalidade climática.</li>
+<li><strong>O saneamento foi testado e não acrescenta à renda.</strong> Esgoto e água da rede (Censo 2022)
+  andam junto com a renda (0,61). Descontada a renda, a correlação do esgoto com a dispensação cai
+  de 0,48 para 0,10 e a da água vai a zero. Por isso o saneamento não entrou no painel.</li>
+</ul>
+<h2 id="como-foi-medido">Como foi medido</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Escolha</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vendas</td>
+<td>SNGPC/Anvisa 2020, <code>fato_venda_medicamento</code> (68,3 milhões de dispensações)</td>
+</tr>
+<tr>
+<td>Alvo</td>
+<td>Dispensações por 1.000 hab e antimicrobianos por 1.000 hab</td>
+</tr>
+<tr>
+<td>Renda</td>
+<td>Rendimento nominal médio mensal domiciliar per capita, Censo 2022 (SIDRA, tabela 10295)</td>
+</tr>
+<tr>
+<td>PIB</td>
+<td>PIB a preços correntes 2020 (SIDRA, tabela 5938) dividido pela população 2020 (tabela 6579)</td>
+</tr>
+<tr>
+<td>Idade</td>
+<td>População por faixa etária, Censo 2022; idade e sexo do paciente no SNGPC (só antimicrobianos)</td>
+</tr>
+<tr>
+<td>Escolaridade</td>
+<td>% das pessoas de 25 anos ou mais sem instrução ou com fundamental incompleto, e com superior completo, Censo 2022 (SIDRA, tabela 10061)</td>
+</tr>
+<tr>
+<td>Coeficientes</td>
+<td><strong>Spearman</strong> (correlação de postos, robusta a valores extremos) e Pearson</td>
+</tr>
+<tr>
+<td>Leitura de |r|</td>
+<td>Régua de Evans (1996): ≥ 0,8 muito forte; ≥ 0,6 forte; ≥ 0,4 moderada; ≥ 0,2 fraca; abaixo disso muito fraca</td>
+</tr>
+<tr>
+<td>Corte</td>
+<td>Municípios com mais de 30 mil habitantes. Abaixo disso, poucas vendas viram taxas extremas. É o mesmo corte do painel</td>
+</tr>
+<tr>
+<td>Per capita de UF</td>
+<td>Soma das vendas dividida pela soma da população, nunca a média dos per capita municipais. A renda da UF vem pronta do IBGE, porque média de renda não se soma</td>
+</tr>
+</tbody>
+</table>
+<p>Evidência completa: <a href="../evidencias/correlacao_socioeconomica.txt"><code>evidencias/correlacao_socioeconomica.txt</code></a>.</p>
+<h2 id="1-renda-e-pib">1. Renda e PIB</h2>
+<h3 id="por-municipio">Por município</h3>
+<table>
+<thead>
+<tr>
+<th>Alvo</th>
+<th>Variável</th>
+<th>Todos (n = 5.040)</th>
+<th>Mais de 30 mil hab (n = 1.134)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dispensações / 1.000 hab</td>
+<td><strong>Renda per capita</strong></td>
+<td>0,575</td>
+<td><strong>0,689</strong></td>
+</tr>
+<tr>
+<td>Dispensações / 1.000 hab</td>
+<td>PIB per capita</td>
+<td>0,424</td>
+<td>0,523</td>
+</tr>
+<tr>
+<td>Dispensações / 1.000 hab</td>
+<td>% da população com 60+</td>
+<td>0,423</td>
+<td>0,559</td>
+</tr>
+<tr>
+<td>Dispensações / 1.000 hab</td>
+<td>População (log)</td>
+<td>-0,034</td>
+<td>-0,038</td>
+</tr>
+<tr>
+<td>Antimicrobianos / 1.000 hab</td>
+<td><strong>Renda per capita</strong></td>
+<td>0,536</td>
+<td><strong>0,729</strong></td>
+</tr>
+<tr>
+<td>Antimicrobianos / 1.000 hab</td>
+<td>PIB per capita</td>
+<td>0,405</td>
+<td>0,554</td>
+</tr>
+</tbody>
+</table>
+<p>Valores de Spearman. O tamanho do município não influencia: cidade grande não consome mais por
+habitante só por ser grande.</p>
+<h3 id="por-estado-n-27">Por estado (n = 27)</h3>
+<table>
+<thead>
+<tr>
+<th>Alvo</th>
+<th>Renda</th>
+<th>PIB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dispensações / 1.000 hab</td>
+<td>0,626</td>
+<td>0,382</td>
+</tr>
+<tr>
+<td>Antimicrobianos / 1.000 hab</td>
+<td>0,682</td>
+<td>0,435</td>
+</tr>
+</tbody>
+</table>
+<p>Com 27 pontos o coeficiente oscila mais que entre municípios. Serve como confirmação, não
+como medida principal.</p>
+<h3 id="dentro-de-cada-estado">Dentro de cada estado</h3>
+<p>A relação poderia ser só "Sul rico contra Nordeste pobre". Não é: dentro de cada uma das 25
+UFs com pelo menos 10 municípios no recorte, os municípios de renda maior também consomem mais
+(Spearman positivo em 25 de 25, mediana 0,41). Os mais fortes são MS (0,60), PA (0,57) e TO
+(0,54); o mais fraco é SC (0,06).</p>
+<h3 id="por-que-a-renda-explica-mais-que-o-pib">Por que a renda explica mais que o PIB</h3>
+<p>O PIB inclui riqueza que não fica com a população: um município com usina, mineradora ou
+refinaria tem PIB per capita alto e famílias de renda média. O SNGPC registra a compra em
+farmácia privada, então o que pesa é o dinheiro no bolso. O DF ilustra o limite das duas
+medidas: tem o maior PIB e a maior renda do país, e só 131 dispensações por 1.000 habitantes,
+porque boa parte da população se trata na rede pública, que o SNGPC não enxerga (ver seção 4).</p>
+<h2 id="2-temperatura-a-hipotese-da-e3">2. Temperatura: a hipótese da E3</h2>
+<p>A hipótese era que meses mais frios teriam mais dispensação de antimicrobianos (infecções
+respiratórias no inverno).</p>
+<table>
+<thead>
+<tr>
+<th>Recorte</th>
+<th>Spearman</th>
+<th>Leitura</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nacional, 12 meses (o que o painel da E3 mostrava)</td>
+<td>+0,51</td>
+<td>Moderada <strong>positiva</strong>: meses quentes venderam mais, o contrário da hipótese</td>
+</tr>
+<tr>
+<td>Dentro de cada UF, ao longo dos meses (mediana das 27)</td>
+<td>+0,31</td>
+<td>Fraca, e também no sentido contrário</td>
+</tr>
+</tbody>
+</table>
+<p>Além do sentido errado, 2020 é um ano distorcido: a queda de abril vem do isolamento da
+pandemia, não do clima, e coincide com o começo do outono. Por isso este ano não permite
+afirmar se o clima influencia o consumo. A temperatura saiu do painel e dos modelos analíticos do dbt na E4 (intermediate e marts; o staging <code>stg_clima_mensal_uf</code> continua, sem nenhum modelo que o use). A tabela <code>clima_mensal_uf</code> e o loader do INMET continuam no projeto para
+manter a carga reproduzível e o histórico da decisão.</p>
+<h2 id="3-idade-e-sexo">3. Idade e sexo</h2>
+<h3 id="perfil-do-paciente">Perfil do paciente</h3>
+<p>Antimicrobianos vendidos para cada 1.000 pessoas da mesma faixa etária (vendas do SNGPC 2020
+divididas pela população da faixa no Censo 2022):</p>
+<table>
+<thead>
+<tr>
+<th>Faixa etária</th>
+<th>Vendas (milhões)</th>
+<th>Por 1.000 hab</th>
+<th>% para mulheres</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-4</td>
+<td>3,13</td>
+<td>256</td>
+<td>45%</td>
+</tr>
+<tr>
+<td>5-14</td>
+<td>2,58</td>
+<td><strong>98</strong></td>
+<td>50%</td>
+</tr>
+<tr>
+<td>15-19</td>
+<td>1,78</td>
+<td>128</td>
+<td>58%</td>
+</tr>
+<tr>
+<td>20-29</td>
+<td>7,54</td>
+<td>251</td>
+<td>59%</td>
+</tr>
+<tr>
+<td>30-39</td>
+<td>9,28</td>
+<td>301</td>
+<td>58%</td>
+</tr>
+<tr>
+<td>40-49</td>
+<td>7,64</td>
+<td>263</td>
+<td>57%</td>
+</tr>
+<tr>
+<td>50-59</td>
+<td>6,60</td>
+<td>279</td>
+<td>56%</td>
+</tr>
+<tr>
+<td>60-69</td>
+<td>5,00</td>
+<td>286</td>
+<td>55%</td>
+</tr>
+<tr>
+<td>70-79</td>
+<td>2,93</td>
+<td>309</td>
+<td>55%</td>
+</tr>
+<tr>
+<td>80+</td>
+<td>1,87</td>
+<td><strong>416</strong></td>
+<td>60%</td>
+</tr>
+</tbody>
+</table>
+<p>O consumo tem forma de U: crianças pequenas consomem muito (infecções de ouvido e garganta), o
+consumo cai na idade escolar e sobe até os idosos. Uma pessoa com 80 anos ou mais recebe 4,3
+vezes mais antimicrobiano por habitante que uma criança de 5 a 14 anos.</p>
+<p>As mulheres recebem 56% das vendas. A participação é maior na idade adulta, padrão associado a
+infecção urinária, e nos 80+, onde parte do efeito vem de haver mais mulheres que homens nessa
+idade. A tabela de população do IBGE usada aqui não separa por sexo, então esse efeito não pode
+ser descontado.</p>
+<p>O volume absoluto se concentra entre 20 e 59 anos porque é onde está a maior parte da
+população. Para comparar idades, vale a coluna por 1.000 habitantes.</p>
+<h3 id="idade-do-municipio-descontando-a-renda">Idade do município, descontando a renda</h3>
+<p>Municípios com mais idosos tendem a ser também mais ricos (Spearman de 0,46 entre renda e % de
+idosos nos municípios com mais de 30 mil habitantes). Para saber se a idade tem efeito próprio,
+o painel calcula também a <strong>correlação parcial</strong>: a correlação entre idade e consumo depois de
+tirar de ambos o que a renda explica.</p>
+<table>
+<thead>
+<tr>
+<th>Municípios com mais de 30 mil hab</th>
+<th>Bruto</th>
+<th>Descontando a renda</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dispensações / 1.000 hab × % de idosos (60+)</td>
+<td>0,56</td>
+<td><strong>0,37</strong></td>
+</tr>
+<tr>
+<td>Antimicrobianos / 1.000 hab × % de idosos (60+)</td>
+<td>0,53</td>
+<td><strong>0,32</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Entre municípios de renda parecida, os mais velhos ainda consomem mais. A renda continua sendo
+o fator principal: descontando a idade, a correlação da renda com as dispensações cai pouco, de
+0,69 para 0,59.</p>
+<h3 id="estados-comparados-com-a-idade-ajustada">Estados comparados com a idade ajustada</h3>
+<p>Um estado com mais idosos consumiria mais só por isso. Para comparar estados de forma justa, a
+aba 4 do painel calcula a taxa <strong>ajustada pela idade</strong> (padronização direta): a taxa que cada
+estado teria se a população dele tivesse a mesma distribuição de idades do Brasil, ou seja, a
+média das suas taxas por faixa ponderada pela população nacional de cada faixa.</p>
+<table>
+<thead>
+<tr>
+<th>Consomem mais que o Brasil</th>
+<th></th>
+<th>Consomem menos que o Brasil</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RS</strong></td>
+<td><strong>73% acima</strong></td>
+<td><strong>AM</strong></td>
+<td><strong>61% abaixo</strong></td>
+</tr>
+<tr>
+<td>PR</td>
+<td>49% acima</td>
+<td>CE</td>
+<td>58% abaixo</td>
+</tr>
+<tr>
+<td>MG</td>
+<td>40% acima</td>
+<td>PI</td>
+<td>57% abaixo</td>
+</tr>
+<tr>
+<td>GO</td>
+<td>32% acima</td>
+<td>MA</td>
+<td>53% abaixo</td>
+</tr>
+<tr>
+<td>RO</td>
+<td>32% acima</td>
+<td>AL</td>
+<td>51% abaixo</td>
+</tr>
+</tbody>
+</table>
+<p>Antimicrobianos por 1.000 habitantes, ajustados pela idade. O Brasil tem 245; o RS tem 423 (432
+sem o ajuste). O RS continua em primeiro depois do ajuste: ser um estado mais velho não explica o consumo, ele
+consome mais em todas as idades. Entre os idosos de 80+, são 695 antimicrobianos por 1.000 no RS
+contra 131 no PI, cinco vezes mais. Combinado com a seção 4, em que o RS também aparece 48% acima
+do esperado pela renda, nem a renda nem a idade explicam o RS, e é ali que vale investigar.</p>
+<h2 id="4-o-mapa-consumo-acima-ou-abaixo-do-esperado-pela-renda">4. O mapa: consumo acima ou abaixo do esperado pela renda</h2>
+<p>A aba 2 do painel tem um mapa do Brasil, por estado ou por município, cuja camada padrão é
+"acima ou abaixo do esperado pela renda". Ele <strong>não mostra quem consome mais</strong>; mostra <strong>quem
+foge do padrão da própria renda</strong>.</p>
+<h3 id="como-e-calculado">Como é calculado</h3>
+<ol>
+<li><strong>Reta de tendência.</strong> Os pontos (renda, dispensação por 1.000 hab) recebem a reta que melhor
+   passa por eles, com a renda em escala logarítmica. É a mesma reta do gráfico de dispersão que
+   fica acima do mapa. Para os 27 estados:</li>
+</ol>
+<p><code>esperado = -1.311,6 + 513,5 × log10(renda)</code></p>
+<ol>
+<li><strong>Esperado.</strong> Para cada local, a reta diz quanto ele deveria consumir com a renda que tem.</li>
+<li><strong>Cor.</strong> <code>(real ÷ esperado − 1) × 100</code>. Vermelho: consome mais do que a renda explica.
+   Azul: consome menos. Branco: está na reta.</li>
+</ol>
+<p>Por município a lógica é a mesma, com a reta ajustada aos municípios com mais de 30 mil
+habitantes do recorte: com o Brasil inteiro, cada município é comparado aos do país; com uma UF
+filtrada, aos do próprio estado. Os municípios abaixo do corte aparecem em cinza.</p>
+<h3 id="quanto-maior-a-renda-maior-a-venda-esperada-mas-cada-vez-menos">Quanto maior a renda, maior a venda esperada, mas cada vez menos</h3>
+<p>A venda esperada sobe com a renda, mas não na mesma proporção. O que importa é quantas vezes a
+renda aumenta: <strong>cada vez que a renda dobra, a venda esperada sobe cerca de 155 dispensações por
+1.000 habitantes</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Renda per capita</th>
+<th>Venda esperada (por 1.000 hab)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R$ 1.000</td>
+<td>~229</td>
+</tr>
+<tr>
+<td>R$ 2.000</td>
+<td>~384 (+155)</td>
+</tr>
+<tr>
+<td>R$ 3.000</td>
+<td>~474 (+90)</td>
+</tr>
+<tr>
+<td>R$ 4.000</td>
+<td>~538 (+64)</td>
+</tr>
+</tbody>
+</table>
+<p>Com pouca renda, cada real a mais aumenta a chance de comprar o remédio na farmácia. Com renda
+alta, a pessoa já compra o que precisa, e o consumo para de acompanhar o dinheiro. Por isso a
+renda está em escala logarítmica no gráfico de dispersão.</p>
+<h3 id="os-27-estados">Os 27 estados</h3>
+<table>
+<thead>
+<tr>
+<th>UF</th>
+<th>Renda per capita</th>
+<th>Esperado</th>
+<th>Real</th>
+<th>Diferença</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PB</td>
+<td>R$ 1.098</td>
+<td>250</td>
+<td>388</td>
+<td><strong>+55%</strong></td>
+</tr>
+<tr>
+<td>MG</td>
+<td>R$ 1.612</td>
+<td>336</td>
+<td>504</td>
+<td><strong>+50%</strong></td>
+</tr>
+<tr>
+<td>RS</td>
+<td>R$ 2.042</td>
+<td>388</td>
+<td>573</td>
+<td><strong>+48%</strong></td>
+</tr>
+<tr>
+<td>RN</td>
+<td>R$ 1.247</td>
+<td>278</td>
+<td>404</td>
+<td><strong>+45%</strong></td>
+</tr>
+<tr>
+<td>PR</td>
+<td>R$ 1.965</td>
+<td>380</td>
+<td>502</td>
+<td>+32%</td>
+</tr>
+<tr>
+<td>RO</td>
+<td>R$ 1.374</td>
+<td>300</td>
+<td>394</td>
+<td>+31%</td>
+</tr>
+<tr>
+<td>GO</td>
+<td>R$ 1.697</td>
+<td>347</td>
+<td>453</td>
+<td>+31%</td>
+</tr>
+<tr>
+<td>SC</td>
+<td>R$ 2.220</td>
+<td>407</td>
+<td>489</td>
+<td>+20%</td>
+</tr>
+<tr>
+<td>TO</td>
+<td>R$ 1.393</td>
+<td>303</td>
+<td>344</td>
+<td>+14%</td>
+</tr>
+<tr>
+<td>MT</td>
+<td>R$ 1.825</td>
+<td>363</td>
+<td>402</td>
+<td>+11%</td>
+</tr>
+<tr>
+<td>ES</td>
+<td>R$ 1.651</td>
+<td>341</td>
+<td>362</td>
+<td>+6%</td>
+</tr>
+<tr>
+<td>SE</td>
+<td>R$ 1.182</td>
+<td>266</td>
+<td>280</td>
+<td>+5%</td>
+</tr>
+<tr>
+<td>MS</td>
+<td>R$ 1.710</td>
+<td>349</td>
+<td>350</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>RR</td>
+<td>R$ 1.142</td>
+<td>259</td>
+<td>246</td>
+<td>-5%</td>
+</tr>
+<tr>
+<td>BA</td>
+<td>R$ 1.079</td>
+<td>246</td>
+<td>225</td>
+<td>-9%</td>
+</tr>
+<tr>
+<td>AC</td>
+<td>R$ 1.068</td>
+<td>244</td>
+<td>222</td>
+<td>-9%</td>
+</tr>
+<tr>
+<td>AP</td>
+<td>R$ 1.142</td>
+<td>259</td>
+<td>229</td>
+<td>-11%</td>
+</tr>
+<tr>
+<td>PE</td>
+<td>R$ 1.141</td>
+<td>258</td>
+<td>219</td>
+<td>-15%</td>
+</tr>
+<tr>
+<td>MA</td>
+<td>R$ 900</td>
+<td>206</td>
+<td>166</td>
+<td>-19%</td>
+</tr>
+<tr>
+<td>SP</td>
+<td>R$ 2.093</td>
+<td>394</td>
+<td>308</td>
+<td>-22%</td>
+</tr>
+<tr>
+<td>PA</td>
+<td>R$ 994</td>
+<td>228</td>
+<td>171</td>
+<td>-25%</td>
+</tr>
+<tr>
+<td>PI</td>
+<td>R$ 1.009</td>
+<td>231</td>
+<td>166</td>
+<td>-28%</td>
+</tr>
+<tr>
+<td>AL</td>
+<td>R$ 1.035</td>
+<td>237</td>
+<td>164</td>
+<td>-31%</td>
+</tr>
+<tr>
+<td>CE</td>
+<td>R$ 1.056</td>
+<td>241</td>
+<td>155</td>
+<td>-36%</td>
+</tr>
+<tr>
+<td>RJ</td>
+<td>R$ 1.846</td>
+<td>366</td>
+<td>229</td>
+<td><strong>-37%</strong></td>
+</tr>
+<tr>
+<td>AM</td>
+<td>R$ 980</td>
+<td>224</td>
+<td>95</td>
+<td><strong>-58%</strong></td>
+</tr>
+<tr>
+<td>DF</td>
+<td>R$ 2.999</td>
+<td>474</td>
+<td>131</td>
+<td><strong>-72%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Esperado e real em dispensações por 1.000 habitantes.</p>
+<p>O exemplo mais claro: <strong>PB e AM têm quase a mesma renda</strong> (R$ 1.098 e R$ 980), mas <strong>a PB
+consome 4 vezes mais</strong> (388 contra 95). A renda não explica essa diferença, e é ela que o mapa
+torna visível.</p>
+<h3 id="por-que-um-local-foge-do-padrao-hipoteses-nao-medidas">Por que um local foge do padrão (hipóteses, não medidas)</h3>
+<ul>
+<li><strong>Azul pode ser rede pública forte.</strong> O SNGPC só registra farmácia privada. O DF tem a maior
+  renda do país e grande parte da população atendida pelo SUS; o RJ provavelmente segue a mesma
+  lógica.</li>
+<li><strong>Azul também pode ser subnotificação.</strong> O consumo do AM é baixo a ponto de valer verificar se
+  as farmácias de lá transmitem tudo ao SNGPC.</li>
+<li><strong>Vermelho pode ser população mais velha.</strong> RS e MG têm mais idosos, e a seção 3 mostrou que a
+  idade explica parte do consumo além da renda.</li>
+<li><strong>Vermelho também pode ser excesso de uso</strong>, que é o que a vigilância sanitária investigaria.</li>
+</ul>
+<h3 id="o-que-isso-permite-decidir">O que isso permite decidir</h3>
+<p>Dispensação per capita alta, sozinha, não indica uso indevido: boa parte dela é acesso, ou seja,
+renda para comprar. Para priorizar fiscalização, o certo é comparar cada local com outros de
+renda parecida. É o que o mapa faz. Vermelho é onde olhar primeiro para excesso; azul pode ser
+falta de acesso a medicamento, ou o SUS atendendo onde o SNGPC não enxerga. Essa comparação é a
+base sugerida para o ETL reverso da issue 5 (lista de municípios para a vigilância sanitária).</p>
+<h2 id="5-saneamento-testado-nao-acrescenta-a-renda">5. Saneamento: testado, não acrescenta à renda</h2>
+<p>A professora sugeriu saneamento ou renda. A renda entrou primeiro; o saneamento foi medido em
+seguida para saber se explicava alguma coisa a mais. A hipótese de saúde seria: menos esgoto,
+mais infecção, mais antimicrobiano.</p>
+<p><strong>Fonte.</strong> Censo 2022 por município, na mesma API do IBGE usada para a renda, sem precisar do
+SNIS (que não tem API estável e organiza os dados por prestador de serviço):</p>
+<table>
+<thead>
+<tr>
+<th>Tabela SIDRA</th>
+<th>Indicador</th>
+<th>Municípios</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6805</td>
+<td>% de domicílios com esgoto ligado à rede (rede geral, pluvial ou fossa ligada à rede)</td>
+<td>5.545</td>
+</tr>
+<tr>
+<td>6803</td>
+<td>% de domicílios ligados à rede geral de água e que a usam como forma principal</td>
+<td>5.562</td>
+</tr>
+</tbody>
+</table>
+<p>O município típico tem 37,5% dos domicílios com esgoto ligado à rede e 76,7% com água da rede.</p>
+<p><strong>Resultado.</strong> Municípios com mais de 30 mil habitantes (n = 1.118), sem os de dado suspeito:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Spearman</th>
+<th>Descontando a renda</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dispensações × esgoto</td>
+<td>0,48</td>
+<td><strong>0,10</strong></td>
+</tr>
+<tr>
+<td>Antimicrobianos × esgoto</td>
+<td>0,51</td>
+<td><strong>0,13</strong></td>
+</tr>
+<tr>
+<td>Dispensações × água</td>
+<td>0,41</td>
+<td><strong>−0,01</strong></td>
+</tr>
+<tr>
+<td>Antimicrobianos × água</td>
+<td>0,45</td>
+<td><strong>0,03</strong></td>
+</tr>
+<tr>
+<td><em>Para comparar: dispensações × renda, descontando o esgoto</em></td>
+<td>0,68</td>
+<td><strong>0,56</strong></td>
+</tr>
+<tr>
+<td><em>Antimicrobianos × renda, descontando o esgoto</em></td>
+<td>0,72</td>
+<td><strong>0,60</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Em todos os municípios (n ≈ 4.900) a correlação com a renda é mais fraca (0,28 a 0,37) e sobra um
+pouco mais para o esgoto: 0,17 nas dispensações e 0,24 nos antimicrobianos, ainda fraca.</p>
+<p><strong>Leitura.</strong></p>
+<ul>
+<li><strong>O saneamento é, em boa parte, a renda medida de outro jeito.</strong> Os dois têm correlação de 0,61
+  nos municípios maiores. Quase toda a correlação bruta do saneamento desaparece quando a renda é
+  descontada, e a renda mantém a maior parte da sua quando o esgoto é descontado.</li>
+<li><strong>O sinal é o contrário da hipótese de saúde.</strong> Onde há mais esgoto ligado à rede se vende
+  mais antimicrobiano, e não menos. Isso combina com urbanização e acesso a farmácia, não com
+  mais doença. O SNGPC mede compra, e não doença: o saneamento acompanha o acesso, não a
+  infecção.</li>
+</ul>
+<p><strong>Decisão.</strong> O saneamento não entrou no banco nem no painel: deixaria a aba 2 mais complexa sem
+trazer informação nova. O teste fica reproduzível na seção [5] da evidência, que lê as duas
+tabelas direto da API do IBGE.</p>
+<h2 id="6-escolaridade-o-que-explica-cada-tipo-de-remedio">6. Escolaridade: o que explica cada tipo de remédio</h2>
+<p>O saneamento não deu certo, então procuramos outro indicador do município, no mesmo espírito da
+sugestão da professora, que explicasse algo que a renda não explica. A resposta apareceu quando
+separamos os dois grupos de remédio que o SNGPC registra:</p>
+<ul>
+<li><strong>antimicrobianos</strong> (antibióticos e afins, RDC 20/2011): 72% das vendas;</li>
+<li><strong>controlados da Portaria 344</strong> (calmantes, antidepressivos, remédios para dormir,
+  anticonvulsivantes, opioides…), chamados aqui de <strong>psicotrópicos</strong>: 28% das vendas.</li>
+</ul>
+<p>As seções anteriores usam o total, que é dominado pelos antimicrobianos. Separados, os dois
+grupos se comportam de formas diferentes.</p>
+<p><strong>Fonte.</strong> Censo 2022, tabela 10061 do SIDRA: % das pessoas de 25 anos ou mais <strong>sem instrução ou
+com fundamental incompleto</strong>, e com <strong>superior completo</strong>, por município. Carregada em
+<code>ibge_escolaridade_municipio</code> pelo mesmo loader da renda, com 99,1% de cobertura (5.040 de 5.088
+municípios com venda).</p>
+<p><strong>Como foi medido.</strong> Municípios com mais de 30 mil habitantes, sem os 16 de dado suspeito
+(n = 1.118). A medida é a <strong>correlação múltipla em postos</strong>: o quanto os fatores, juntos,
+acompanham o consumo dos municípios. Com um fator só, é o próprio Spearman.</p>
+<table>
+<thead>
+<tr>
+<th>Fatores</th>
+<th>Antimicrobianos</th>
+<th>Psicotrópicos (Portaria 344)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Só a renda</td>
+<td><strong>0,72</strong> (forte)</td>
+<td>0,40 (moderada)</td>
+</tr>
+<tr>
+<td>Renda + idade (% 60+)</td>
+<td>0,75</td>
+<td>0,52</td>
+</tr>
+<tr>
+<td>Renda + idade + escolaridade</td>
+<td>0,76</td>
+<td><strong>0,67</strong> (forte)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Antibiótico segue a renda.</strong> A renda sozinha já explica os antimicrobianos, e idade e
+  escolaridade quase não acrescentam (0,72 → 0,76).</li>
+<li><strong>Psicotrópico segue a população.</strong> A renda explica pouco (0,40). A idade acrescenta, e a
+  escolaridade acrescenta mais ainda (0,52 → 0,67), chegando ao nível da renda nos antibióticos.</li>
+<li><strong>O sinal é o contrário do que se esperaria olhando o bruto.</strong> Sem descontar nada, a correlação
+  entre psicotrópicos e % de adultos sem instrução é zero (+0,01), porque os municípios com menos
+  estudo costumam ser mais pobres. <strong>Com a mesma renda</strong>, ela vira <strong>+0,56</strong>, e é positiva dentro
+  de <strong>20 das 20 UFs</strong> com municípios suficientes (mediana 0,45).</li>
+</ul>
+<p><strong>Por estado</strong> (27 pontos; consumo por soma/soma; renda e escolaridade da UF prontas do IBGE,
+<code>ibge_escolaridade_uf</code>), o padrão é o mesmo e ainda mais forte:</p>
+<table>
+<thead>
+<tr>
+<th>Fatores</th>
+<th>Antimicrobianos</th>
+<th>Psicotrópicos (Portaria 344)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Só a renda</td>
+<td>0,68</td>
+<td>0,52</td>
+</tr>
+<tr>
+<td>Renda + idade</td>
+<td>0,69</td>
+<td>0,65</td>
+</tr>
+<tr>
+<td>Renda + idade + escolaridade</td>
+<td>0,73</td>
+<td><strong>0,79</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Descontando a renda, psicotrópicos × % de adultos sem instrução dá <strong>+0,68</strong> entre os estados.
+Entre os estados de renda alta, DF, SP e RJ têm poucos adultos sem estudo e compram poucos
+psicotrópicos (18, 72 e 44 por 1.000 hab); SC, RS e PR têm mais adultos sem estudo e compram
+muito (168, 160 e 138). Com 27 pontos os valores oscilam mais do que entre municípios.</p>
+<p><strong>No mapa.</strong> Comparar o mapa dos psicotrópicos com o mapa cru da escolaridade não funciona: o % de
+adultos sem estudo anda com a pobreza (−0,78 com a renda) e escurece o Nordeste inteiro, que
+compra pouco psicotrópico por falta de renda. Por isso a aba 3 mede <strong>os dois contra o esperado
+pela renda</strong>, com a mesma reta em log10(renda): psicotrópicos acima ou abaixo do esperado, e
+adultos sem estudo acima ou abaixo do esperado. Os dois mapas ficam parecidos (correlação de 0,74
+entre estados e 0,56 entre municípios, calculada pelo painel): AM, RR, AP, SP, RJ e DF em azul
+nos dois; MG, RS, RO e PB em vermelho nos dois.</p>
+<p><strong>Mesma renda, escolaridade diferente.</strong> Os municípios foram divididos em quatro faixas de
+renda. Em cada uma, comparamos o terço com menos adultos sem instrução com o terço com mais
+(psicotrópicos por 1.000 hab, mediana):</p>
+<table>
+<thead>
+<tr>
+<th>Faixa de renda (renda típica)</th>
+<th>Poucos adultos sem estudo</th>
+<th>Muitos adultos sem estudo</th>
+<th>Razão</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1ª, mais pobres (R$ 750)</td>
+<td>63</td>
+<td>76</td>
+<td>1,2×</td>
+</tr>
+<tr>
+<td>2ª (R$ 1.134)</td>
+<td>63</td>
+<td>134</td>
+<td>2,1×</td>
+</tr>
+<tr>
+<td>3ª (R$ 1.568)</td>
+<td>99</td>
+<td>203</td>
+<td>2,1×</td>
+</tr>
+<tr>
+<td>4ª, mais ricos (R$ 1.973)</td>
+<td>69</td>
+<td>203</td>
+<td>2,9×</td>
+</tr>
+</tbody>
+</table>
+<p>Em média, com a mesma renda, os municípios com mais adultos sem estudo compram <strong>2,1 vezes</strong> mais
+psicotrópicos por pessoa. Isso não aparece só com a renda.</p>
+<p><strong>Por classe</strong> (classificação pelo princípio ativo, <code>sql/17</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Classe</th>
+<th>% dos psicotrópicos</th>
+<th>Só a renda</th>
+<th>Renda + idade + escolaridade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Antidepressivos</td>
+<td>29%</td>
+<td>0,40</td>
+<td>0,69</td>
+</tr>
+<tr>
+<td>Calmantes e indutores do sono</td>
+<td>16%</td>
+<td>0,24</td>
+<td>0,64</td>
+</tr>
+<tr>
+<td>Anticonvulsivantes e estabilizadores do humor</td>
+<td>15%</td>
+<td>0,27</td>
+<td>0,61</td>
+</tr>
+<tr>
+<td>Antipsicóticos</td>
+<td>10%</td>
+<td>0,11</td>
+<td>0,61</td>
+</tr>
+<tr>
+<td>Opioides</td>
+<td>8%</td>
+<td>0,47</td>
+<td>0,66</td>
+</tr>
+<tr>
+<td>Remédios para demência</td>
+<td>3%</td>
+<td>0,38</td>
+<td>0,68</td>
+</tr>
+<tr>
+<td>Emagrecedores e estimulantes</td>
+<td>2%</td>
+<td>0,66</td>
+<td>0,74</td>
+</tr>
+<tr>
+<td>Outros controlados</td>
+<td>16%</td>
+<td>0,66</td>
+<td>0,76</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Leitura e cuidados.</strong></p>
+<ul>
+<li>O efeito aparece <strong>em todas as classes</strong>, inclusive opioides e remédios para demência. Se fosse
+  só o uso de calmante como substituto de psicoterapia, apareceria nos calmantes e
+  antidepressivos e não no resto. Por isso <strong>o número é sólido, mas o porquê é hipótese</strong>. A
+  explicação mais provável é o perfil das cidades médias do interior: população menos
+  escolarizada, menos acesso a psicólogo e psiquiatra, mais receita de uso contínuo renovada na
+  atenção básica.</li>
+<li>Os emagrecedores e estimulantes (sibutramina, metilfenidato) seguem a renda como os
+  antibióticos (0,66): são comprados por quem pode pagar.</li>
+<li><strong>Para os antimicrobianos, a escolaridade repete a renda.</strong> O % com superior completo tem
+  correlação de 0,91 com a renda nesses municípios. É por isso que ela não entrou como terceira
+  medida de riqueza na aba 2.</li>
+<li>As vendas são de 2020; renda, idade e escolaridade, do Censo 2022.</li>
+</ul>
+<p><strong>Onde está.</strong> Aba 3 do painel ("O que explica cada remédio") e seção [6] da evidência. Os números
+desta seção saem do script e do painel com as mesmas regras.</p>
+<h2 id="7-limitacoes">7. Limitações</h2>
+<ul>
+<li><strong>Correlação não é causa.</strong> A renda anda junto com urbanização, número de farmácias e de
+  médicos, que não foram medidos.</li>
+<li><strong>Anos diferentes.</strong> As vendas são de 2020; a renda, a escolaridade e a população por faixa etária são do Censo</li>
+<li>Ambas mudam devagar e servem como perfil do município, mas não são do mesmo ano.</li>
+<li><strong>O SNGPC não vê o SUS.</strong> Onde a rede pública é forte, o consumo real é subestimado.</li>
+<li><strong>Reta com 27 pontos.</strong> No nível de estado, o mapa serve para ordenar e priorizar, não para
+  afirmar quanto cada estado deveria consumir.</li>
+<li><strong>16 municípios com dado suspeito.</strong> Têm mais de 30 mil habitantes e menos de 10 vendas por
+  1.000 hab no ano, menos de 3% da mediana (375). O caso extremo é Luís Correia (PI): 30 mil
+  habitantes e 2 vendas em 2020. O mais provável é que as farmácias desses municípios não tenham
+  enviado os dados ao SNGPC. No painel, eles saem dos rankings de "acima/abaixo do esperado" e
+  ficam cinza no mapa, mas continuam na correlação, para os números deste documento valerem. O
+  corte de 10 por 1.000 é uma escolha da squad, e vale confirmar esses casos com a Anvisa.</li>
+<li><strong>48 municípios sem código IBGE.</strong> O nome no SNGPC não casou com o do IBGE; ficam sem
+  população, renda, escolaridade e PIB, e fora das taxas.</li>
+<li><strong>Saneamento por domicílio, não por qualidade do serviço.</strong> O Censo diz se o domicílio está
+  ligado à rede, não se o esgoto é tratado nem se a água falta. Indicadores de tratamento
+  (SNIS/SINISA) poderiam se comportar diferente, mas não têm API estável e cobrem os municípios
+  de forma desigual.</li>
+</ul>
+<h2 id="como-reproduzir">Como reproduzir</h2>
+<div class="highlight"><pre><span></span><code>make<span class="w"> </span>carga-socioeconomico<span class="w">   </span><span class="c1"># PIB, renda e escolaridade do IBGE (idempotente)</span>
+make<span class="w"> </span>agregados-painel<span class="w">       </span><span class="c1"># agregados das seções 3 (UF, faixa e sexo) e 6 (classes da Portaria 344)</span>
+make<span class="w"> </span>correlacao<span class="w">             </span><span class="c1"># gera docs/evidencias/correlacao_socioeconomica.txt</span>
+make<span class="w"> </span>dashboard<span class="w">              </span><span class="c1"># abas 2 a 4 do painel, em http://localhost:8501</span>
+</code></pre></div>
+<p>O script <code>scripts/correlacao_socioeconomica.py</code> calcula as seções 1, 2, 5 e 6 (o saneamento é
+lido da API do IBGE durante a execução, sem gravar no banco). A correlação descontando a renda
+(seção 3) e o mapa (seção 4) são calculados pelo painel (<code>src/dashboard/app.py</code>), abas 2 e 4, com
+as mesmas regras.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,2365 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentação técnica do FarmaData — venda de medicamentos controlados e antimicrobianos (SNGPC/Anvisa)">
+      
+      
+        <meta name="author" content="Equipe de desenvolvimento">
+      
+      
+      
+        <link rel="prev" href="../dicionario/DBT_E_MARTS/">
+      
+      
+        <link rel="next" href="../catalogo/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Linhagem Ponta a Ponta e Exemplo Trabalhado - FarmaData</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#linhagem-de-dados-ponta-a-ponta-e-exemplo-trabalhado" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href=".." title="FarmaData" class="md-header__button md-logo" aria-label="FarmaData" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            FarmaData
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Linhagem Ponta a Ponta e Exemplo Trabalhado
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Abas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Início
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../adr/ADR-001/" class="md-tabs__link">
+          
+  
+  
+  ADR
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../entregas/E1/" class="md-tabs__link">
+          
+  
+  
+  Entregas
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../diario/DIARIO_DE_BORDO/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Diario de Bordo
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../BASES_PUBLICAS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Bases de Dados
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../CORRELACOES/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Correlação Socioeconômica
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../dicionario/" class="md-tabs__link">
+          
+  
+  
+  Catálogo, Linhagem e Dicionário
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../CAMADA_ANALITICA/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Camada Analítica
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../METRICAS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Métricas
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../MODELO_DIMENSIONAL/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Modelo Dimensional
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../QUALIDADE_DADOS/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Qualidade dos Dados
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../LGPD/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  LGPD e Controle de Acesso
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../performance/RELATORIO_PERFORMANCE/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Otimização de Performance
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../orchestration/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Orquestração
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../QUERIES/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Consultas
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../ARQUITETURA/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Arquitetura
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="FarmaData" class="md-nav__button md-logo" aria-label="FarmaData" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    FarmaData
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ADR
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/ADR-001/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-001 — Modelagem do Sistema de Origem FarmaData
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/ADR-002/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-002 — Mecanismo de Ingestão e Formato de Armazenamento Aberto (Issue #9)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/ADR-003/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0003 — Realocar eventos atrasados para o período da dispensação com rastreabilidade por arquivo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/ADR-004/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-004 — Modelo Dimensional e Dimensão de Variação Lenta (SCD)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/ADR-005/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-005 — Disponibilização: camada semântica, painel e ETL reverso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entregas
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Entregas
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../entregas/E1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 1 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../entregas/E2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 2 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../entregas/E3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 3 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diario/DIARIO_DE_BORDO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diario de Bordo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../BASES_PUBLICAS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bases de Dados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CORRELACOES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Correlação Socioeconômica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo, Linhagem e Dicionário
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Catálogo, Linhagem e Dicionário
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visão Geral do Dicionário
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/SNGPC_E_OLTP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: SNGPC e OLTP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/IBGE_POPULACAO_E_DEMOGRAFIA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: IBGE População e Demografia
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/DATASUS_CID10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: DATASUS CID-10
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/IBGE_SOCIOECONOMICO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: IBGE socioeconômico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/DIMENSIONAL_AGREGADOS_E_LGPD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: Dimensional, Agregados, LGPD, Lakehouse e CDC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dicionario/DBT_E_MARTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dicionário: Modelos dbt e Camada Semântica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linhagem Ponta a Ponta e Exemplo Trabalhado
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linhagem Ponta a Ponta e Exemplo Trabalhado
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-diagrama-de-linhagem-de-ponta-a-ponta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Diagrama de Linhagem de Ponta a Ponta
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-etapas-fora-do-dbt-ingestao-sql-cdc-lakehouse-lgpd-e-airflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Etapas fora do dbt (Ingestão, SQL, CDC, Lakehouse, LGPD e Airflow)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Etapas fora do dbt (Ingestão, SQL, CDC, Lakehouse, LGPD e Airflow)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#por-que-coexistem-dois-caminhos-de-transformacao-sql-agg_-e-dbt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que coexistem dois caminhos de transformação (SQL agg_* e dbt)?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-rastreabilidade-por-consumidor-e-aba-do-painel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Rastreabilidade por Consumidor e Aba do Painel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-exemplo-trabalhado-de-ponta-a-ponta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Exemplo Trabalhado de Ponta a Ponta
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Exemplo Trabalhado de Ponta a Ponta">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#passo-1-visualizacao-no-painel-streamlit-srcdashboardapppy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 1 — Visualização no Painel Streamlit (src/dashboard/app.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#passo-2-consulta-do-painel-ao-warehouse-srcdashboardqueriespy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 2 — Consulta do Painel ao Warehouse (src/dashboard/queries.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#passo-3-transformacoes-no-dbt-e-no-sql-dbtmodels-e-sql1118" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 3 — Transformações no dbt e no SQL (dbt/models/ e sql/11–18)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Passo 3 — Transformações no dbt e no SQL (dbt/models/ e sql/11–18)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ramo-a-renda-domiciliar-per-capita-no-dbt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ramo A — Renda Domiciliar per Capita (no dbt)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ramo-b-dispensacoes-per-capita-no-sql-e-na-camada-semantica-mrt_metricas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ramo B — Dispensações per Capita (no SQL e na Camada Semântica mrt_metricas)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#passo-4-tabelas-oltp-de-origem-no-postgresql-sql07-sql08-e-sql15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 4 — Tabelas OLTP de Origem no PostgreSQL (sql/07, sql/08 e sql/15)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#passo-5-scripts-de-ingestao-scriptscarregar_js" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 5 — Scripts de Ingestão (scripts/carregar_*.js)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#passo-6-urls-publicas-oficiais-auditoria-externa-direta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 6 — URLs Públicas Oficiais (Auditoria Externa Direta)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../catalogo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Catálogo Interativo (dbt docs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CAMADA_ANALITICA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Camada Analítica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../METRICAS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Métricas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../MODELO_DIMENSIONAL/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modelo Dimensional
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../QUALIDADE_DADOS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qualidade dos Dados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LGPD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LGPD e Controle de Acesso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/RELATORIO_PERFORMANCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Otimização de Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../orchestration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orquestração
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../QUERIES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Consultas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ARQUITETURA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-diagrama-de-linhagem-de-ponta-a-ponta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Diagrama de Linhagem de Ponta a Ponta
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-etapas-fora-do-dbt-ingestao-sql-cdc-lakehouse-lgpd-e-airflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Etapas fora do dbt (Ingestão, SQL, CDC, Lakehouse, LGPD e Airflow)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Etapas fora do dbt (Ingestão, SQL, CDC, Lakehouse, LGPD e Airflow)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#por-que-coexistem-dois-caminhos-de-transformacao-sql-agg_-e-dbt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que coexistem dois caminhos de transformação (SQL agg_* e dbt)?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-rastreabilidade-por-consumidor-e-aba-do-painel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Rastreabilidade por Consumidor e Aba do Painel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-exemplo-trabalhado-de-ponta-a-ponta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Exemplo Trabalhado de Ponta a Ponta
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Exemplo Trabalhado de Ponta a Ponta">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#passo-1-visualizacao-no-painel-streamlit-srcdashboardapppy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 1 — Visualização no Painel Streamlit (src/dashboard/app.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#passo-2-consulta-do-painel-ao-warehouse-srcdashboardqueriespy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 2 — Consulta do Painel ao Warehouse (src/dashboard/queries.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#passo-3-transformacoes-no-dbt-e-no-sql-dbtmodels-e-sql1118" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 3 — Transformações no dbt e no SQL (dbt/models/ e sql/11–18)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Passo 3 — Transformações no dbt e no SQL (dbt/models/ e sql/11–18)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ramo-a-renda-domiciliar-per-capita-no-dbt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ramo A — Renda Domiciliar per Capita (no dbt)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ramo-b-dispensacoes-per-capita-no-sql-e-na-camada-semantica-mrt_metricas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ramo B — Dispensações per Capita (no SQL e na Camada Semântica mrt_metricas)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#passo-4-tabelas-oltp-de-origem-no-postgresql-sql07-sql08-e-sql15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 4 — Tabelas OLTP de Origem no PostgreSQL (sql/07, sql/08 e sql/15)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#passo-5-scripts-de-ingestao-scriptscarregar_js" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 5 — Scripts de Ingestão (scripts/carregar_*.js)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#passo-6-urls-publicas-oficiais-auditoria-externa-direta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo 6 — URLs Públicas Oficiais (Auditoria Externa Direta)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="linhagem-de-dados-ponta-a-ponta-e-exemplo-trabalhado">Linhagem de Dados Ponta a Ponta e Exemplo Trabalhado</h1>
+<p>Este documento mapeia o fluxo completo dos dados na plataforma <strong>FarmaData</strong>, cobrindo tanto o grafo declarativo do <strong>dbt</strong> (disponível de forma interativa no <a href="../catalogo/">Catálogo do dbt</a>) quanto <strong>todas as etapas fora do dbt</strong>: URLs públicas da Anvisa/IBGE/DATASUS/INMET, scripts de ingestão, tabelas OLTP e views SQL em <code>sql/01–20</code>, captura de mudanças (<strong>CDC</strong>), <strong>Lakehouse</strong> em Delta Lake/Parquet, <strong>governança LGPD</strong>, <strong>Painel Streamlit</strong>, <strong>GitHub Pages</strong> e <strong>ETL Reverso</strong>.</p>
+<hr />
+<h2 id="1-diagrama-de-linhagem-de-ponta-a-ponta">1. Diagrama de Linhagem de Ponta a Ponta</h2>
+<pre class="mermaid"><code>flowchart LR
+  subgraph FONTES["1. Fontes Públicas (HTTP / APIs Abertas)"]
+    F_SNGPC["Anvisa SNGPC CSVs (dados.anvisa.gov.br)"]
+    F_CID["DATASUS CID-10 CSVs (datasus.saude.gov.br / espelho)"]
+    F_POP["IBGE Localidades + SIDRA 6579 (População)"]
+    F_FX["IBGE Censo 2022 SIDRA 9514 (Faixa Etária)"]
+    F_SOC["IBGE SIDRA 5938, 10295, 10061 (PIB, Renda, Escolaridade)"]
+    F_GEO["IBGE API Malhas v3 (GeoJSON UF e Municípios)"]
+    F_INM["INMET ZIP Anual (Estações — legado)"]
+  end
+
+  subgraph INGESTAO["2. Scripts de Carga Idempotente (scripts/)"]
+    L_SNGPC["carregar_sngpc.js (DELETE + COPY + ADR-003)"]
+    L_CID["carregar_cid10.js"]
+    L_POP["carregar_ibge_populacao.js"]
+    L_FX["carregar_ibge_faixa_etaria.js"]
+    L_SOC["carregar_ibge_socioeconomico.js"]
+    L_GEO["baixar_malhas_ibge.py"]
+    L_INM["carregar_inmet.js"]
+  end
+
+  subgraph OLTP["3. Camada OLTP, Externas e Controle (PostgreSQL public — sql/01..10, 13, 15)"]
+    T_VENDA["venda_medicamento (sql/07) + carga_arquivo"]
+    T_DIMS["unidade_federativa, municipio, periodo, medicamento, listas (sql/01..04, 06)"]
+    T_CID["cid10 (sql/05)"]
+    T_POP["ibge_populacao_municipio (sql/08)"]
+    T_FX["ibge_populacao_faixa_etaria_municipio (sql/10)"]
+    T_SOC["ibge_pib_municipio, ibge_renda_*, ibge_escolaridade_* (sql/15)"]
+    T_INM["clima_mensal_uf (sql/09 — sem uso na E4)"]
+    T_GEO["data/geo/br_uf.geojson e br_municipios.geojson"]
+  end
+
+  subgraph RAMOS["4. Ramos Analíticos Especializados (E2)"]
+    CDC_WAL["WAL pgoutput (slot farmadata_slot) -&gt; Debezium 2.7 -&gt; Kafka (farmadata.public.venda_medicamento)"]
+    DELTA["exportar_delta.py + compactar_delta.py -&gt; Delta/Parquet ZSTD (ano, mes) -&gt; DuckDB"]
+  end
+
+  subgraph SQL_DIM["5A. Camada Dimensional SQL, Agregados e LGPD (sql/11..12, 16..20)"]
+    S_DIM["dim_municipio SCD2 + views dim_* (sql/11)"]
+    S_FATO["fato_venda_medicamento (sql/12) + controle_build (sql/13)"]
+    S_AGG["Views Materializadas: agg_antimicrobiano_uf_faixa_sexo (sql/16), agg_portaria344_municipio_classe (sql/17), agg_venda_mensal_municipio, agg_principio_ativo_uf, agg_cid10_uf (sql/18)"]
+    S_LGPD["painel.agg_* k &gt;= 5 complementar + RLS analista_uf (sql/19) + lgpd.descartar_vencidos (sql/20)"]
+  end
+
+  subgraph DBT["5B. Pipeline Declarativo dbt (dbt/models/)"]
+    D_STG["dbt_staging: 18 views stg_* (stg_clima_mensal_uf sem uso)"]
+    D_INT["dbt_intermediate: int_municipio_com_uf, int_venda_classificada, int_venda_mensal_municipio, int_socioeconomico_municipio"]
+    D_MARTS["dbt_marts: dim_*, fct_venda_medicamento (incremental), fct_venda_mensal_municipio, fct_socioeconomico_municipio, fct_socioeconomico_uf"]
+    D_SEM["dbt_marts.mrt_metricas (Camada Semântica Canônica)"]
+  end
+
+  subgraph CONSUMO["6. Consumidores Finais (dbt exposures + Orquestração Airflow)"]
+    E_ST["Painel Streamlit — 6 Abas (src/dashboard/queries.py -&gt; app.py)"]
+    E_PG["GitHub Pages — Painel Estático + Catálogo dbt (/catalogo/)"]
+    E_REV["ETL Reverso — Alerta P95 Antimicrobianos p/ Vigilância Sanitária (DAG Airflow)"]
+  end
+
+  F_SNGPC --&gt; L_SNGPC --&gt; T_VENDA
+  L_SNGPC --&gt; T_DIMS
+  F_CID --&gt; L_CID --&gt; T_CID
+  F_POP --&gt; L_POP --&gt; T_POP
+  L_POP --&gt; T_DIMS
+  F_FX --&gt; L_FX --&gt; T_FX
+  F_SOC --&gt; L_SOC --&gt; T_SOC
+  F_GEO --&gt; L_GEO --&gt; T_GEO
+  F_INM --&gt; L_INM --&gt; T_INM
+
+  T_VENDA --&gt; CDC_WAL
+  T_VENDA --&gt; DELTA
+  T_DIMS --&gt; DELTA
+
+  T_DIMS --&gt; S_DIM
+  T_VENDA --&gt; S_FATO
+  S_DIM --&gt; S_FATO
+  T_FX --&gt; S_AGG
+  T_CID --&gt; S_AGG
+  S_FATO --&gt; S_AGG --&gt; S_LGPD
+
+  T_VENDA --&gt; D_STG
+  T_DIMS --&gt; D_STG
+  T_CID --&gt; D_STG
+  T_POP --&gt; D_STG
+  T_FX --&gt; D_STG
+  T_SOC --&gt; D_STG
+  T_INM -.-&gt; D_STG
+  D_STG --&gt; D_INT --&gt; D_MARTS --&gt; D_SEM
+
+  S_AGG --&gt; E_ST
+  S_LGPD --&gt; E_ST
+  T_POP --&gt; E_ST
+  T_FX --&gt; E_ST
+  T_SOC --&gt; E_ST
+  T_GEO --&gt; E_ST
+  D_MARTS --&gt; E_ST
+
+  D_SEM --&gt; E_PG
+  D_MARTS --&gt; E_PG
+  S_LGPD --&gt; E_PG
+  T_GEO --&gt; E_PG
+
+  D_SEM --&gt; E_REV
+  D_MARTS --&gt; E_REV</code></pre>
+<hr />
+<h2 id="2-etapas-fora-do-dbt-ingestao-sql-cdc-lakehouse-lgpd-e-airflow">2. Etapas fora do dbt (Ingestão, SQL, CDC, Lakehouse, LGPD e Airflow)</h2>
+<p>O grafo nativo do <code>dbt docs</code> enxerga a partir de <code>sources</code> (<code>public.*</code>, <code>painel.*</code>) até <code>models</code> e <code>exposures</code>. A tabela abaixo completa os elos anteriores e laterais para que nenhum trecho fique sem rastreio:</p>
+<table>
+<thead>
+<tr>
+<th>Trecho da arquitetura</th>
+<th>Entrada</th>
+<th>Processamento / Script</th>
+<th>Saída física</th>
+<th>Destino seguinte</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ingestão SNGPC (Lote)</strong></td>
+<td><code>https://dados.anvisa.gov.br/dados/SNGPC/Industrializados/EDA_Industrializados_{AAAAMM}.csv</code></td>
+<td><code>scripts/carregar_sngpc.js</code> (advisory lock, resolução de dimensões, <code>DELETE</code> por <code>arquivo_origem</code> + <code>COPY</code> em transação única, realocação ADR-003)</td>
+<td><code>public.municipio</code>, <code>public.medicamento</code>, <code>public.venda_medicamento</code>, <code>public.carga_arquivo</code></td>
+<td>Star Schema SQL (<code>sql/11–12</code>), <code>dbt_staging.stg_venda_medicamento</code>, CDC e Lakehouse</td>
+</tr>
+<tr>
+<td><strong>Catálogo CID-10</strong></td>
+<td><code>CID-10-SUBCATEGORIAS.CSV</code> e <code>CID-10-CATEGORIAS.CSV</code> (DATASUS / espelho GitHub)</td>
+<td><code>scripts/carregar_cid10.js</code> → gera <code>sql/05_carga_catalogo_cid10.sql</code></td>
+<td><code>public.cid10</code> (14.233 linhas)</td>
+<td>Validação FK em <code>carregar_sngpc.js</code>, <code>agg_cid10_uf</code> (<code>sql/18</code>) e <code>stg_cid10</code></td>
+</tr>
+<tr>
+<td><strong>Demografia IBGE</strong></td>
+<td>API Localidades v1 + SIDRA <code>6579</code> (var. <code>9324</code>) e SIDRA <code>9514</code> (var. <code>93</code>, Censo 2022)</td>
+<td><code>scripts/carregar_ibge_populacao.js</code> e <code>scripts/carregar_ibge_faixa_etaria.js</code></td>
+<td><code>municipio.codigo_ibge</code>, <code>ibge_populacao_municipio</code> (<code>sql/08</code>), <code>ibge_populacao_faixa_etaria_municipio</code> (<code>sql/10</code>)</td>
+<td><code>agg_antimicrobiano_uf_faixa_sexo</code> (<code>sql/16</code>), <code>queries.py</code> e <code>stg_ibge_populacao_*</code></td>
+</tr>
+<tr>
+<td><strong>Socioeconômico IBGE (Issue #42)</strong></td>
+<td>API SIDRA <code>5938</code> (PIB, var. <code>37</code>), <code>10295</code> (Renda, var. <code>13431</code>, N6 e N3) e <code>10061</code> (Instrução 25+, var. <code>1002667</code>, cat. <code>9493</code> e <code>99713</code>, N6 e N3)</td>
+<td><code>scripts/carregar_ibge_socioeconomico.js</code> (<code>make carga-socioeconomico</code>, <code>ON CONFLICT DO UPDATE</code>)</td>
+<td><code>ibge_pib_municipio</code>, <code>ibge_renda_municipio</code>, <code>ibge_renda_uf</code>, <code>ibge_escolaridade_municipio</code>, <code>ibge_escolaridade_uf</code> (<code>sql/15</code>)</td>
+<td><code>stg_ibge_*</code> → <code>fct_socioeconomico_*</code>, <code>queries.py</code> e <code>scripts/correlacao_socioeconomica.py</code></td>
+</tr>
+<tr>
+<td><strong>Malhas Cartográficas</strong></td>
+<td>API Malhas v3 do IBGE (<code>intrarregiao=UF</code> e <code>intrarregiao=municipio</code>)</td>
+<td><code>scripts/baixar_malhas_ibge.py</code> (<code>make malhas</code>)</td>
+<td><code>data/geo/br_uf.geojson</code> e <code>data/geo/br_municipios.geojson</code></td>
+<td>Mapas coropléticos nas Abas 1, 2, 3 e 5 do painel (<code>queries.carregar_malha_geojson</code>)</td>
+</tr>
+<tr>
+<td><strong>CDC (Captura de Mudanças)</strong></td>
+<td>WAL lógico de <code>public.venda_medicamento</code> (<code>wal_level=logical</code>, <code>REPLICA IDENTITY FULL</code>)</td>
+<td>Slot <code>farmadata_slot</code> (<code>pgoutput</code>) → <code>scripts/cdc/registrar_conector.js</code> (Debezium 2.7 em <code>docker-compose.cdc.yml</code>)</td>
+<td>Tópico Apache Kafka <code>farmadata.public.venda_medicamento</code></td>
+<td>Consumidor de verificação <code>scripts/cdc/demo_cdc.js</code> (<code>docs/evidencias/cdc_evidencia.txt</code>). <em>Ramo terminal atual (sem consumidor Delta em produção — gatilho 2 do ADR-002)</em></td>
+</tr>
+<tr>
+<td><strong>Lakehouse Aberto</strong></td>
+<td><code>public.venda_medicamento</code> + <code>periodo</code>, <code>municipio</code>, <code>unidade_federativa</code>, <code>medicamento</code>, <code>tipo_receituario</code>, <code>unidade_medida</code>, <code>unidade_idade</code></td>
+<td><code>scripts/lakehouse/exportar_delta.py</code> + <code>compactar_delta.py</code> (<code>make lakehouse</code>)</td>
+<td><code>data/lakehouse/delta/venda_medicamento/</code> (<code>_delta_log/</code> + Parquet ZSTD particionado por <code>ano, mes</code>, alvo 128 MB)</td>
+<td>Leitura analítica desacoplada em DuckDB (<code>validar_duckdb.py</code> e <code>benchmark_layout.py</code>). <em>Ramo analítico paralelo</em></td>
+</tr>
+<tr>
+<td><strong>Star Schema SQL + Agregados</strong></td>
+<td><code>municipio</code>, <code>unidade_federativa</code>, <code>venda_medicamento</code>, <code>medicamento</code>, <code>cid10</code>, <code>ibge_populacao_faixa_etaria_municipio</code></td>
+<td><code>aplicar_scd2_municipio()</code> (<code>sql/11</code>), <code>carregar_fato_venda_medicamento()</code> (<code>sql/12</code>) e <code>REFRESH MATERIALIZED VIEW</code> (<code>sql/16–18</code>, <code>make modelo-dimensional</code>)</td>
+<td><code>dim_municipio</code> (SCD2), <code>fato_venda_medicamento</code>, <code>controle_build</code> e as 5 MVs <code>agg_*</code></td>
+<td>Views <code>painel.agg_*</code> (<code>sql/19</code>) e <code>src/dashboard/queries.py</code> (1ª carga em 0,28 s — ADR-005)</td>
+</tr>
+<tr>
+<td><strong>Governança LGPD</strong></td>
+<td><code>venda_medicamento</code>, <code>fato_venda_medicamento</code>, <code>dbt_marts.fct_venda_medicamento</code> e <code>public.agg_*</code></td>
+<td><code>sql/19_lgpd_acesso.sql</code> (GRANT por coluna, RLS e supressão $k \ge 5$) e <code>sql/20_lgpd_retencao.sql</code> + <code>scripts/lgpd/descartar.py</code> (DAG <code>farmadata_lgpd_descarte</code>)</td>
+<td>Roles <code>painel_publico</code> e <code>analista_uf</code>, views <code>painel.agg_*</code>, <code>lgpd.historico_perfil</code> e <code>lgpd.descarte_log</code></td>
+<td>Conexão <code>DATABASE_URL_RESTRITO</code> do Painel Streamlit e exportação segura para o GitHub Pages</td>
+</tr>
+<tr>
+<td><strong>Orquestração Airflow</strong></td>
+<td>Fontes públicas + banco PostgreSQL + modelos dbt</td>
+<td>DAGs <code>farmadata_pipeline.py</code> (carga + modelo dimensional + suíte de qualidade + ETL reverso), <code>farmadata_freshness.py</code> (SLA 24h/48h) e <code>farmadata_lgpd_descarte.py</code></td>
+<td>Tabelas atualizadas, carimbo em <code>controle_build</code>, alertas JSONL e entrega operacional do ETL reverso</td>
+<td>Painel Streamlit (bloqueia exibição se <code>checar_freshness</code> = <code>ERRO</code>), Pages e Vigilância Sanitária</td>
+</tr>
+</tbody>
+</table>
+<h3 id="por-que-coexistem-dois-caminhos-de-transformacao-sql-agg_-e-dbt">Por que coexistem dois caminhos de transformação (SQL <code>agg_*</code> e <code>dbt</code>)?</h3>
+<p>Na arquitetura atual do FarmaData, ambos os caminhos partem exatamente das mesmas tabelas de origem em <code>public</code> e são validados para produzir totais idênticos (<code>68.264.756</code> dispensações em 2020):</p>
+<ol>
+<li><strong>Caminho SQL pré-agregado (<code>sql/11–12</code> e <code>sql/16–18</code> → <code>painel.agg_*</code>):</strong> materializa no próprio banco de inicialização o histórico SCD2 de municípios, a classificação por regex das 8 classes da Portaria 344, o perfil por faixa etária/sexo e os top princípios ativos/CID-10 com supressão LGPD ($k \ge 5$). É lido prioritariamente por <code>src/dashboard/queries.py</code> para manter a 1ª carga sem cache em <strong>0,28 s</strong> (ADR-005).</li>
+<li><strong>Caminho declarativo dbt (<code>dbt_staging</code> → <code>dbt_intermediate</code> → <code>dbt_marts</code>):</strong> organiza a transformação modular testada (38 testes automatizados), constrói os marts socioeconômicos (<code>fct_socioeconomico_municipio</code> e <code>fct_socioeconomico_uf</code>, lidos pelo painel quando populados) e consolida a <strong>camada semântica canônica <code>dbt_marts.mrt_metricas</code></strong>, que abastece o <strong>GitHub Pages</strong> e o <strong>ETL Reverso</strong> sem recálculo de razões nos consumidores.</li>
+</ol>
+<hr />
+<h2 id="3-rastreabilidade-por-consumidor-e-aba-do-painel">3. Rastreabilidade por Consumidor e Aba do Painel</h2>
+<table>
+<thead>
+<tr>
+<th>Consumidor / Aba</th>
+<th>Indicadores exibidos</th>
+<th>Função / Consulta de leitura</th>
+<th>Tabela / View lida (prioridade → contingência)</th>
+<th>Tabela OLTP de origem (<code>sql/</code>)</th>
+<th>Script e Fonte Pública</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Streamlit — Aba 1:</strong> Territorial &amp; Per Capita</td>
+<td>Dispensações, embalagens e taxa por 1.000 hab (município, UF e comparador de UFs) + mapa coroplético</td>
+<td><code>queries.carregar_dados_per_capita()</code> + <code>carregar_malha_geojson()</code></td>
+<td><code>agg_venda_mensal_municipio</code> (<code>sql/18</code>) + <code>ibge_populacao_municipio</code> <em>(fallback: <code>dbt_marts.fct_venda_mensal_municipio</code> → <code>fato_venda_medicamento</code>)</em> + <code>data/geo/*.geojson</code></td>
+<td><code>venda_medicamento</code> (<code>sql/07</code>), <code>municipio</code> (<code>sql/02</code>), <code>ibge_populacao_municipio</code> (<code>sql/08</code>)</td>
+<td><code>carregar_sngpc.js</code> (Anvisa CSV) + <code>carregar_ibge_populacao.js</code> (IBGE SIDRA 6579) + <code>baixar_malhas_ibge.py</code></td>
+</tr>
+<tr>
+<td><strong>Streamlit — Aba 2:</strong> Renda e consumo</td>
+<td>Correlação de Spearman com renda e PIB, dispersão $\log_{10}(\text{renda})$ e mapa de desvio real vs. esperado</td>
+<td><code>queries.carregar_indicadores_socioeconomicos()</code> + <code>carregar_dados_per_capita()</code></td>
+<td><code>dbt_marts.fct_socioeconomico_municipio</code> e <code>fct_socioeconomico_uf</code> <em>(fallback direto: <code>ibge_pib_municipio</code>, <code>ibge_renda_municipio</code>, <code>ibge_renda_uf</code>)</em> + <code>agg_venda_mensal_municipio</code></td>
+<td><code>ibge_pib_municipio</code>, <code>ibge_renda_municipio</code>, <code>ibge_renda_uf</code> (<code>sql/15</code>) + <code>venda_medicamento</code> (<code>sql/07</code>)</td>
+<td><code>carregar_ibge_socioeconomico.js</code> (IBGE SIDRA 5938 e 10295) + <code>carregar_sngpc.js</code> (Anvisa)</td>
+</tr>
+<tr>
+<td><strong>Streamlit — Aba 3:</strong> O que explica cada remédio</td>
+<td>Antimicrobianos vs. Portaria 344 explicados por renda, idade 60+ e escolaridade + ranking das 8 classes</td>
+<td><code>carregar_indicadores_socioeconomicos()</code> + <code>carregar_portaria344_classes()</code> + <code>carregar_perfil_etario()</code></td>
+<td><code>fct_socioeconomico_*</code> (ou <code>ibge_escolaridade_*</code> / <code>ibge_renda_*</code>) + <code>painel.agg_portaria344_municipio_classe</code> (<code>sql/17</code> / <code>sql/19</code>) + <code>ibge_populacao_faixa_etaria_municipio</code></td>
+<td><code>ibge_escolaridade_*</code> (<code>sql/15</code>), <code>venda_medicamento</code> (<code>sql/07</code>), <code>medicamento</code> (<code>sql/04</code>), <code>ibge_populacao_faixa_etaria_municipio</code> (<code>sql/10</code>)</td>
+<td><code>carregar_ibge_socioeconomico.js</code> (SIDRA 10061), <code>carregar_ibge_faixa_etaria.js</code> (SIDRA 9514) e <code>carregar_sngpc.js</code></td>
+</tr>
+<tr>
+<td><strong>Streamlit — Aba 4:</strong> Evolução mensal &amp; Princípios ativos</td>
+<td>Série mensal por UF/região/classe e ranking dos princípios ativos mais dispensados</td>
+<td><code>queries.carregar_evolucao_mensal_uf()</code> + <code>carregar_top_principios_uf()</code></td>
+<td><code>agg_venda_mensal_municipio</code> e <code>painel.agg_principio_ativo_uf</code> (<code>sql/18</code> / <code>sql/19</code>) <em>(fallback: <code>fct_venda_mensal_municipio</code> / <code>fato_venda_medicamento</code>)</em></td>
+<td><code>venda_medicamento</code> (<code>sql/07</code>), <code>medicamento</code> (<code>sql/04</code>), <code>periodo</code> (<code>sql/03</code>), <code>ibge_populacao_municipio</code> (<code>sql/08</code>)</td>
+<td><code>carregar_sngpc.js</code> (Anvisa) + <code>carregar_ibge_populacao.js</code> (SIDRA 6579)</td>
+</tr>
+<tr>
+<td><strong>Streamlit — Aba 5:</strong> Idade e sexo</td>
+<td>Taxa de antimicrobianos por 1.000 hab por faixa etária/sexo e mapa estadual padronizado por idade</td>
+<td><code>queries.carregar_perfil_etario()</code></td>
+<td><code>painel.agg_antimicrobiano_uf_faixa_sexo</code> (<code>sql/16</code> / <code>sql/19</code>) + <code>ibge_populacao_faixa_etaria_municipio</code> (<code>sql/10</code>)</td>
+<td><code>venda_medicamento</code> (<code>sql/07</code>: <code>idade_paciente</code>, <code>sexo_paciente</code>) + <code>ibge_populacao_faixa_etaria_municipio</code> (<code>sql/10</code>)</td>
+<td><code>carregar_sngpc.js</code> (Anvisa) + <code>carregar_ibge_faixa_etaria.js</code> (IBGE SIDRA 9514)</td>
+</tr>
+<tr>
+<td><strong>Streamlit — Aba 6:</strong> Diagnósticos (CID-10)</td>
+<td>Top códigos e capítulos CID-10 nas dispensações de antimicrobianos por UF</td>
+<td><code>queries.carregar_top_cid10()</code></td>
+<td><code>painel.agg_cid10_uf</code> (<code>sql/18</code> / <code>sql/19</code>) <em>(fallback: <code>fato_venda_medicamento</code> + <code>cid10</code>)</em></td>
+<td><code>venda_medicamento</code> (<code>sql/07</code>: <code>codigo_cid10</code>) + <code>cid10</code> (<code>sql/05</code>)</td>
+<td><code>carregar_sngpc.js</code> (Anvisa) + <code>carregar_cid10.js</code> (DATASUS CID-10)</td>
+</tr>
+<tr>
+<td><strong>GitHub Pages</strong> (<code>painel_github_pages</code>)</td>
+<td>Painel estático público + Catálogo dbt (<code>/catalogo/</code>)</td>
+<td>Export estático JSON/Parquet + <code>dbt docs generate --static</code></td>
+<td><code>dbt_marts.mrt_metricas</code> + <code>fct_socioeconomico_*</code> + <code>painel.agg_*</code></td>
+<td>Todas as tabelas OLTP acima</td>
+<td>Anvisa + IBGE (6579, 9514, 5938, 10295, 10061) + DATASUS</td>
+</tr>
+<tr>
+<td><strong>ETL Reverso</strong> (<code>etl_reverso_vigilancia</code>)</td>
+<td>Lista prioritária de municípios acima do P95 de antimicrobianos per capita</td>
+<td>Task push na DAG do Airflow (<code>WHERE nivel_territorial='municipio' AND nivel_tempo='ano'</code>)</td>
+<td><code>dbt_marts.mrt_metricas</code> (<code>antimicrobianos_por_100k_hab</code>) + <code>dbt_marts.dim_municipio</code></td>
+<td><code>venda_medicamento</code> (<code>sql/07</code>), <code>municipio</code> (<code>sql/02</code>), <code>ibge_populacao_municipio</code> (<code>sql/08</code>)</td>
+<td><code>carregar_sngpc.js</code> (Anvisa) + <code>carregar_ibge_populacao.js</code> (IBGE SIDRA 6579)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-exemplo-trabalhado-de-ponta-a-ponta">4. Exemplo Trabalhado de Ponta a Ponta</h2>
+<p>Para demonstrar que qualquer número exibido no painel pode ser auditado até a fonte pública sem lacunas, rastreamos o indicador do card <strong>"Relação com a renda"</strong> (e os dois vetores numéricos que o formam no gráfico de dispersão logo abaixo) na <strong>Aba 2 — "💰 2. Renda e consumo"</strong> do painel Streamlit (<code>src/dashboard/app.py</code>, linha 683).</p>
+<p>No recorte padrão nacional de municípios com mais de 30 mil habitantes ($n = 1.134$), o card exibe <strong><code>0,69</code></strong> (<em>"forte positiva"</em> — valor exato <code>0,689</code> em <code>docs/evidencias/correlacao_socioeconomica.txt</code>; ou <strong><code>0,63</code></strong> / <code>0,626</code> quando o seletor está em <em>"Estados"</em>, $n = 27$). Como esse indicador cruza <strong>renda domiciliar per capita</strong> (eixo $X$) com <strong>dispensações por 1.000 habitantes</strong> (eixo $Y$), seguimos os <strong>dois ramos</strong> até as URLs oficiais do <strong>IBGE</strong> e da <strong>Anvisa</strong> — tomando <strong>Rio Grande do Sul (<code>RS</code>)</strong> e <strong>Porto Alegre (<code>codigo_ibge = 4314902</code>)</strong> como linha concreta de conferência.</p>
+<h3 id="passo-1-visualizacao-no-painel-streamlit-srcdashboardapppy">Passo 1 — Visualização no Painel Streamlit (<code>src/dashboard/app.py</code>)</h3>
+<p>Na Aba 2 (<code>src/dashboard/app.py</code>, linhas 612–688), o painel junta o DataFrame de consumo (<code>df_pc_reg</code>) ao socioeconômico (<code>df_mun_socio</code> / <code>df_uf_renda</code>), calcula <code>disp_mil</code> e <code>renda_pc</code> e renderiza o card:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># src/dashboard/app.py (linhas 619-688)</span>
+<span class="n">base</span><span class="p">[</span><span class="s2">"disp_mil"</span><span class="p">]</span> <span class="o">=</span> <span class="n">base</span><span class="p">[</span><span class="s2">"volume_ativo"</span><span class="p">]</span> <span class="o">*</span> <span class="mf">1000.0</span> <span class="o">/</span> <span class="n">base</span><span class="p">[</span><span class="s2">"populacao"</span><span class="p">]</span>
+<span class="n">base</span><span class="p">[</span><span class="s2">"renda_pc"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">base</span><span class="p">[</span><span class="s2">"renda_media_per_capita"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+<span class="o">...</span>
+<span class="n">r_renda</span> <span class="o">=</span> <span class="n">spearman</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s2">"renda_pc"</span><span class="p">],</span> <span class="n">d</span><span class="p">[</span><span class="s2">"disp_mil"</span><span class="p">])</span>  <span class="c1"># = 0,689 (municípios &gt; 30k) | 0,626 (UFs)</span>
+<span class="n">k1</span><span class="o">.</span><span class="n">metric</span><span class="p">(</span><span class="s2">"Relação com a renda"</span><span class="p">,</span> <span class="n">num</span><span class="p">(</span><span class="n">r_renda</span><span class="p">),</span> <span class="n">leitura_correlacao</span><span class="p">(</span><span class="n">r_renda</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+</code></pre></div>
+<p>Para o estado do <strong>RS</strong> (1º colocado do ranking nacional na evidência <code>docs/evidencias/correlacao_socioeconomica.txt</code>, linha 37):
+- <code>renda_pc</code> = <strong><code>R$ 2.042,10</code></strong>
+- <code>disp_mil</code> = <strong><code>572,8</code> dispensações / 1.000 hab</strong></p>
+<hr />
+<h3 id="passo-2-consulta-do-painel-ao-warehouse-srcdashboardqueriespy">Passo 2 — Consulta do Painel ao Warehouse (<code>src/dashboard/queries.py</code>)</h3>
+<ol>
+<li><strong><code>renda_media_per_capita</code></strong> é lida por <code>carregar_indicadores_socioeconomicos()</code> (<code>src/dashboard/queries.py</code>, linhas 323–400):</li>
+<li>Quando o pipeline dbt foi executado, consulta <code>dbt_marts.fct_socioeconomico_municipio</code> e <code>dbt_marts.fct_socioeconomico_uf</code>:
+     <div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">id_municipio</span><span class="p">,</span><span class="w"> </span><span class="n">mu</span><span class="p">.</span><span class="n">codigo_ibge</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">regiao</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">pib_mil_reais</span><span class="p">,</span>
+<span class="w">       </span><span class="n">f</span><span class="p">.</span><span class="n">renda_media_per_capita</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">pct_sem_instrucao</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">pct_superior</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">dbt_marts</span><span class="p">.</span><span class="n">fct_socioeconomico_municipio</span><span class="w"> </span><span class="n">f</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">municipio</span><span class="w"> </span><span class="n">mu</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">mu</span><span class="p">.</span><span class="n">id_municipio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">id_municipio</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">ano</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2020</span><span class="p">;</span>
+</code></pre></div></li>
+<li>Caso os marts dbt não estejam materializados, executa o fallback equivalente direto em <code>public.ibge_renda_municipio</code> e <code>public.ibge_renda_uf</code> (linhas 361–394).</li>
+<li><strong><code>volume_ativo</code> (<code>dispensacoes</code>) e <code>populacao</code></strong> são lidos por <code>carregar_dados_per_capita()</code> (<code>src/dashboard/queries.py</code>, linhas 159–184) sobre a view materializada <code>public.agg_venda_mensal_municipio</code> (<code>sql/18</code>) em <code>LEFT JOIN</code> com <code>public.ibge_populacao_municipio</code> (<code>sql/08</code>).</li>
+</ol>
+<hr />
+<h3 id="passo-3-transformacoes-no-dbt-e-no-sql-dbtmodels-e-sql1118">Passo 3 — Transformações no dbt e no SQL (<code>dbt/models/</code> e <code>sql/11–18</code>)</h3>
+<h4 id="ramo-a-renda-domiciliar-per-capita-no-dbt">Ramo A — Renda Domiciliar per Capita (no dbt)</h4>
+<ol>
+<li><strong>Mart (<code>dbt/models/marts/fct_socioeconomico_municipio.sql</code> e <code>fct_socioeconomico_uf.sql</code>):</strong> projeta <code>renda_media_per_capita</code> (e <code>ano_renda = 2022</code>) ao lado de <code>dispensacoes_por_mil_habitantes</code> e <code>antimicrobianos_por_mil_habitantes</code>.</li>
+<li><strong>Intermediate (<code>dbt/models/intermediate/int_socioeconomico_municipio.sql</code>):</strong> seleciona a edição mais recente do Censo em <code>stg_ibge_renda_municipio</code> e faz <code>LEFT JOIN</code> por <code>id_municipio</code> com as vendas anuais somadas de <code>int_venda_mensal_municipio</code>.</li>
+<li><strong>Staging (<code>dbt/models/staging/stg_ibge_renda_municipio.sql</code> e <code>stg_ibge_renda_uf.sql</code>):</strong> projeta <code>id_municipio</code> (ou <code>trim(sigla_uf)</code>), <code>ano</code> e <code>renda_media_per_capita::numeric</code> a partir de <code>{{ source('farmadata', 'ibge_renda_municipio') }}</code> e <code>{{ source('farmadata', 'ibge_renda_uf') }}</code>.</li>
+</ol>
+<h4 id="ramo-b-dispensacoes-per-capita-no-sql-e-na-camada-semantica-mrt_metricas">Ramo B — Dispensações per Capita (no SQL e na Camada Semântica <code>mrt_metricas</code>)</h4>
+<ol>
+<li><strong>View materializada (<code>sql/18_agregados_painel_consumo.sql</code>):</strong> <code>agg_venda_mensal_municipio</code> agrupa <code>public.fato_venda_medicamento</code> × <code>public.dim_municipio</code> por <code>(id_municipio, id_periodo)</code> contando <code>COUNT(*)::bigint AS dispensacoes</code>.</li>
+<li><strong>Fato dimensional (<code>sql/12_dimensional_fato_venda.sql</code>):</strong> <code>carregar_fato_venda_medicamento()</code> copia as 68.264.756 dispensações de <code>public.venda_medicamento</code> resolvendo a chave <code>sk_municipio</code> vigente em <code>public.dim_municipio</code> (<code>sql/11</code>).</li>
+<li><strong>Convergência com o ETL Reverso (<code>dbt_marts.mrt_metricas</code>):</strong> em paralelo, <code>stg_venda_medicamento</code> → <code>int_venda_classificada</code> → <code>int_venda_mensal_municipio</code> → <code>fct_venda_mensal_municipio</code> → <code>mrt_metricas</code> calcula exatamente a mesma razão (na escala por 100.000 habitantes: <code>dispensacoes_por_100k_hab</code> = $100 \times \text{disp_mil}$), cuja variante <code>antimicrobianos_por_100k_hab</code> alimenta o filtro de <strong>percentil 95 municipal</strong> do <strong>ETL Reverso</strong>.</li>
+</ol>
+<hr />
+<h3 id="passo-4-tabelas-oltp-de-origem-no-postgresql-sql07-sql08-e-sql15">Passo 4 — Tabelas OLTP de Origem no PostgreSQL (<code>sql/07</code>, <code>sql/08</code> e <code>sql/15</code>)</h3>
+<ul>
+<li><code>public.ibge_renda_municipio</code> (<code>sql/15_ibge_socioeconomico.sql</code>): armazena <code>(id_municipio, ano = 2022, renda_media_per_capita)</code> com <code>CHECK (renda_media_per_capita &gt;= 0)</code>; e <code>public.ibge_renda_uf</code> armazena <code>(sigla_uf = 'RS', ano = 2022, renda_media_per_capita = 2042.11)</code>.</li>
+<li><code>public.ibge_populacao_municipio</code> (<code>sql/08_ibge_populacao_municipio.sql</code>): armazena <code>(id_municipio, ano = 2020, populacao)</code> — ex.: Porto Alegre (<code>codigo_ibge = 4314902</code>) com <code>1.488.252</code> habitantes em 2020.</li>
+<li><code>public.venda_medicamento</code> (<code>sql/07_venda_medicamento.sql</code>): armazena uma linha por dispensação carregada dos 12 arquivos <code>EDA_Industrializados_202001.csv</code> … <code>202012.csv</code>.</li>
+</ul>
+<hr />
+<h3 id="passo-5-scripts-de-ingestao-scriptscarregar_js">Passo 5 — Scripts de Ingestão (<code>scripts/carregar_*.js</code>)</h3>
+<ol>
+<li><strong><code>scripts/carregar_ibge_socioeconomico.js</code>:</strong> lê o mapa <code>codigo_ibge → id_municipio</code> em <code>public.municipio</code> (preenchido antes por <code>scripts/carregar_ibge_populacao.js</code>), requisita o JSON da API SIDRA v3 para a tabela <code>10295</code> / variável <code>13431</code>, descarta valores não numéricos (<code>"-"</code>, <code>".."</code>, <code>"..."</code>, <code>"X"</code>) e executa <code>INSERT INTO ibge_renda_municipio ... ON CONFLICT (id_municipio, ano) DO UPDATE</code> (e o análogo para <code>ibge_renda_uf</code>).</li>
+<li><strong><code>scripts/carregar_ibge_populacao.js</code>:</strong> casa <code>(nome_municipio, sigla_uf)</code> contra a API de Localidades do IBGE para gravar <code>municipio.codigo_ibge</code> e consulta a tabela <code>6579</code> / variável <code>9324</code> para gravar <code>ibge_populacao_municipio</code>.</li>
+<li><strong><code>scripts/carregar_sngpc.js</code>:</strong> baixa cada CSV mensal da Anvisa para <code>tmp/</code>, valida <code>NU_ANO_VENDA</code>, <code>NU_MES_VENDA</code>, <code>SG_UF_VENDA</code>, <code>NO_MUNICIPIO_VENDA</code>, <code>DS_PRINCIPIO_ATIVO</code>, <code>DS_DESCRICAO_APRESENTACAO</code> e <code>QTD_VENDIDA</code>, e carrega atomicamente em <code>public.venda_medicamento</code>.</li>
+</ol>
+<hr />
+<h3 id="passo-6-urls-publicas-oficiais-auditoria-externa-direta">Passo 6 — URLs Públicas Oficiais (Auditoria Externa Direta)</h3>
+<p>Qualquer pessoa pode abrir diretamente no navegador ou via <code>curl</code> as três URLs públicas abaixo para conferir os valores brutos na origem governamental:</p>
+<ol>
+<li><strong>Renda domiciliar per capita — IBGE / SIDRA (Censo 2022, Tabela 10295, Variável 13431):</strong></li>
+<li>Todos os municípios (N6):
+     <code>https://servicodados.ibge.gov.br/api/v3/agregados/10295/periodos/2022/variaveis/13431?localidades=N6[all]</code></li>
+<li>Consulta pontual de Porto Alegre (<code>N6[4314902]</code>) ou Rio Grande do Sul (<code>N3[43]</code>):
+     <code>https://servicodados.ibge.gov.br/api/v3/agregados/10295/periodos/2022/variaveis/13431?localidades=N3[43]</code>
+     <em>(retorna <code>"serie": {"2022": "2042.11"}</code> em R$/mês, arredondado para <code>2042.1</code> no ranking da evidência)</em></li>
+<li>
+<p>Interface web SIDRA: <code>https://sidra.ibge.gov.br/tabela/10295</code></p>
+</li>
+<li>
+<p><strong>População estimada — IBGE / SIDRA (Estimativas de População 2020, Tabela 6579, Variável 9324):</strong></p>
+</li>
+<li>Todos os municípios (N6):
+     <code>https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/2020/variaveis/9324?localidades=N6[all]</code></li>
+<li>
+<p>Consulta pontual de Porto Alegre (<code>N6[4314902]</code>):
+     <code>https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/2020/variaveis/9324?localidades=N6[4314902]</code></p>
+</li>
+<li>
+<p><strong>Dispensações de medicamentos — Anvisa / SNGPC (Dados Abertos, CSVs mensais de 2020):</strong></p>
+</li>
+<li>Arquivos brutos (<code>01</code> a <code>12</code>):
+     <code>https://dados.anvisa.gov.br/dados/SNGPC/Industrializados/EDA_Industrializados_202001.csv</code> <em>(até <code>202012.csv</code>)</em></li>
+<li>Catálogo oficial no Portal Brasileiro de Dados Abertos:
+     <code>https://dados.gov.br/dados/conjuntos-dados/venda-de-medicamentos-controlados-e-antimicrobianos---medicamentos-industrializados</code></li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
