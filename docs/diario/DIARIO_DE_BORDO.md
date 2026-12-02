@@ -196,7 +196,7 @@ linhas sem duplicar. No grafo de linhagem, só o staging lê as tabelas de orige
 
 ## Semana 14 à 16 — 09/11 a 02/12 (entrega)
 
-## E4 — renda, PIB e escolaridade no lugar da temperatura (issue 2, Eduardo) 
+## E4 — renda, PIB e escolaridade no lugar da temperatura (issue 2, Eduardo)
 
 **Hipótese climática: não serve para 2020.** Na avaliação da E3, a professora apontou que a correlação com temperatura não existia. Medimos de novo antes de tirar: na visão nacional, a correlação temperatura × antimicrobianos saiu **positiva** (Spearman 0,51), ou seja, os meses quentes venderam mais, o contrário do que a hipótese previa. Dentro de cada UF ela é fraca (mediana 0,31), e a série de 2020 é distorcida pela queda de abril na pandemia. A temperatura saiu do painel e dos modelos analíticos do dbt (o staging `stg_clima_mensal_uf` ficou, sem uso). A tabela `clima_mensal_uf` e o loader do INMET ficaram, para a carga continuar reproduzível e o histórico da decisão não se perder.
 
@@ -215,7 +215,7 @@ linhas sem duplicar. No grafo de linhagem, só o staging lê as tabelas de orige
 
 **Decisões.** Renda como variável principal e PIB como comparação. O saneamento foi testado com o Censo 2022 (tabelas 6805 e 6803 do IBGE) e não entrou: acompanha a renda (0,61) e, descontada a renda, a correlação do esgoto com a dispensação cai de 0,48 para 0,10, e a da água vai a zero. Ficou registrado em `CORRELACOES.md` e na evidência, sem tabela nova no banco. No lugar dele entrou a escolaridade dos adultos (Censo 2022, tabela 10061), no mesmo loader e no mesmo SQL da renda, com staging e colunas novas no dbt e uma aba própria no painel ("O que explica cada remédio"), em vez de mais uma opção na aba 2, para a aba 2 continuar simples. Também testamos e descartamos rebanho (o efeito era "ser cidade do agro"), médicos (óbvio) e dados de uso do SUS (cadastro não é uso, e o uso de 2020 não está aberto). Os municípios com menos de 10 vendas por 1.000 hab saem dos rankings e ficam cinza no mapa, mas continuam na correlação. As abas 2 e 3 do painel foram reorganizadas num roteiro único (pergunta, resposta, números, gráfico, mapa e detalhes), com vermelho sempre acima e azul sempre abaixo, e o CID-10 virou uma aba própria.
 
-**Retrospectiva da frente (rascunho para revisar).** A troca da temperatura pela renda mostrou o valor de medir antes de decidir: a hipótese climática parecia óbvia na E1 e não resistiu aos dados de 2020. Depois disso, a maior parte do trabalho foi tornar o resultado legível. Mapas e gráficos que pareciam claros precisaram de duas ou três rodadas até que alguém de fora conseguisse ler sem explicação. O que eu faria diferente: testar a leitura do painel com alguém de fora da squad mais cedo, e olhar os casos extremos (como Luís Correia) antes de colocá-los em destaque.
+**Retrospectiva da frente.** A troca da temperatura pela renda mostrou o valor de medir antes de decidir: a hipótese climática parecia óbvia na E1 e não resistiu aos dados de 2020. Depois disso, a maior parte do trabalho foi tornar o resultado legível. Mapas e gráficos que pareciam claros precisaram de duas ou três rodadas até que alguém de fora conseguisse ler sem explicação. O que eu faria diferente: testar a leitura do painel com alguém de fora da squad mais cedo, e olhar os casos extremos (como Luís Correia) antes de colocá-los em destaque.
 
 ## Retrospectiva E4 — releitura dos gatilhos dos ADRs (#41) —
 
@@ -250,7 +250,7 @@ cruza todo município com todo mês. Um teste dbt confere que o total da métric
 todos os grãos, e o `make test-dbt` prova que ele falha quando uma linha diverge. Lista e regras de
 uso em `docs/METRICAS.md`; a decisão (mart dbt em vez de MetricFlow) está no ADR-005 revisado.
 
-## E4 — LGPD e privilégio mínimo (#47, João Pedro) — 30/11 a 01/12
+## E4 — LGPD e privilégio mínimo (#47, João Pedro)
 
 **O que foi medido.** Carregamos o SNGPC 2020 completo (68,3 milhões de linhas) e medimos os grupos
 com k < 5. Município, mês, idade e sexo já deixam 86,2% das dispensações de
@@ -292,7 +292,7 @@ vez de confiar no primeiro resultado. O que eu faria diferente: definir os papé
 E4 tudo rodava como superusuário, e cada camada nova (dbt, lakehouse, CDC) criou mais uma cópia do dado
 sensível que só agora foi inventariada.
 
-## E4 — painel unificado, agregados de performance e camada semântica (#43, Ruan) — 23/11 a 02/12
+## E4 — painel unificado, agregados de performance e camada semântica (#43, Ruan)
 
 **O que foi medido.** Na base completa do SNGPC 2020 (`68.264.756` dispensações), medimos o tempo
 antes e depois das views agregadas (`make benchmark-painel`): a mediana das consultas críticas do
@@ -341,7 +341,7 @@ estrutural do `app.py`, o que gerou retrabalho tanto na integração das abas qu
 para a `mrt_metricas`. O teste `test-consumo-duplo` fecha essa ponta mantendo painel e camada
 semântica travados na mesma verdade.
 
-## E4 — Catálogo, linhagem e dicionário de dados (#46, Paola) — 01/12 a 02/12
+## E4 — Catálogo, linhagem e dicionário de dados (#46, Paola)
 
 **O que entrou.** Dicionário de dados completo de todas as bases e camadas em `docs/dicionario/` (SNGPC/OLTP, IBGE população 6579 e faixa etária 9514, DATASUS CID-10, indicadores socioeconômicos da issue 2, Star Schema SQL com SCD2, views materializadas `sql/16–18`, estruturas LGPD `sql/19–20`, marts do dbt, `mrt_metricas`, Delta Lake e CDC), descrições completas em todos os `schema.yml` e `sources.yml` do dbt, declaração das três `exposures` (`painel_streamlit`, `painel_github_pages` e `etl_reverso_vigilancia` em `dbt/models/exposures.yml`), linhagem de ponta a ponta com diagrama Mermaid e exemplo trabalhado em `docs/LINHAGEM.md`, geração reproduzível do catálogo estático (`make catalogo` → `docs/catalogo/index.html` com evidência em `docs/evidencias/catalogo_dbt.txt`) e publicação automática via `.github/workflows/pages.yml`.
 
