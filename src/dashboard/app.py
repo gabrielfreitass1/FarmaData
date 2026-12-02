@@ -18,6 +18,7 @@ import streamlit as st
 
 from analytics import (
     FAIXAS,
+    MESES_ABREV,
     ORDEM_REGIAO,
     calcular_matriz_spearman_uf,
     correlacao_multipla,
@@ -39,11 +40,13 @@ from queries import (
     carregar_evolucao_mensal,
     carregar_indicadores_socioeconomicos,
     carregar_malha,
+    carregar_metricas_semanticas,
     carregar_perfil_etario,
     carregar_portaria344_classes,
     carregar_top_principios_ativos,
     get_engines,
     mock_clinicos,
+    mock_metricas_semanticas,
     mock_per_capita,
     mock_perfil_etario,
     mock_socioeconomico,
@@ -104,6 +107,12 @@ def fmt_int(v: float) -> str:
 
 def num(v: float, casas: int = 2) -> str:
     return "—" if pd.isna(v) else f"{v:.{casas}f}".replace(".", ",")
+
+
+def fmt_dec(v: float, casas: int = 2) -> str:
+    if pd.isna(v):
+        return "—"
+    return f"{float(v):,.{casas}f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
 def texto_pct(p: float, ref: str = "do Brasil") -> str:
@@ -244,6 +253,10 @@ df_per_capita, fonte_pc, is_mock1, err1 = carregar_dados_per_capita(engine)
 if is_mock1:
     df_per_capita = mock_per_capita()
 
+df_metricas_sem, fonte_sem, is_mock_sem, err_sem = carregar_metricas_semanticas(engine)
+if df_metricas_sem is None or df_metricas_sem.empty:
+    df_metricas_sem = mock_metricas_semanticas()
+
 df_mun_socio, df_uf_renda, fonte_socio, is_mock2, err2 = carregar_indicadores_socioeconomicos(engine)
 if is_mock1 or is_mock2 or df_mun_socio is None:
     df_mun_socio, df_uf_renda = mock_socioeconomico(df_per_capita)
@@ -342,9 +355,49 @@ def aviso_filtro(nota: str = "") -> None:
         st.markdown(" ".join(partes))
 
 
+def _selecionar_linha_semantica(
+    df_sem: pd.DataFrame,
+    uf_sel: str,
+    reg_sel: list[str],
+    reg_disp: list[str],
+) -> tuple[dict | None, str]:
+    """Lê o grão exato de `mrt_metricas` correspondente ao filtro ativo sem re-agregar razões."""
+    if df_sem is None or df_sem.empty:
+        return None, ""
+    anual = df_sem[df_sem["nivel_tempo"] == "ano"]
+    if uf_sel != "TODAS":
+        sub = anual[(anual["nivel_territorial"] == "uf") & (anual["sigla_uf"] == uf_sel)]
+        return (sub.iloc[0].to_dict(), f"grão UF ({uf_sel})") if not sub.empty else (None, "")
+    if len(reg_sel) == 1:
+        sub = anual[(anual["nivel_territorial"] == "regiao") & (anual["regiao"] == reg_sel[0])]
+        return (sub.iloc[0].to_dict(), f"grão Região ({reg_sel[0]})") if not sub.empty else (None, "")
+    if set(reg_sel) == set(reg_disp):
+        sub = anual[anual["nivel_territorial"] == "brasil"]
+        return (sub.iloc[0].to_dict(), "grão Brasil") if not sub.empty else (None, "")
+
+    sub = anual[(anual["nivel_territorial"] == "regiao") & (anual["regiao"].isin(reg_sel))]
+    if sub.empty:
+        return None, ""
+    pop = float(pd.to_numeric(sub["populacao"], errors="coerce").fillna(0).sum())
+    disp = float(pd.to_numeric(sub["dispensacoes_total"], errors="coerce").fillna(0).sum())
+    anti = float(pd.to_numeric(sub["dispensacoes_antimicrobiano"], errors="coerce").fillna(0).sum())
+    return (
+        {
+            "populacao": pop,
+            "dispensacoes_total": disp,
+            "dispensacoes_antimicrobiano": anti,
+            "dispensacoes_por_100k_hab": round(disp * 100000.0 / pop, 2) if pop > 0 else np.nan,
+            "antimicrobianos_por_100k_hab": round(anti * 100000.0 / pop, 2) if pop > 0 else np.nan,
+            "pct_antimicrobianos": round(anti * 100.0 / disp, 2) if disp > 0 else np.nan,
+        },
+        f"soma exata de {len(sub)} regiões",
+    )
+
+
 st.sidebar.markdown("---")
 st.sidebar.caption(
-    f"**Ano:** {ANO_RECORTE} | **Consumo:** `{fonte_pc}`  \n"
+    f"**Ano:** {ANO_RECORTE} | **Camada semântica:** `{fonte_sem}`  \n"
+    f"**Consumo:** `{fonte_pc}`  \n"
     f"**Socioeconômico:** `{fonte_socio}`  \n"
     f"**Role restrito LGPD:** {'ativo (`DATABASE_URL_RESTRITO`)' if usando_role_restrito else 'padrão (supressão K ≥ 5)'}"
 )
@@ -386,6 +439,20 @@ with tab1:
         aviso_demonstracao(err1)
     aviso_filtro()
 
+    sem_row, sem_grao = _selecionar_linha_semantica(
+        df_metricas_sem, uf_filtro, regioes_sel, regioes_disponiveis
+    )
+    if sem_row is not None:
+        k_s1, k_s2, k_s3, k_s4 = st.columns(4)
+        k_s1.metric(f"Dispensações ({ANO_RECORTE})", fmt_int(sem_row.get("dispensacoes_total")))
+        k_s2.metric("Dispensações / 100 mil hab", fmt_dec(sem_row.get("dispensacoes_por_100k_hab"), 2))
+        k_s3.metric("Antimicrobianos / 100 mil hab", fmt_dec(sem_row.get("antimicrobianos_por_100k_hab"), 2))
+        pct_a = sem_row.get("pct_antimicrobianos")
+        k_s4.metric("% Antimicrobianos", f"{fmt_dec(pct_a, 2)}%" if pd.notna(pct_a) else "—")
+        st.caption(
+            f"Indicadores canônicos lidos diretamente de `{fonte_sem}` ({sem_grao}, sem re-agregação de razões — `docs/METRICAS.md`)."
+        )
+
     df_tab1 = df_pc_reg.copy()
     if uf_filtro != "TODAS":
         df_tab1 = df_tab1[df_tab1["sigla_uf"] == uf_filtro]
@@ -395,25 +462,62 @@ with tab1:
         f"consideram municípios com mais de **{POP_MIN_PER_CAPITA // 1000} mil habitantes**."
     )
 
+    sem_uf_ano = (
+        df_metricas_sem[
+            (df_metricas_sem["nivel_territorial"] == "uf")
+            & (df_metricas_sem["nivel_tempo"] == "ano")
+        ].copy()
+        if df_metricas_sem is not None and not df_metricas_sem.empty
+        else pd.DataFrame()
+    )
+    usar_sem_direto = (
+        not sem_uf_ano.empty
+        and "Dispensações" in metrica_global
+        and classe_global in ("Todas as vendas", "Antimicrobianos")
+    )
+
     # Comparação lado a lado de UFs (quando 2+ selecionadas na barra lateral)
     if len(ufs_comparar) >= 2:
         st.markdown("#### ⚖️ Comparação Lado a Lado entre Estados Selecionados")
-        comp_uf = (
-            df_per_capita[df_per_capita["sigla_uf"].isin(ufs_comparar)]
-            .merge(df_mun_socio[["id_municipio", "codigo_ibge"]], on="id_municipio", how="left")
-            .groupby(["sigla_uf", "regiao"], as_index=False)
-            .agg(
-                populacao=("populacao", "sum"),
-                volume_ativo=(col_vol, "sum"),
-                dispensacoes=("dispensacoes", "sum"),
-                antimicrobianos=("antimicrobianos", "sum"),
-                portaria_344=("portaria_344", "sum"),
-                municipios=("id_municipio", "count"),
+        if usar_sem_direto:
+            col_sem_taxa_cmp = (
+                "dispensacoes_por_100k_hab"
+                if classe_global == "Todas as vendas"
+                else "antimicrobianos_por_100k_hab"
             )
-            .merge(df_uf_renda[["sigla_uf", "renda_uf", "sem_instrucao_uf", "superior_uf"]], on="sigla_uf", how="left")
-        )
-        comp_uf["taxa_ativa"] = comp_uf["volume_ativo"] * 1000.0 / comp_uf["populacao"]
-        comp_uf["pct_antimicrobianos"] = comp_uf["antimicrobianos"] * 100.0 / comp_uf["dispensacoes"]
+            comp_uf = (
+                sem_uf_ano[sem_uf_ano["sigla_uf"].isin(ufs_comparar)]
+                .merge(df_uf_renda[["sigla_uf", "renda_uf", "sem_instrucao_uf", "superior_uf"]], on="sigla_uf", how="left")
+            )
+            comp_uf["taxa_ativa"] = pd.to_numeric(comp_uf[col_sem_taxa_cmp], errors="coerce") / 100.0
+        else:
+            comp_uf = (
+                df_per_capita[df_per_capita["sigla_uf"].isin(ufs_comparar)]
+                .merge(df_mun_socio[["id_municipio", "codigo_ibge"]], on="id_municipio", how="left")
+                .groupby(["sigla_uf", "regiao"], as_index=False)
+                .agg(
+                    populacao=("populacao", "sum"),
+                    volume_ativo=(col_vol, "sum"),
+                    dispensacoes=("dispensacoes", "sum"),
+                    antimicrobianos=("antimicrobianos", "sum"),
+                    portaria_344=("portaria_344", "sum"),
+                    municipios=("id_municipio", "count"),
+                )
+                .merge(df_uf_renda[["sigla_uf", "renda_uf", "sem_instrucao_uf", "superior_uf"]], on="sigla_uf", how="left")
+            )
+            comp_uf["taxa_ativa"] = np.where(
+                comp_uf["populacao"] > 0, comp_uf["volume_ativo"] * 1000.0 / comp_uf["populacao"], np.nan
+            )
+            if not sem_uf_ano.empty:
+                comp_uf = comp_uf.merge(
+                    sem_uf_ano[["sigla_uf", "pct_antimicrobianos"]], on="sigla_uf", how="left"
+                )
+            else:
+                comp_uf["pct_antimicrobianos"] = np.where(
+                    comp_uf["dispensacoes"] > 0,
+                    comp_uf["antimicrobianos"] * 100.0 / comp_uf["dispensacoes"],
+                    np.nan,
+                )
         comp_uf = comp_uf.sort_values("taxa_ativa", ascending=False)
 
         c_cmp1, c_cmp2 = st.columns([2, 3])
@@ -462,13 +566,34 @@ with tab1:
 
     if nivel_mapa_t1 == "Estados (UF)":
         malha_t1 = carregar_malha("UF")
-        base_uf_m = (
-            df_pc_reg.groupby(["sigla_uf", "regiao"], as_index=False)
-            .agg(volume_ativo=("volume_ativo", "sum"), populacao=("populacao", "sum"))
-            .merge(df_uf_renda[["sigla_uf", "codigo_uf", "renda_uf"]], on="sigla_uf", how="left")
-        )
-        base_uf_m = base_uf_m[base_uf_m["populacao"] > 0].copy()
-        base_uf_m["taxa"] = base_uf_m["volume_ativo"] * 1000.0 / base_uf_m["populacao"]
+        if usar_sem_direto:
+            col_sem_vol_mp = (
+                "dispensacoes_total"
+                if classe_global == "Todas as vendas"
+                else "dispensacoes_antimicrobiano"
+            )
+            col_sem_taxa_mp = (
+                "dispensacoes_por_100k_hab"
+                if classe_global == "Todas as vendas"
+                else "antimicrobianos_por_100k_hab"
+            )
+            base_uf_m = (
+                sem_uf_ano[sem_uf_ano["regiao"].isin(regioes_sel)]
+                .assign(
+                    volume_ativo=lambda d: pd.to_numeric(d[col_sem_vol_mp], errors="coerce"),
+                    taxa=lambda d: pd.to_numeric(d[col_sem_taxa_mp], errors="coerce") / 100.0,
+                )
+                .merge(df_uf_renda[["sigla_uf", "codigo_uf", "renda_uf"]], on="sigla_uf", how="left")
+            )
+            base_uf_m = base_uf_m[base_uf_m["populacao"].fillna(0) > 0].copy()
+        else:
+            base_uf_m = (
+                df_pc_reg.groupby(["sigla_uf", "regiao"], as_index=False)
+                .agg(volume_ativo=("volume_ativo", "sum"), populacao=("populacao", "sum"))
+                .merge(df_uf_renda[["sigla_uf", "codigo_uf", "renda_uf"]], on="sigla_uf", how="left")
+            )
+            base_uf_m = base_uf_m[base_uf_m["populacao"] > 0].copy()
+            base_uf_m["taxa"] = base_uf_m["volume_ativo"] * 1000.0 / base_uf_m["populacao"]
         if malha_t1 is None:
             st.info("Malhas do IBGE não encontradas em `data/geo`: rode `make malhas`.")
         elif base_uf_m["codigo_uf"].isna().all():
@@ -1246,10 +1371,43 @@ with tab4:
     y_ev = "taxa_1000_hab" if "Base 100" not in escala_ev else "indice_base100"
 
     df_ev_rec = df_ev[df_ev["regiao"].isin(regioes_sel)].copy()
+    fonte_ev_ativa = fonte_ev
+    sem_reg_mes = (
+        df_metricas_sem[
+            (df_metricas_sem["nivel_territorial"] == "regiao")
+            & (df_metricas_sem["nivel_tempo"] == "mes")
+            & (df_metricas_sem["regiao"].isin(regioes_sel))
+        ].copy()
+        if df_metricas_sem is not None and not df_metricas_sem.empty
+        else pd.DataFrame()
+    )
     if modo_ev == "Regiões":
-        if uf_filtro != "TODAS":
-            df_ev_rec = df_ev_rec[df_ev_rec["sigla_uf"] == uf_filtro]
-        serie_ev, resumo_ev = preparar_evolucao_mensal(df_ev_rec, ["regiao"], col_vol)
+        if (
+            uf_filtro == "TODAS"
+            and "Dispensações" in metrica_global
+            and classe_global in ("Todas as vendas", "Antimicrobianos")
+            and not sem_reg_mes.empty
+        ):
+            col_sem_taxa_ev = (
+                "dispensacoes_por_100k_hab"
+                if classe_global == "Todas as vendas"
+                else "antimicrobianos_por_100k_hab"
+            )
+            sem_reg_mes["id_periodo"] = pd.to_numeric(sem_reg_mes["id_periodo"], errors="coerce").astype(int)
+            sem_reg_mes["mes"] = (sem_reg_mes["id_periodo"] % 100).astype(int)
+            sem_reg_mes["mes_abrev"] = sem_reg_mes["mes"].map(MESES_ABREV)
+            sem_reg_mes["taxa_1000_hab"] = pd.to_numeric(sem_reg_mes[col_sem_taxa_ev], errors="coerce") / 100.0
+            sem_reg_mes = sem_reg_mes.sort_values(["regiao", "mes"]).reset_index(drop=True)
+            media_reg = sem_reg_mes.groupby("regiao")["taxa_1000_hab"].transform("mean")
+            sem_reg_mes["indice_base100"] = np.where(
+                media_reg > 0, (sem_reg_mes["taxa_1000_hab"] / media_reg) * 100.0, np.nan
+            )
+            serie_ev = sem_reg_mes
+            fonte_ev_ativa = fonte_sem
+        else:
+            if uf_filtro != "TODAS":
+                df_ev_rec = df_ev_rec[df_ev_rec["sigla_uf"] == uf_filtro]
+            serie_ev, resumo_ev = preparar_evolucao_mensal(df_ev_rec, ["regiao"], col_vol)
         fig_ev = px.line(
             serie_ev,
             x="mes_abrev",
@@ -1306,7 +1464,7 @@ with tab4:
     fig_ev.update_layout(height=380, xaxis_type="category", hovermode="x unified")
     st.plotly_chart(fig_ev, use_container_width=True)
     st.caption(
-        f"Fonte: `{fonte_ev}`. Em 2020, abril reflete a queda abrupta de circulação no início da pandemia, "
+        f"Fonte: `{fonte_ev_ativa}`. Em 2020, abril reflete a queda abrupta de circulação no início da pandemia, "
         "seguida de recuperação gradual nos meses seguintes (especialmente nos psicotrópicos)."
     )
 
