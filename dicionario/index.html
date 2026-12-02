@@ -1900,34 +1900,6 @@
 <td>Testada em <code>scripts/correlacao_socioeconomica.py</code> (E4), sem tabela no banco</td>
 <td>Colinear à renda ($r = 0,61$); descontada a renda, a correlação parcial com dispensação cai de $0,48$ para $0,10$ (esgoto) e $0,00$ (água)</td>
 </tr>
-<tr>
-<td>CNES — Cadastro Nacional de Estabelecimentos de Saúde</td>
-<td>Ministério da Saúde / DATASUS</td>
-<td><code>https://cnes.datasus.gov.br/</code> (<code>ftp://ftp.datasus.gov.br/cnes/</code>)</td>
-<td>Avaliada em <code>BASES_PUBLICAS.md</code>, não incorporada</td>
-<td>Pacote mensal <code>BASE_DE_DADOS_CNES_{AAAAMM}.ZIP</code> (~330 MB/mês com todas as tabelas) desproporcional para o escopo</td>
-</tr>
-<tr>
-<td>SIA-SUS — Produção Ambulatorial por CID-10</td>
-<td>Ministério da Saúde / DATASUS</td>
-<td><code>https://datasus.saude.gov.br/transferencia-de-arquivos/</code></td>
-<td>Avaliada em <code>BASES_PUBLICAS.md</code>, não incorporada</td>
-<td>Distribuída em formato comprimido proprietário <code>.dbc</code>, exigindo etapa extra de descompressão C/Python</td>
-</tr>
-<tr>
-<td>IFDM / IDHM — Índices de Desenvolvimento Municipal</td>
-<td>FIRJAN / Atlas Brasil (PNUD, IPEA, FJP)</td>
-<td><code>https://www.firjan.com.br/ifdm/</code> e <code>http://www.atlasbrasil.org.br/</code></td>
-<td>Avaliada em <code>BASES_PUBLICAS.md</code>, substituída na E4</td>
-<td>Portais client-side sem URL REST estável; substituídos com vantagem por renda (10295), PIB (5938) e escolaridade (10061) via API SIDRA</td>
-</tr>
-<tr>
-<td>Programa Farmácia Popular do Brasil</td>
-<td>Ministério da Saúde</td>
-<td>Dados abertos MS</td>
-<td>Avaliada em <code>BASES_PUBLICAS.md</code>, não incorporada</td>
-<td>Elenco voltado a hipertensão, diabetes e asma — conjunto quase disjunto dos controlados e antimicrobianos do SNGPC</td>
-</tr>
 </tbody>
 </table>
 <hr />
