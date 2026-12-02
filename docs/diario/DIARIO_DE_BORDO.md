@@ -1,4 +1,4 @@
-# Diário de bordo — Semanas 7 a 13
+# Diário de bordo — Semanas 7 a 16
 
 > Registro das decisões, bloqueios e responsáveis da Squad para as Entregas 2 e 3.
 > Ritual nas semanas 7 a 10: reunião da Squad após as aulas de segunda e quarta de cada semana.
@@ -194,7 +194,9 @@ linhas sem duplicar. No grafo de linhagem, só o staging lê as tabelas de orige
 
 **Decisões da semana.** Star schema em PostgreSQL com `dim_municipio` em SCD2 e grão de uma linha por dispensação (ADR-004); Streamlit conectado ao PostgreSQL Star Schema para visualização analítica (ADR-005); checar o freshness numa DAG diária separada da mensal, porque logo depois da transformação a checagem sempre daria OK; manter o recorte em 2020 na E3 e deixar a carga de anos mais recentes como candidata para a E4.
 
-## E4 — renda e PIB no lugar da temperatura (issue 2, Eduardo)
+## Semana 14 à 16 — 09/11 a 02/12 (entrega)
+
+## E4 — renda, PIB e escolaridade no lugar da temperatura (issue 2, Eduardo) 
 
 **Hipótese climática: não serve para 2020.** Na avaliação da E3, a professora apontou que a correlação com temperatura não existia. Medimos de novo antes de tirar: na visão nacional, a correlação temperatura × antimicrobianos saiu **positiva** (Spearman 0,51), ou seja, os meses quentes venderam mais, o contrário do que a hipótese previa. Dentro de cada UF ela é fraca (mediana 0,31), e a série de 2020 é distorcida pela queda de abril na pandemia. A temperatura saiu do painel e dos modelos analíticos do dbt (o staging `stg_clima_mensal_uf` ficou, sem uso). A tabela `clima_mensal_uf` e o loader do INMET ficaram, para a carga continuar reproduzível e o histórico da decisão não se perder.
 
@@ -215,7 +217,7 @@ linhas sem duplicar. No grafo de linhagem, só o staging lê as tabelas de orige
 
 **Retrospectiva da frente (rascunho para revisar).** A troca da temperatura pela renda mostrou o valor de medir antes de decidir: a hipótese climática parecia óbvia na E1 e não resistiu aos dados de 2020. Depois disso, a maior parte do trabalho foi tornar o resultado legível. Mapas e gráficos que pareciam claros precisaram de duas ou três rodadas até que alguém de fora conseguisse ler sem explicação. O que eu faria diferente: testar a leitura do painel com alguém de fora da squad mais cedo, e olhar os casos extremos (como Luís Correia) antes de colocá-los em destaque.
 
-## Retrospectiva E4 — releitura dos gatilhos dos ADRs (#41)
+## Retrospectiva E4 — releitura dos gatilhos dos ADRs (#41) —
 
 Releitura dos gatilhos de revisão de cada ADR no fim da E4: o que disparou e o que foi feito.
 
@@ -229,7 +231,7 @@ Releitura dos gatilhos de revisão de cada ADR no fim da E4: o que disparou e o 
 | 005 — painel | 1. 1ª carga sem cache > 7,0 s | **Sim** (máx 58,0 s na E3) | Camada agregada `sql/16`–`sql/18` (PR #48, máx 0,95 s) e camada semântica `mrt_metricas`; ADR-005 revisado |
 | 005 — painel | 2. Concorrência degradar o freshness > 24 h | Não | Sem uso concorrente medido |
 
-A dívida dos ADRs 001, 002 e 004 foi paga depois desta releitura: os três ganharam uma seção de
+Em 01/12, a dívida dos ADRs 001, 002 e 004 foi paga depois desta releitura (PR #52): os três ganharam uma seção de
 gatilhos de revisão, com valores de referência medidos na carga de 2020. Nenhum deles disparou:
 a rejeição máxima de um arquivo é 0,07% (gatilho em 1%), há 0,9% de municípios sem `codigo_ibge`
 (gatilho em 5%) e nenhum município tem mais de uma versão em `dim_municipio`. O gatilho 2 do
@@ -248,7 +250,7 @@ cruza todo município com todo mês. Um teste dbt confere que o total da métric
 todos os grãos, e o `make test-dbt` prova que ele falha quando uma linha diverge. Lista e regras de
 uso em `docs/METRICAS.md`; a decisão (mart dbt em vez de MetricFlow) está no ADR-005 revisado.
 
-## E4 — LGPD e privilégio mínimo (#47, João Pedro)
+## E4 — LGPD e privilégio mínimo (#47, João Pedro) — 30/11 a 01/12
 
 **O que foi medido.** Carregamos o SNGPC 2020 completo (68,3 milhões de linhas) e medimos os grupos
 com k < 5. Município, mês, idade e sexo já deixam 86,2% das dispensações de
@@ -290,7 +292,7 @@ vez de confiar no primeiro resultado. O que eu faria diferente: definir os papé
 E4 tudo rodava como superusuário, e cada camada nova (dbt, lakehouse, CDC) criou mais uma cópia do dado
 sensível que só agora foi inventariada.
 
-## E4 — painel unificado, agregados de performance e camada semântica (#43, Ruan)
+## E4 — painel unificado, agregados de performance e camada semântica (#43, Ruan) — 23/11 a 02/12
 
 **O que foi medido.** Na base completa do SNGPC 2020 (`68.264.756` dispensações), medimos o tempo
 antes e depois das views agregadas (`make benchmark-painel`): a mediana das consultas críticas do
@@ -339,7 +341,7 @@ estrutural do `app.py`, o que gerou retrabalho tanto na integração das abas qu
 para a `mrt_metricas`. O teste `test-consumo-duplo` fecha essa ponta mantendo painel e camada
 semântica travados na mesma verdade.
 
-## E4 — Catálogo, linhagem e dicionário de dados (#46, Paola)
+## E4 — Catálogo, linhagem e dicionário de dados (#46, Paola) — 01/12 a 02/12
 
 **O que entrou.** Dicionário de dados completo de todas as bases e camadas em `docs/dicionario/` (SNGPC/OLTP, IBGE população 6579 e faixa etária 9514, DATASUS CID-10, indicadores socioeconômicos da issue 2, Star Schema SQL com SCD2, views materializadas `sql/16–18`, estruturas LGPD `sql/19–20`, marts do dbt, `mrt_metricas`, Delta Lake e CDC), descrições completas em todos os `schema.yml` e `sources.yml` do dbt, declaração das três `exposures` (`painel_streamlit`, `painel_github_pages` e `etl_reverso_vigilancia` em `dbt/models/exposures.yml`), linhagem de ponta a ponta com diagrama Mermaid e exemplo trabalhado em `docs/LINHAGEM.md`, geração reproduzível do catálogo estático (`make catalogo` → `docs/catalogo/index.html` com evidência em `docs/evidencias/catalogo_dbt.txt`) e publicação automática via `.github/workflows/pages.yml`.
 

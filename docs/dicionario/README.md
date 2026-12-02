@@ -44,10 +44,6 @@ Para que todas as bases citadas no repositório ([README.md](../../README.md), [
 | Base pública citada | Órgão / Fonte | Identificador / URL | Status no projeto | Motivo técnico / estatístico documentado |
 |---|---|---|---|---|
 | Censo 2022 — Esgotamento Sanitário e Abastecimento de Água | IBGE / SIDRA | Agregados **6805** (esgoto) e **6803** (água) — `https://servicodados.ibge.gov.br/api/v3/agregados/6805` e `/6803` | Testada em `scripts/correlacao_socioeconomica.py` (E4), sem tabela no banco | Colinear à renda ($r = 0,61$); descontada a renda, a correlação parcial com dispensação cai de $0,48$ para $0,10$ (esgoto) e $0,00$ (água) |
-| CNES — Cadastro Nacional de Estabelecimentos de Saúde | Ministério da Saúde / DATASUS | `https://cnes.datasus.gov.br/` (`ftp://ftp.datasus.gov.br/cnes/`) | Avaliada em `BASES_PUBLICAS.md`, não incorporada | Pacote mensal `BASE_DE_DADOS_CNES_{AAAAMM}.ZIP` (~330 MB/mês com todas as tabelas) desproporcional para o escopo |
-| SIA-SUS — Produção Ambulatorial por CID-10 | Ministério da Saúde / DATASUS | `https://datasus.saude.gov.br/transferencia-de-arquivos/` | Avaliada em `BASES_PUBLICAS.md`, não incorporada | Distribuída em formato comprimido proprietário `.dbc`, exigindo etapa extra de descompressão C/Python |
-| IFDM / IDHM — Índices de Desenvolvimento Municipal | FIRJAN / Atlas Brasil (PNUD, IPEA, FJP) | `https://www.firjan.com.br/ifdm/` e `http://www.atlasbrasil.org.br/` | Avaliada em `BASES_PUBLICAS.md`, substituída na E4 | Portais client-side sem URL REST estável; substituídos com vantagem por renda (10295), PIB (5938) e escolaridade (10061) via API SIDRA |
-| Programa Farmácia Popular do Brasil | Ministério da Saúde | Dados abertos MS | Avaliada em `BASES_PUBLICAS.md`, não incorporada | Elenco voltado a hipertensão, diabetes e asma — conjunto quase disjunto dos controlados e antimicrobianos do SNGPC |
 
 ---
 

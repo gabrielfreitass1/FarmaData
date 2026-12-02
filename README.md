@@ -26,6 +26,7 @@
 ## 🧭 Navegação da Documentação
 
 ### Releases
+* [Release Notes E3 — Modelo dimensional, orquestração e painel analítico (Tag e3)](docs/entregas/E3.md)
 * [Release Notes E2 — Ingestão em Lote e Captura de Mudanças (Tag e2)](docs/entregas/E2.md)
 * [Release Notes E1 — Sistema de Origem OLTP (Tag e1)](docs/entregas/E1.md)
 
@@ -34,7 +35,7 @@
 * [ADR-002: Mecanismo de Ingestão e Formato Aberto](docs/adr/ADR-002.md)
 * [ADR-003: Realocar eventos atrasados para o período da dispensação](docs/adr/ADR-003.md)
 * [ADR-004: Modelo dimensional e dimensão de variação lenta (SCD)](docs/adr/ADR-004.md)
-* [ADR-005: Streamlit conectado ao PostgreSQL Star Schema para o painel analítico](docs/adr/ADR-005.md)
+* [ADR-005: Disponibilização — camada semântica, painel e ETL reverso (revisado na E4)](docs/adr/ADR-005.md)
 
 ### Execução e Arquitetura
 * [Diário de Bordo (Semanas 7 a 13)](docs/diario/DIARIO_DE_BORDO.md)
@@ -259,10 +260,6 @@ Levantamento completo em [`BASES_PUBLICAS.md`](BASES_PUBLICAS.md). Status:
 | IBGE — escolaridade dos adultos (Censo 2022) | ✅ incorporada (E4), aba 3 |
 | IBGE — saneamento (Censo 2022) | 🧪 testado na E4, não incorporado (não acrescenta à renda) |
 | INMET — clima mensal por UF | ✅ carregada; retirada do painel e dos modelos analíticos do dbt na E4 (só o staging `stg_clima_mensal_uf` continua, sem uso; não explica o consumo de 2020, ver `docs/CORRELACOES.md`) |
-| Farmácia Popular | ⚠️ avaliada, não incorporada (cobre outros medicamentos) |
-| DATASUS/CNES — estabelecimentos de saúde | ⚠️ avaliada, não incorporada (fica para a E3) |
-| DATASUS/SIA-SUS — atendimentos ambulatoriais | ⚠️ avaliada, não incorporada (fica para a E3) |
-| FIRJAN (IFDM) / Atlas Brasil (IDHM) | ⚠️ avaliada, não incorporada (fica para a E3) |
 
 
 > Os municípios são extraídos automaticamente dos próprios CSVs do SNGPC durante a carga — não requerem fonte ou script separados.
