@@ -1,4 +1,4 @@
-.PHONY: up down logs ps psql carga reset carga-sngpc carga-incremental test-idempotencia test-idempotencia-dimensoes simular-atraso reprocessar-janela lakehouse lakehouse-export lakehouse-compact lakehouse-validate lakehouse-bench modelo-dimensional test-scd2 otimizar-performance benchmark-performance checar-freshness test-dbt test-freshness test-freshness-airflow airflow-up airflow-demo airflow-down airflow-backfill airflow-falha airflow-sem-falha test-qualidade test-etl-reverso test-etl-reverso-airflow benchmark-etl-reverso dashboard benchmark-painel carga-socioeconomico correlacao agregados-painel malhas
+.PHONY: up down logs ps psql carga reset carga-sngpc carga-incremental test-idempotencia test-idempotencia-dimensoes simular-atraso reprocessar-janela lakehouse lakehouse-export lakehouse-compact lakehouse-validate lakehouse-bench modelo-dimensional test-scd2 otimizar-performance benchmark-performance checar-freshness test-dbt test-freshness test-freshness-airflow airflow-up airflow-demo airflow-down airflow-db-migrate airflow-backfill airflow-falha airflow-sem-falha test-qualidade test-etl-reverso test-etl-reverso-airflow benchmark-etl-reverso dashboard benchmark-painel carga-socioeconomico correlacao agregados-painel malhas
 
 # Sobe o banco + roda a carga (build implícito, detached)
 up:
@@ -148,19 +148,23 @@ benchmark-etl-reverso:
 AIRFLOW = docker compose -f docker-compose.yml -f docker-compose.airflow.yml
 
 airflow-up:
-	$(AIRFLOW) up -d --build db airflow
+	$(AIRFLOW) up -d --build --wait db airflow
 
 # Demonstração com fixtures num banco de testes (farmadata_orquestracao), sem tocar no farmadata
 airflow-demo:
 	bash airflow/preparar_banco_demo.sh
 	MSYS_NO_PATHCONV=1 FARMADATA_DB=farmadata_orquestracao FARMADATA_DEMO_MODE=1 FARMADATA_SNGPC_DIR=/opt/farmadata/scripts/fixtures/orquestracao \
-	  $(AIRFLOW) up -d --build db airflow
+	  $(AIRFLOW) up -d --build --wait db airflow
 
 airflow-down:
 	$(AIRFLOW) stop airflow airflow-metadb
 
 # Reprocessamento histórico. Ex.: make airflow-backfill INICIO=2020-01-01 FIM=2020-06-01 [EXTRA="--reset-dagruns -y"]
-airflow-backfill:
+airflow-db-migrate:
+	$(AIRFLOW) exec -T airflow airflow db migrate
+	$(AIRFLOW) exec -T airflow airflow db check-migrations
+
+airflow-backfill: airflow-db-migrate
 	$(AIRFLOW) exec airflow airflow dags backfill farmadata_pipeline -s $(or $(INICIO),2020-01-01) -e $(or $(FIM),2020-06-01) $(EXTRA)
 
 # Injeção de falha: verificar_fonte_sngpc falha nas N primeiras tentativas. Ex.: make airflow-falha FALHAS=2

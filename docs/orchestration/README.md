@@ -176,9 +176,16 @@ Sem `make`, os comandos equivalentes são:
 
 ```bash
 bash airflow/preparar_banco_demo.sh
-MSYS_NO_PATHCONV=1 FARMADATA_DB=farmadata_orquestracao FARMADATA_SNGPC_DIR=/opt/farmadata/scripts/fixtures/orquestracao docker compose -f docker-compose.yml -f docker-compose.airflow.yml up -d --build db airflow
+MSYS_NO_PATHCONV=1 FARMADATA_DB=farmadata_orquestracao FARMADATA_SNGPC_DIR=/opt/farmadata/scripts/fixtures/orquestracao docker compose -f docker-compose.yml -f docker-compose.airflow.yml up -d --build --wait db airflow
+docker compose -f docker-compose.yml -f docker-compose.airflow.yml exec -T airflow airflow db migrate
+docker compose -f docker-compose.yml -f docker-compose.airflow.yml exec -T airflow airflow db check-migrations
 docker compose -f docker-compose.yml -f docker-compose.airflow.yml exec airflow airflow dags backfill farmadata_pipeline -s 2020-01-01 -e 2020-06-01
 ```
+
+O alvo `make airflow-backfill` também depende de `airflow-db-migrate`; assim a migração do
+metadatabase é aplicada e conferida antes de chamar o backfill. O container só fica saudável
+quando `airflow db check-migrations` passa, e a inicialização usa `set -e` para não ignorar
+falhas de `airflow db migrate`.
 
 No Windows com Git Bash, o `MSYS_NO_PATHCONV=1` é necessário. Sem ele, o Git Bash reescreve `/opt/...` como `C:/Program Files/Git/opt/...`.
 

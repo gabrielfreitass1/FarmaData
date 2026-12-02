@@ -143,7 +143,7 @@ def verificar_fonte_sngpc(data_interval_start, ti, **_) -> str:
     if dir_local:
         caminho = Path(dir_local) / arquivo
         if not caminho.is_file():
-            raise AirflowException(f"CSV do mês {mes} ausente em {dir_local}")
+            raise AirflowException(f"CSV do mês {mes} ausente no caminho esperado: {caminho}")
         log.info("Fonte local OK: %s (%d bytes)", caminho, caminho.stat().st_size)
         return str(caminho)
 
@@ -313,8 +313,22 @@ with DAG(
     t_semantica = BashOperator(
         task_id="atualizar_semantica",
         bash_command=(
-            'cd "$FARMADATA_DIR/dbt" && dbt build --select +mrt_metricas '
-            '--profiles-dir "$FARMADATA_DIR/airflow/dbt_profiles"'
+            'cd "$FARMADATA_DIR/dbt" || exit $?; '
+            'output_file="$(mktemp /tmp/dbt-build.XXXXXX.log)" || exit $?; '
+            'profile_dir="$FARMADATA_DIR/airflow/dbt_profiles"; '
+            'printf "Diretório do projeto: %s\\nExecutável dbt: %s\\n" "$PWD" "$(command -v dbt)" '
+            '>"$output_file" 2>&1; '
+            'dbt --version >>"$output_file" 2>&1; version_status=$?; '
+            'dbt --debug build --select +mrt_metricas --profiles-dir "$profile_dir" '
+            '>>"$output_file" 2>&1; status=$?; '
+            'printf "\\nPreflight dbt --version=%s; dbt build=%s\\n" '
+            '"$version_status" "$status" >>"$output_file"; '
+            'cat "$output_file"; '
+            'if [ "$status" -ne 0 ]; then '
+            'echo "dbt build falhou (código $status)."; '
+            'if [ -f "${DBT_LOG_PATH:-logs}/dbt.log" ]; then echo "Últimas linhas de dbt.log:"; '
+            'tail -n 200 "${DBT_LOG_PATH:-logs}/dbt.log"; else echo "dbt.log não foi gerado"; fi; '
+            'fi; rm -f "$output_file"; exit "$status"'
         ),
         append_env=True,
     )

@@ -22,6 +22,8 @@ x-airflow-env: &airflow-env
   DBT_USER: ${POSTGRES_USER:-postgres}
   DBT_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
   DBT_DATABASE: ${FARMADATA_DB:-${POSTGRES_DB:-farmadata}}
+  DBT_LOG_PATH: /tmp/dbt_logs
+  DBT_TARGET_PATH: /tmp/dbt_target
   # Vazio = baixa da Anvisa para tmp/. Para a demonstração com fixtures, use
   # /opt/farmadata/scripts/fixtures/orquestracao (num banco de testes, não no farmadata real).
   FARMADATA_SNGPC_DIR: ${FARMADATA_SNGPC_DIR:-}
@@ -57,6 +59,12 @@ services:
         condition: service_healthy
     environment:
       <<: *airflow-env
+    healthcheck:
+      test: ["CMD-SHELL", "airflow db check-migrations"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
     ports:
       - "${AIRFLOW_PORT:-8080}:8080"
     volumes:
@@ -65,7 +73,8 @@ services:
       - ./airflow/dbt_profiles:/opt/farmadata/airflow/dbt_profiles:ro
       - airflow_logs:/opt/airflow/logs
     command: >
-      bash -c "airflow db migrate &&
+      bash -c "set -e;
+               airflow db migrate;
                airflow users create -u admin -p admin -r Admin -f Farma -l Data -e admin@farmadata.local || true;
                airflow scheduler & exec airflow webserver -p 8080"
 
