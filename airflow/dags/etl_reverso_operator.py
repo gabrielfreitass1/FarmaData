@@ -24,7 +24,7 @@ def publicar_operacional(periodo: int, tentativa: int, falha_cfg: dict | None) -
     sys.path.insert(0, str(farmadata_dir / "scripts"))
     from etl_reverso import publicar
 
-    migration = farmadata_dir / "sql" / "19_etl_reverso.sql"
+    migration = farmadata_dir / "sql" / "21_etl_reverso.sql"
     database_url = os.environ.get("FARMADATA_DATABASE_URL")
     if not database_url:
         raise RuntimeError("FARMADATA_DATABASE_URL não definida")
