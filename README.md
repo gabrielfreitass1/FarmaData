@@ -17,7 +17,7 @@
 | **Eduardo de Almeida Morais** | 231011275 | [@Edumorais08](https://github.com/Edumorais08) |
 | **Ruan Sobreira Carvalho** | 211043763 | [@Ruan-Carvalho](https://github.com/Ruan-Carvalho) |
 | **João Pedro Ferreira Moraes** | 231028989 | [@JoaoPedro2206](https://github.com/JoaoPedro2206) |
-| **João Paulo Lima da Silva** | Membro da Squad | [@jpaulohe4rt](https://github.com/jpaulohe4rt) |
+| **João Paulo Lima da Silva** | 190030755 | [@jpaulohe4rt](https://github.com/jpaulohe4rt) |
 | **Paola Rebeca Nascimento** | Membro da Squad | [@paolaalim](https://github.com/paolaalim) |
 | **Pedro Augusto Sousa Siqueira** | Membro da Squad | [@PedroSiq](https://github.com/PedroSiq) |
 
