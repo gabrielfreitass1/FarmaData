@@ -5,6 +5,8 @@
 
 **Pergunta de gestão:** Quais princípios ativos, classes terapêuticas e municípios concentram o maior volume de dispensações no Brasil, e de que forma indicadores demográficos per capita (IBGE População e Faixa Etária), condições clínicas diagnósticas (DATASUS CID-10) e fatores socioeconômicos (IBGE PIB dos Municípios e renda e escolaridade do Censo 2022) explicam as diferenças de consumo entre municípios e entre estados?
 
+> Na E4 a hipótese de sazonalidade climática (INMET) foi retirada: a correlação com temperatura não se sustentou. Medição e substituição em [`docs/CORRELACOES.md`](docs/CORRELACOES.md).
+
 <center>
 <table style="width: 100%;">
     <tr>
@@ -81,27 +83,37 @@
 
 ## 🧭 Navegação da Documentação
 
-### Releases do Projeto
-* [Release E2 — Ingestão em Lote e Captura de Mudanças (Tag e2)](entregas/E2.md)
-* [Release E1 — Modelagem e Fonte Transacional (Tag e1)](entregas/E1.md)
+### Releases
+* [Release Notes E3 — Modelo dimensional, orquestração e painel analítico (Tag e3)](entregas/E3.md)
+* [Release Notes E2 — Ingestão em Lote e Captura de Mudanças (Tag e2)](entregas/E2.md)
+* [Release Notes E1 — Sistema de Origem OLTP (Tag e1)](entregas/E1.md)
 
-### Arquitetura, Decisões e Execução
-* [Diário de Bordo (Semanas 7 a 13)](diario/DIARIO_DE_BORDO.md)
+### Decisões Arquiteturais (ADRs)
 * [ADR-001: Modelagem do Sistema de Origem FarmaData](adr/ADR-001.md)
 * [ADR-002: Mecanismo de Ingestão e Formato Aberto](adr/ADR-002.md)
 * [ADR-003: Realocar eventos atrasados para o período da dispensação](adr/ADR-003.md)
 * [ADR-004: Modelo dimensional e dimensão de variação lenta (SCD)](adr/ADR-004.md)
-* [ADR-005: Streamlit conectado ao PostgreSQL Star Schema para o painel analítico](adr/ADR-005.md)
+* [ADR-005: Disponibilização — camada semântica, painel e ETL reverso (revisado na E4)](adr/ADR-005.md)
+
+### Execução e Arquitetura
+* [Diário de Bordo (Semanas 7 a 13)](diario/DIARIO_DE_BORDO.md)
+* [Arquitetura da Plataforma](ARQUITETURA.md)
+* [Captura de Mudanças no OLTP — CDC](CDC.md)
+* [Camada Analítica Lakehouse e Benchmark](CAMADA_ANALITICA.md)
+* [Métricas — camada semântica](METRICAS.md)
 * [Modelo Dimensional e SCD2](MODELO_DIMENSIONAL.md)
-* [Orquestração (Airflow)](orchestration/README.md)
-* [Camada Analítica e Benchmark](CAMADA_ANALITICA.md)
-* [Otimização de Performance e Planos de Execução](performance/RELATORIO_PERFORMANCE.md)
+* [Suíte de Qualidade dos Dados](QUALIDADE_DADOS.md)
+* [Otimização de Performance e Planos de Execução (EXPLAIN)](performance/RELATORIO_PERFORMANCE.md)
+* [Orquestração (Airflow): retry, backfill e evidências](orchestration/README.md)
 * [Bases Públicas Complementares](BASES_PUBLICAS.md)
-* [Arquitetura](ARQUITETURA.md)
-* [Captura de Mudanças (CDC)](CDC.md)
-* [Consultas](QUERIES.md)
-
-
+* [Correlação Socioeconômica (PIB, renda e escolaridade)](CORRELACOES.md)
+* [Dicionário de Dados Geral (todas as bases, OLTP, agregados e marts)](dicionario/README.md)
+* [Dicionário de dados: indicadores socioeconômicos do IBGE](dicionario/IBGE_SOCIOECONOMICO.md)
+* [Linhagem Ponta a Ponta e Exemplo Trabalhado](LINHAGEM.md)
+* [Catálogo Interativo do dbt (`dbt docs`)](https://gabrielfreitass1.github.io/FarmaData/catalogo/) ([arquivo local](catalogo/index.html))
+* [Consultas Analíticas](QUERIES.md)
+* [LGPD: inventário, reidentificação, retenção e controle de acesso](LGPD.md)
+* [Declaração de Uso de IA](https://github.com/gabrielfreitass1/FarmaData/blob/main/AI-USAGE.md)
 
 ---
 
@@ -137,15 +149,88 @@ ANO_RECORTE=2020
 Com a carga terminada (`docker compose logs -f carga` até o container sair):
 
 ```bash
-make modelo-dimensional   # constrói dim_municipio (SCD2) e fato_venda_medicamento
+make modelo-dimensional   # constrói dim_municipio (SCD2), fato_venda_medicamento e os agregados do painel
 make dashboard            # sobe o painel em http://localhost:8501
 ```
 
+O painel tem seis abas:
+
+| Aba | Pergunta |
+|---|---|
+| 1. Territorial & Per Capita | Quais municípios e estados concentram as dispensações, em volume e por habitante? |
+| 2. Renda e consumo | A renda explica onde se compra mais remédio? Mapa de acima/abaixo do esperado pela renda |
+| 3. O que explica cada remédio | Antibiótico segue a renda; psicotrópico (Portaria 344) segue a idade e a escolaridade. Compara municípios ou estados, com mapa |
+| 4. Evolução mensal & princípios ativos | Como a dispensação varia mês a mês e quais princípios ativos lideram em cada estado? |
+| 5. Idade e sexo | Quem recebe mais antimicrobiano? Curva por idade e mapa por estado ajustado pela idade |
+| 6. Diagnósticos (CID-10) | Para quais diagnósticos se vende antimicrobiano? |
+
+Filtros da barra lateral, aplicados às abas: **região**, **UF**, **comparar UFs lado a lado** (2 a 4), **classe** (todas as vendas, antimicrobianos ou psicotrópicos da Portaria 344) e **métrica** (dispensações ou embalagens).
+
 - Sem `make modelo-dimensional`, a fato fica vazia e o painel mostra **ERRO de freshness** em vez dos gráficos (a regra trata tabela nunca construída como ERRO).
-- Na primeira abertura, a aba de clima leva cerca de 50 s (consulta sobre 68 milhões de linhas); depois o cache responde da memória por 1 hora.
+- **Primeira carga abaixo de 1 s** (p50 de 0,28 s em `make benchmark-painel`, contra 524 s lendo a fato), porque o painel lê views materializadas preenchidas por `make agregados-painel`:
+  - `sql/16`: `agg_antimicrobiano_uf_faixa_sexo` (idade e sexo);
+  - `sql/17`: `agg_portaria344_municipio_classe` (psicotrópicos por classe);
+  - `sql/18`: `agg_venda_mensal_municipio`, `agg_principio_ativo_uf` e `agg_cid10_uf` (mensal, princípios ativos e CID-10).
+- Todo o SQL do painel fica em `src/dashboard/queries.py`, que lê os agregados e os marts do dbt (`SEMANTIC_SCHEMA`, padrão `dbt_marts`). Com `DATABASE_URL_RESTRITO` definido, idade, sexo e CID-10 vêm pelo role restrito da LGPD, com grupos de menos de 5 vendas suprimidos no próprio SQL.
+- Os mapas usam as malhas do IBGE versionadas em `data/geo/`. Para baixar de novo: `make malhas`.
 - Sem `make` (Windows sem Git Bash/WSL): `docker compose up -d db` e depois `docker compose up dashboard`.
 
-Decisão e benchmark em [`docs/adr/ADR-005.md`](docs/adr/ADR-005.md).
+Decisão e benchmark em [`docs/adr/ADR-005.md`](adr/ADR-005.md).
+
+### Indicadores socioeconômicos (PIB, renda e escolaridade)
+
+O `docker compose up` já carrega o PIB dos Municípios e a renda e a escolaridade do Censo 2022. Num banco carregado antes da E4:
+
+```bash
+make carga-socioeconomico   # cria as tabelas do sql/15 e busca PIB, renda e escolaridade na API do IBGE (idempotente)
+make agregados-painel       # agregados do painel (sql/16, sql/17 e sql/18)
+make correlacao             # correlação com a dispensação per capita (docs/evidencias/correlacao_socioeconomica.txt)
+```
+
+Sem `make` (PowerShell ou cmd), os mesmos passos. O `-f` lê o SQL já montado dentro do container do banco; redirecionar o arquivo pelo PowerShell estraga os acentos:
+
+```powershell
+docker compose exec -T db psql -U postgres -d farmadata -v ON_ERROR_STOP=1 -q -f /docker-entrypoint-initdb.d/15_ibge_socioeconomico.sql
+docker compose run --rm carga node scripts/carregar_ibge_socioeconomico.js
+docker compose exec -T db psql -U postgres -d farmadata -v ON_ERROR_STOP=1 -q -f /docker-entrypoint-initdb.d/16_agregado_perfil_etario.sql -f /docker-entrypoint-initdb.d/17_agregado_portaria_344.sql -f /docker-entrypoint-initdb.d/18_agregados_painel_consumo.sql
+docker compose exec -T db psql -U postgres -d farmadata -c "SET work_mem = '512MB';" -c "REFRESH MATERIALIZED VIEW agg_antimicrobiano_uf_faixa_sexo;" -c "REFRESH MATERIALIZED VIEW agg_portaria344_municipio_classe;" -c "REFRESH MATERIALIZED VIEW agg_venda_mensal_municipio;" -c "REFRESH MATERIALIZED VIEW agg_principio_ativo_uf;" -c "REFRESH MATERIALIZED VIEW agg_cid10_uf;"
+docker compose run --rm dashboard sh -c "pip install -q -r src/dashboard/requirements.txt && python scripts/correlacao_socioeconomica.py"
+```
+
+Se o banco foi criado antes destes arquivos existirem, rode `docker compose up -d db` antes, para o container montar os SQL novos.
+
+A aba 2 do painel ("Renda e consumo") compara municípios ou estados; a aba 3 ("O que explica cada remédio") separa antimicrobianos e psicotrópicos. Resultados em [`docs/CORRELACOES.md`](CORRELACOES.md); dicionário das tabelas novas em [`docs/dicionario/IBGE_SOCIOECONOMICO.md`](dicionario/IBGE_SOCIOECONOMICO.md).
+
+### LGPD e controle de acesso
+
+Papéis de menor privilégio (`painel_publico` por coluna, `analista_uf` por linha), supressão k < 5 e descarte. Análise completa em [`docs/LGPD.md`](LGPD.md).
+
+```bash
+make lgpd-acesso            # aplica papéis, RLS, views suprimidas e retenção num banco já criado
+make test-lgpd              # acesso permitido/negado e descarte, em banco temporário
+make lgpd-reidentificacao   # mede os grupos com k < 5 na base carregada
+make lgpd-descarte          # simula o descarte do que passou do prazo (EXECUTAR=1 descarta)
+```
+
+Para o painel usar o papel restrito, defina a senha com `make lgpd-senha-painel` e coloque no `.env`:
+
+```env
+DATABASE_URL_RESTRITO=postgresql://painel_publico:<senha>@farmadata_db:5432/farmadata
+```
+
+### Catálogo, linhagem e dicionário de dados
+
+Todas as bases públicas, tabelas OLTP, views materializadas, estruturas LGPD, modelos dbt e `exposures` estão documentados com origem, tipo, unidade e nulos esperados:
+
+* **Dicionário de dados completo:** [`docs/dicionario/README.md`](dicionario/README.md)
+* **Linhagem ponta a ponta + exemplo trabalhado (card da Aba 2 até URLs da Anvisa e do IBGE):** [`docs/LINHAGEM.md`](LINHAGEM.md)
+* **Catálogo interativo (`dbt docs`):** [`docs/catalogo/index.html`](catalogo/index.html) (publicado no GitHub Pages em `/catalogo/`)
+
+Para regenerar o catálogo estático e validar 100% das descrições em banco temporário isolado (zero dados pessoais):
+
+```bash
+make catalogo
+```
 
 ### Camada analítica (Delta Lake + Parquet)
 
@@ -156,7 +241,7 @@ make lakehouse        # exporta para data/lakehouse/delta, compacta e valida com
 make lakehouse-bench  # benchmark de layout antes/depois
 ```
 
-Detalhes e justificativas em [Camada Analítica](CAMADA_ANALITICA.md).
+Detalhes e justificativas em [`docs/CAMADA_ANALITICA.md`](CAMADA_ANALITICA.md).
 
 ---
 
@@ -167,7 +252,7 @@ FarmaData/
 ├── sql/
 │   ├── 01_geografia_uf.sql         # UF: 27 registros fixos
 │   ├── 02_geografia_municipio.sql  # Municípios (populado pela carga)
-│   ├── 03_tempo_periodo.sql        # 12 meses 
+│   ├── 03_tempo_periodo.sql        # 12 meses de um ano
 │   ├── 04_medicamento.sql          # Princípio ativo + apresentação
 │   ├── 05_cid10.sql                # Estrutura da tabela CID-10
 │   ├── 05_carga_catalogo_cid10.sql # Carga do catálogo DATASUS (gerado)
@@ -175,12 +260,17 @@ FarmaData/
 │   ├── 07_venda_medicamento.sql    # Tabela fato + índices
 │   ├── 08_ibge_populacao_municipio.sql # Estrutura: população por município/ano (IBGE)
 │   ├── 09_clima_mensal_uf.sql      # Estrutura: clima mensal por UF (INMET)
-│   └── 10_ibge_populacao_faixa_etaria_municipio.sql # Estrutura: população por faixa etária/município (IBGE)
+│   ├── 10_ibge_populacao_faixa_etaria_municipio.sql # Estrutura: população por faixa etária/município (IBGE)
+│   ├── 15_ibge_socioeconomico.sql  # Estrutura: PIB e renda por município, renda por UF (IBGE)
+│   ├── 19_lgpd_acesso.sql          # LGPD: papéis, GRANT por coluna, RLS e views suprimidas
+│   └── 20_lgpd_retencao.sql        # LGPD: prazos de retenção e função de descarte
 ├── scripts/
 │   ├── carregar_cid10.js           # Gera 05_carga_catalogo_cid10.sql
 │   ├── carregar_sngpc.js           # Download + carga dos CSVs SNGPC
 │   ├── carregar_ibge_populacao.js  # codigo_ibge + população por município (IBGE/SIDRA)
 │   ├── carregar_ibge_faixa_etaria.js # População por faixa etária/município (IBGE/SIDRA, Censo 2022)
+│   ├── carregar_ibge_socioeconomico.js # PIB dos Municípios e renda do Censo 2022 (IBGE/SIDRA)
+│   ├── correlacao_socioeconomica.py # Correlação dispensação per capita × PIB/renda
 │   └── carregar_inmet.js           # Clima mensal por UF (INMET, dados históricos por estação)
 ├── docker-compose.yml
 ├── ADR.md                          # Decisão de modelagem
@@ -211,6 +301,8 @@ cid10 ────────────────────────�
 | CID-10 DATASUS | https://datasus.saude.gov.br/transferencia-de-arquivos/ | `scripts/carregar_cid10.js` |
 | População por município (IBGE/SIDRA) | https://servicodados.ibge.gov.br/api/v3/agregados/6579 | `scripts/carregar_ibge_populacao.js` |
 | População por faixa etária/município (IBGE/SIDRA, Censo 2022) | https://servicodados.ibge.gov.br/api/v3/agregados/9514 | `scripts/carregar_ibge_faixa_etaria.js` |
+| PIB dos Municípios (IBGE/SIDRA, tabela 5938, variável 37) | https://sidra.ibge.gov.br/tabela/5938 | `scripts/carregar_ibge_socioeconomico.js` |
+| Renda domiciliar per capita (IBGE/SIDRA, Censo 2022, tabela 10295, variável 13431) | https://sidra.ibge.gov.br/tabela/10295 | `scripts/carregar_ibge_socioeconomico.js` |
 | Clima mensal por UF (INMET) | https://portal.inmet.gov.br/dadoshistoricos | `scripts/carregar_inmet.js` |
 
 ### Bases complementares ao SNGPC
@@ -223,12 +315,10 @@ Levantamento completo em [`BASES_PUBLICAS.md`](BASES_PUBLICAS.md). Status:
 | IBGE — população por faixa etária/município | ✅ incorporada |
 | IBGE — PIB dos Municípios | ✅ incorporada (E4) |
 | IBGE — renda domiciliar per capita (Censo 2022) | ✅ incorporada (E4) |
-| IBGE — escolaridade dos adultos (Censo 2022) | ✅ incorporada (E4), aba 3 do painel |
+| IBGE — escolaridade dos adultos (Censo 2022) | ✅ incorporada (E4), aba 3 |
 | IBGE — saneamento (Censo 2022) | 🧪 testado na E4, não incorporado (não acrescenta à renda) |
-| INMET — clima mensal por UF | ✅ carregada; retirada do painel e dos modelos analíticos do dbt na E4 (não explica o consumo de 2020, ver [`CORRELACOES.md`](CORRELACOES.md)) |
-| DATASUS/CNES — estabelecimentos de saúde | ⚠️ avaliada, não incorporada (fica para a E3) |
-| DATASUS/SIA-SUS — atendimentos ambulatoriais | ⚠️ avaliada, não incorporada (fica para a E3) |
-| FIRJAN (IFDM) / Atlas Brasil (IDHM) | ⚠️ avaliada, não incorporada (fica para a E3) |
+| INMET — clima mensal por UF | ✅ carregada; retirada do painel e dos modelos analíticos do dbt na E4 (só o staging `stg_clima_mensal_uf` continua, sem uso; não explica o consumo de 2020, ver `docs/CORRELACOES.md`) |
+
 
 > Os municípios são extraídos automaticamente dos próprios CSVs do SNGPC durante a carga — não requerem fonte ou script separados.
 >
@@ -236,7 +326,7 @@ Levantamento completo em [`BASES_PUBLICAS.md`](BASES_PUBLICAS.md). Status:
 
 ---
 
-## Volume
+## Volume 
 
 | Métrica | Valor |
 |---------|-------|
@@ -272,7 +362,7 @@ de linhas gera bloat — a evolução natural é particionar `venda_medicamento`
 
 ## Dado atrasado
 
-A janela da linha é o mês da venda (`nu_ano_venda`, `nu_mes_venda`), não o mês do CSV. Decisão e motivos em [ADR-003](adr/ADR-003.md).
+A janela da linha é o mês da venda (`nu_ano_venda`, `nu_mes_venda`), não o mês do CSV. Decisão e motivos em [`docs/adr/ADR-003.md`](adr/ADR-003.md).
 
 | Situação | O que a carga faz |
 |---|---|

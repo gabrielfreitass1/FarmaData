@@ -17,7 +17,7 @@
 | **Eduardo de Almeida Morais** | 231011275 | [@Edumorais08](https://github.com/Edumorais08) |
 | **Ruan Sobreira Carvalho** | 211043763 | [@Ruan-Carvalho](https://github.com/Ruan-Carvalho) |
 | **João Pedro Ferreira Moraes** | 231028989 | [@JoaoPedro2206](https://github.com/JoaoPedro2206) |
-| **João Paulo Lima da Silva** | Membro da Squad | [@jpaulohe4rt](https://github.com/jpaulohe4rt) |
+| **João Paulo Lima da Silva** | 190030755 | [@jpaulohe4rt](https://github.com/jpaulohe4rt) |
 | **Paola Rebeca Nascimento** | Membro da Squad | [@paolaalim](https://github.com/paolaalim) |
 | **Pedro Augusto Sousa Siqueira** | Membro da Squad | [@PedroSiq](https://github.com/PedroSiq) |
 
@@ -26,6 +26,7 @@
 ## 🧭 Navegação da Documentação
 
 ### Releases
+* [Release Notes E3 — Modelo dimensional, orquestração e painel analítico (Tag e3)](docs/entregas/E3.md)
 * [Release Notes E2 — Ingestão em Lote e Captura de Mudanças (Tag e2)](docs/entregas/E2.md)
 * [Release Notes E1 — Sistema de Origem OLTP (Tag e1)](docs/entregas/E1.md)
 
@@ -34,7 +35,7 @@
 * [ADR-002: Mecanismo de Ingestão e Formato Aberto](docs/adr/ADR-002.md)
 * [ADR-003: Realocar eventos atrasados para o período da dispensação](docs/adr/ADR-003.md)
 * [ADR-004: Modelo dimensional e dimensão de variação lenta (SCD)](docs/adr/ADR-004.md)
-* [ADR-005: Streamlit conectado ao PostgreSQL Star Schema para o painel analítico](docs/adr/ADR-005.md)
+* [ADR-005: Disponibilização — camada semântica, painel e ETL reverso (revisado na E4)](docs/adr/ADR-005.md)
 
 ### Execução e Arquitetura
 * [Diário de Bordo (Semanas 7 a 13)](docs/diario/DIARIO_DE_BORDO.md)
@@ -48,8 +49,12 @@
 * [Orquestração (Airflow): retry, backfill e evidências](docs/orchestration/README.md)
 * [Bases Públicas Complementares](docs/BASES_PUBLICAS.md)
 * [Correlação Socioeconômica (PIB, renda e escolaridade)](docs/CORRELACOES.md)
+* [Dicionário de Dados Geral (todas as bases, OLTP, agregados e marts)](docs/dicionario/README.md)
 * [Dicionário de dados: indicadores socioeconômicos do IBGE](docs/dicionario/IBGE_SOCIOECONOMICO.md)
+* [Linhagem Ponta a Ponta e Exemplo Trabalhado](docs/LINHAGEM.md)
+* [Catálogo Interativo do dbt (`dbt docs`)](https://gabrielfreitass1.github.io/FarmaData/catalogo/) ([arquivo local](docs/catalogo/index.html))
 * [Consultas Analíticas](docs/QUERIES.md)
+* [LGPD: inventário, reidentificação, retenção e controle de acesso](docs/LGPD.md)
 * [Declaração de Uso de IA](AI-USAGE.md)
 
 ---
@@ -138,6 +143,37 @@ Se o banco foi criado antes destes arquivos existirem, rode `docker compose up -
 
 A aba 2 do painel ("Renda e consumo") compara municípios ou estados; a aba 3 ("O que explica cada remédio") separa antimicrobianos e psicotrópicos. Resultados em [`docs/CORRELACOES.md`](docs/CORRELACOES.md); dicionário das tabelas novas em [`docs/dicionario/IBGE_SOCIOECONOMICO.md`](docs/dicionario/IBGE_SOCIOECONOMICO.md).
 
+### LGPD e controle de acesso
+
+Papéis de menor privilégio (`painel_publico` por coluna, `analista_uf` por linha), supressão k < 5 e descarte. Análise completa em [`docs/LGPD.md`](docs/LGPD.md).
+
+```bash
+make lgpd-acesso            # aplica papéis, RLS, views suprimidas e retenção num banco já criado
+make test-lgpd              # acesso permitido/negado e descarte, em banco temporário
+make lgpd-reidentificacao   # mede os grupos com k < 5 na base carregada
+make lgpd-descarte          # simula o descarte do que passou do prazo (EXECUTAR=1 descarta)
+```
+
+Para o painel usar o papel restrito, defina a senha com `make lgpd-senha-painel` e coloque no `.env`:
+
+```env
+DATABASE_URL_RESTRITO=postgresql://painel_publico:<senha>@farmadata_db:5432/farmadata
+```
+
+### Catálogo, linhagem e dicionário de dados
+
+Todas as bases públicas, tabelas OLTP, views materializadas, estruturas LGPD, modelos dbt e `exposures` estão documentados com origem, tipo, unidade e nulos esperados:
+
+* **Dicionário de dados completo:** [`docs/dicionario/README.md`](docs/dicionario/README.md)
+* **Linhagem ponta a ponta + exemplo trabalhado (card da Aba 2 até URLs da Anvisa e do IBGE):** [`docs/LINHAGEM.md`](docs/LINHAGEM.md)
+* **Catálogo interativo (`dbt docs`):** [`docs/catalogo/index.html`](docs/catalogo/index.html) (publicado no GitHub Pages em `/catalogo/`)
+
+Para regenerar o catálogo estático e validar 100% das descrições em banco temporário isolado (zero dados pessoais):
+
+```bash
+make catalogo
+```
+
 ### Camada analítica (Delta Lake + Parquet)
 
 Com o banco já carregado:
@@ -167,7 +203,9 @@ FarmaData/
 │   ├── 08_ibge_populacao_municipio.sql # Estrutura: população por município/ano (IBGE)
 │   ├── 09_clima_mensal_uf.sql      # Estrutura: clima mensal por UF (INMET)
 │   ├── 10_ibge_populacao_faixa_etaria_municipio.sql # Estrutura: população por faixa etária/município (IBGE)
-│   └── 15_ibge_socioeconomico.sql  # Estrutura: PIB e renda por município, renda por UF (IBGE)
+│   ├── 15_ibge_socioeconomico.sql  # Estrutura: PIB e renda por município, renda por UF (IBGE)
+│   ├── 19_lgpd_acesso.sql          # LGPD: papéis, GRANT por coluna, RLS e views suprimidas
+│   └── 20_lgpd_retencao.sql        # LGPD: prazos de retenção e função de descarte
 ├── scripts/
 │   ├── carregar_cid10.js           # Gera 05_carga_catalogo_cid10.sql
 │   ├── carregar_sngpc.js           # Download + carga dos CSVs SNGPC
@@ -222,10 +260,6 @@ Levantamento completo em [`BASES_PUBLICAS.md`](BASES_PUBLICAS.md). Status:
 | IBGE — escolaridade dos adultos (Censo 2022) | ✅ incorporada (E4), aba 3 |
 | IBGE — saneamento (Censo 2022) | 🧪 testado na E4, não incorporado (não acrescenta à renda) |
 | INMET — clima mensal por UF | ✅ carregada; retirada do painel e dos modelos analíticos do dbt na E4 (só o staging `stg_clima_mensal_uf` continua, sem uso; não explica o consumo de 2020, ver `docs/CORRELACOES.md`) |
-| Farmácia Popular | ⚠️ avaliada, não incorporada (cobre outros medicamentos) |
-| DATASUS/CNES — estabelecimentos de saúde | ⚠️ avaliada, não incorporada (fica para a E3) |
-| DATASUS/SIA-SUS — atendimentos ambulatoriais | ⚠️ avaliada, não incorporada (fica para a E3) |
-| FIRJAN (IFDM) / Atlas Brasil (IDHM) | ⚠️ avaliada, não incorporada (fica para a E3) |
 
 
 > Os municípios são extraídos automaticamente dos próprios CSVs do SNGPC durante a carga — não requerem fonte ou script separados.

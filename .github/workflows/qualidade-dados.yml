@@ -2,9 +2,9 @@ name: Qualidade dos dados
 
 on:
   push:
-    paths: ['sql/**', 'tests/**', 'scripts/**', 'airflow/**', 'docs/**', 'Makefile', 'docker-compose.yml', 'docker-compose.airflow.yml', '.github/workflows/qualidade-dados.yml']
+    paths: ['sql/**', 'tests/**', 'scripts/**', 'airflow/**', 'docs/**', 'test_lgpd_*.sh', 'Makefile', 'docker-compose.yml', 'docker-compose.airflow.yml', '.github/workflows/qualidade-dados.yml']
   pull_request:
-    paths: ['sql/**', 'tests/**', 'scripts/**', 'airflow/**', 'docs/**', 'Makefile', 'docker-compose.yml', 'docker-compose.airflow.yml', '.github/workflows/qualidade-dados.yml']
+    paths: ['sql/**', 'tests/**', 'scripts/**', 'airflow/**', 'docs/**', 'test_lgpd_*.sh', 'Makefile', 'docker-compose.yml', 'docker-compose.airflow.yml', '.github/workflows/qualidade-dados.yml']
 
 jobs:
   suite:
@@ -21,6 +21,8 @@ jobs:
         run: docker compose exec -T db psql -U postgres -d farmadata -v ON_ERROR_STOP=1 < tests/fixture_qualidade.sql
       - name: Executar suíte
         run: make test-qualidade MIN_VENDAS=12
+      - name: Controle de acesso e descarte LGPD
+        run: make test-lgpd
       - name: Subir Airflow da demonstração isolada
         run: make airflow-demo
       - name: Garantir migrações do metadatabase Airflow
@@ -52,6 +54,8 @@ jobs:
           name: evidencias-qualidade-e-etl-reverso
           path: |
             docs/evidencias/qualidade_dados.txt
+            docs/evidencias/lgpd_acesso.txt
+            docs/evidencias/lgpd_descarte.txt
             docs/evidencias/etl_reverso.txt
             docs/evidencias/etl_reverso_airflow.txt
             docs/evidencias/benchmark_etl_reverso.txt

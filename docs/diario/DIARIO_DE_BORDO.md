@@ -1,4 +1,4 @@
-# Diário de bordo — Semanas 7 a 13
+# Diário de bordo — Semanas 7 a 16
 
 > Registro das decisões, bloqueios e responsáveis da Squad para as Entregas 2 e 3.
 > Ritual nas semanas 7 a 10: reunião da Squad após as aulas de segunda e quarta de cada semana.
@@ -194,7 +194,9 @@ linhas sem duplicar. No grafo de linhagem, só o staging lê as tabelas de orige
 
 **Decisões da semana.** Star schema em PostgreSQL com `dim_municipio` em SCD2 e grão de uma linha por dispensação (ADR-004); Streamlit conectado ao PostgreSQL Star Schema para visualização analítica (ADR-005); checar o freshness numa DAG diária separada da mensal, porque logo depois da transformação a checagem sempre daria OK; manter o recorte em 2020 na E3 e deixar a carga de anos mais recentes como candidata para a E4.
 
-## E4 — renda e PIB no lugar da temperatura (issue 2, Eduardo)
+## Semana 14 à 16 — 09/11 a 02/12 (entrega)
+
+## E4 — renda, PIB e escolaridade no lugar da temperatura (issue 2, Eduardo)
 
 **Hipótese climática: não serve para 2020.** Na avaliação da E3, a professora apontou que a correlação com temperatura não existia. Medimos de novo antes de tirar: na visão nacional, a correlação temperatura × antimicrobianos saiu **positiva** (Spearman 0,51), ou seja, os meses quentes venderam mais, o contrário do que a hipótese previa. Dentro de cada UF ela é fraca (mediana 0,31), e a série de 2020 é distorcida pela queda de abril na pandemia. A temperatura saiu do painel e dos modelos analíticos do dbt (o staging `stg_clima_mensal_uf` ficou, sem uso). A tabela `clima_mensal_uf` e o loader do INMET ficaram, para a carga continuar reproduzível e o histórico da decisão não se perder.
 
@@ -213,9 +215,9 @@ linhas sem duplicar. No grafo de linhagem, só o staging lê as tabelas de orige
 
 **Decisões.** Renda como variável principal e PIB como comparação. O saneamento foi testado com o Censo 2022 (tabelas 6805 e 6803 do IBGE) e não entrou: acompanha a renda (0,61) e, descontada a renda, a correlação do esgoto com a dispensação cai de 0,48 para 0,10, e a da água vai a zero. Ficou registrado em `CORRELACOES.md` e na evidência, sem tabela nova no banco. No lugar dele entrou a escolaridade dos adultos (Censo 2022, tabela 10061), no mesmo loader e no mesmo SQL da renda, com staging e colunas novas no dbt e uma aba própria no painel ("O que explica cada remédio"), em vez de mais uma opção na aba 2, para a aba 2 continuar simples. Também testamos e descartamos rebanho (o efeito era "ser cidade do agro"), médicos (óbvio) e dados de uso do SUS (cadastro não é uso, e o uso de 2020 não está aberto). Os municípios com menos de 10 vendas por 1.000 hab saem dos rankings e ficam cinza no mapa, mas continuam na correlação. As abas 2 e 3 do painel foram reorganizadas num roteiro único (pergunta, resposta, números, gráfico, mapa e detalhes), com vermelho sempre acima e azul sempre abaixo, e o CID-10 virou uma aba própria.
 
-**Retrospectiva da frente (rascunho para revisar).** A troca da temperatura pela renda mostrou o valor de medir antes de decidir: a hipótese climática parecia óbvia na E1 e não resistiu aos dados de 2020. Depois disso, a maior parte do trabalho foi tornar o resultado legível. Mapas e gráficos que pareciam claros precisaram de duas ou três rodadas até que alguém de fora conseguisse ler sem explicação. O que eu faria diferente: testar a leitura do painel com alguém de fora da squad mais cedo, e olhar os casos extremos (como Luís Correia) antes de colocá-los em destaque.
+**Retrospectiva da frente.** A troca da temperatura pela renda mostrou o valor de medir antes de decidir: a hipótese climática parecia óbvia na E1 e não resistiu aos dados de 2020. Depois disso, a maior parte do trabalho foi tornar o resultado legível. Mapas e gráficos que pareciam claros precisaram de duas ou três rodadas até que alguém de fora conseguisse ler sem explicação. O que eu faria diferente: testar a leitura do painel com alguém de fora da squad mais cedo, e olhar os casos extremos (como Luís Correia) antes de colocá-los em destaque.
 
-## Retrospectiva E4 — releitura dos gatilhos dos ADRs (#41)
+## Retrospectiva E4 — releitura dos gatilhos dos ADRs (#41) —
 
 Releitura dos gatilhos de revisão de cada ADR no fim da E4: o que disparou e o que foi feito.
 
@@ -229,7 +231,7 @@ Releitura dos gatilhos de revisão de cada ADR no fim da E4: o que disparou e o 
 | 005 — painel | 1. 1ª carga sem cache > 7,0 s | **Sim** (máx 58,0 s na E3) | Camada agregada `sql/16`–`sql/18` (PR #48, máx 0,95 s) e camada semântica `mrt_metricas`; ADR-005 revisado |
 | 005 — painel | 2. Concorrência degradar o freshness > 24 h | Não | Sem uso concorrente medido |
 
-A dívida dos ADRs 001, 002 e 004 foi paga depois desta releitura: os três ganharam uma seção de
+Em 01/12, a dívida dos ADRs 001, 002 e 004 foi paga depois desta releitura (PR #52): os três ganharam uma seção de
 gatilhos de revisão, com valores de referência medidos na carga de 2020. Nenhum deles disparou:
 a rejeição máxima de um arquivo é 0,07% (gatilho em 1%), há 0,9% de municípios sem `codigo_ibge`
 (gatilho em 5%) e nenhum município tem mais de uma versão em `dim_municipio`. O gatilho 2 do
@@ -248,4 +250,114 @@ cruza todo município com todo mês. Um teste dbt confere que o total da métric
 todos os grãos, e o `make test-dbt` prova que ele falha quando uma linha diverge. Lista e regras de
 uso em `docs/METRICAS.md`; a decisão (mart dbt em vez de MetricFlow) está no ADR-005 revisado.
 
+
 **ETL reverso (#45, Gabriel Freitas).** Defini a vigilância sanitária municipal como consumidora: a lista mensal acima do P95 serve para ordenar revisão documental e possível fiscalização, nunca para afirmar irregularidade por si só. A DAG atualiza `mrt_metricas`, publica a fila no schema `operacional` e o script consumidor entrega CSV. Usei transação e chave por município/período para suportar retry sem duplicar itens nem apagar o status de revisão. O que eu faria diferente: fechar o contrato com o processo consumidor antes de definir o formato de saída e medir cedo o caminho de push frente ao CSV agendado; por isso deixei uma comparação repetível e os valores no ADR-005 devem vir da execução homologada, não de estimativa.
+
+## E4 — LGPD e privilégio mínimo (#47, João Pedro)
+
+**O que foi medido.** Carregamos o SNGPC 2020 completo (68,3 milhões de linhas) e medimos os grupos
+com k < 5. Município, mês, idade e sexo já deixam 86,2% das dispensações de
+antimicrobianos dos municípios com menos de 5 mil habitantes em grupos pequenos; com o CID, 46.283
+combinações são de uma dispensação só. É o que sustenta o recorte do painel: idade e sexo por UF, CID por UF, e nunca os
+dois juntos.
+
+**O que entrou.** `painel_publico` com GRANT por coluna, `analista_uf` com Row-Level Security por UF
+(`sql/19`), views com supressão k < 5 e complementar, prazos e descarte (`sql/20`, `scripts/lgpd/descartar.py`,
+DAG mensal), análise de reidentificação e dois testes que rodam no CI. Tudo em `docs/LGPD.md`.
+
+**O que surpreendeu.**
+- Trocar o nome do município pela renda do Censo não anonimiza: a renda exata identifica sozinha 96,9% dos
+  municípios. A base da issue 2 é, na prática, um identificador de município.
+- k ≥ 5 não garante sigilo: 55,4% dos grupos com CID e 5 ou mais linhas têm um único diagnóstico.
+- A supressão simples devolvia o número escondido por subtração. Foi preciso a complementar.
+- A supressão atinge mais os municípios pobres (59,7% no quintil mais pobre, 4,9% no mais rico). Por isso idade e sexo foram
+  generalizados para a UF, em vez de suprimidos por município.
+- O conselho e o receituário que constam no esquema nunca foram preenchidos pela carga. O controle mais
+  barato já existia sem ninguém ter decidido: não coletar.
+- O descarte tinha uma brecha: recarregar um CSV renova a data da carga e reiniciaria o prazo. A função
+  passou a olhar o log de descartes.
+
+**Decisões.** Papel do analista ligado a uma tabela de permissão, e não a uma variável de sessão, que o próprio
+usuário trocaria. Views com o mesmo nome dos agregados e `search_path` próprio, para o painel da #43 não mudar. Descarte
+que anula colunas em vez de apagar linhas, para as métricas da #41 não mudarem. DAG nasce pausada porque o
+descarte é irreversível.
+
+**Retrospectiva da frente.** A issue parecia de documentação e virou de medição: quase todas
+as regras saíram de um número que não esperávamos, como a renda do Censo identificando 96,9% dos municípios
+e a supressão simples devolvendo o valor escondido por subtração. O que funcionou foi testar com o login de
+cada papel, sem `SET ROLE`, e depois quebrar a proteção de propósito (liberar o sexo, desligar a RLS, tirar a
+supressão complementar) para ver o teste falhar. Uma revisão final, rodando de novo o resto do projeto, achou
+quatro falhas que o primeiro teste não pegou: reaplicar o `sql/11` apagava as permissões dos papéis, o painel
+não conseguia ler o freshness em banco novo, o descarte deixava cópias (benchmark do lakehouse, CSV com nome
+antigo, estatísticas do planejador) e um script apagava a evidência quando o banco estava vazio. Parte do
+código e dos testes foi feita com apoio de IA (`AI-USAGE.md`), e por isso a revisão testou tudo de novo em
+vez de confiar no primeiro resultado. O que eu faria diferente: definir os papéis na E1, junto do esquema. Até a
+E4 tudo rodava como superusuário, e cada camada nova (dbt, lakehouse, CDC) criou mais uma cópia do dado
+sensível que só agora foi inventariada.
+
+## E4 — painel unificado, agregados de performance e camada semântica (#43, Ruan)
+
+**O que foi medido.** Na base completa do SNGPC 2020 (`68.264.756` dispensações), medimos o tempo
+antes e depois das views agregadas (`make benchmark-painel`): a mediana das consultas críticas do
+painel caiu de `524.159 ms` (`524,2 s`, máximo `571.972 ms`) para `277 ms` (`0,28 s`, máximo `949 ms`) —
+um ganho de `1.894,9×` — com total de dispensações conferido idêntico ao da fato, e a primeira
+carga completa das 6 abas ficou em `1.347 ms` (`1,35 s`), bem abaixo do limite de `7 s` do ADR-005.
+
+**O que entrou.** Unificação do `src/dashboard/app.py` (6 abas integrando mapas coropléticos IBGE,
+dispersão socioeconômica, motores de psicotrópicos × antimicrobianos, filtros globais por Região e
+UF, comparador lado a lado de UFs, recorte de classe/embalagens, evolução mensal, top princípios
+ativos por UF e visões LGPD de idade/sexo e CID-10, mantendo o clima de fora); separação em
+`src/dashboard/queries.py` e `src/dashboard/analytics.py`; três views materializadas de consumo em
+`sql/18_agregados_painel_consumo.sql`; `scripts/benchmark_painel.py`; correção da condição de
+corrida no retry de `scripts/carregar_sngpc.js`; integração direta das métricas principais com a
+camada semântica `dbt_marts.mrt_metricas` (Issue #41), permissão condicional em
+`sql/19_lgpd_acesso.sql` e teste automatizado `make test-consumo-duplo` (`tests/test_consumo_duplo.py`
+e `test_consumo_duplo.sh`).
+
+**O que surpreendeu.**
+- O primeiro `REFRESH MATERIALIZED VIEW` das views de `sql/18` derramou cerca de 8 GB em arquivos
+  temporários (`pgsql_tmp`) sob o `work_mem = 4 MB` padrão. Pré-agregar por chaves inteiras em CTEs
+  antes dos `JOIN`s textuais e elevar `work_mem = 512MB` na sessão resolveu o gargalo.
+- Dois PRs (#48 e #49) reescreveram o `src/dashboard/app.py` em paralelo: foi preciso alinhar com o
+  Eduardo para preservar os achados e mapas da #42 (incluindo a retirada da aba de temperatura) sem
+  perder os filtros de região, séries mensais, comparador de UFs e a modularização de `queries.py`.
+- Mesmo após resolver a lentidão via `sql/18`, deixar o painel calculando razões sobre as views
+  enquanto a #41 publicava `dbt_marts.mrt_metricas` abria margem real para "consumo duplo" — por
+  exemplo, `mrt_metricas` inclui municípios sem venda no denominador populacional completo da UF.
+- Na carga completa de 2020, `scripts/carregar_sngpc.js` falhava com `ENOENT` ao abortar e retentar
+  um download concorrente porque `unlinkSync` executava antes do fechamento completo do stream.
+
+**Decisões.** Adotar `dbt_marts.mrt_metricas` como fonte primária para as métricas canônicas
+(`dispensacoes_total`, `dispensacoes_por_100k_hab`, `antimicrobianos_por_100k_hab`,
+`pct_antimicrobianos`), lendo o grão exato sem re-agregar razões (`docs/METRICAS.md`), mantendo
+`sql/18` como complemento para dimensões não incluídas na `mrt_metricas` (princípios ativos, CID-10
+e divisão de embalagens por classe) e como fallback quando o dbt ainda não tiver rodado; conceder
+leitura de `mrt_metricas` (e apenas marts territoriais agregados, nunca `fct_venda_medicamento`) a
+`painel_publico` de forma condicional em `sql/19`; validar a reconciliação em teste automatizado que
+falha sob divergência injetada. Apoio de IA registrado com transparência no `AI-USAGE.md`.
+
+**Retrospectiva da frente.** O que funcionou melhor foi medir tudo na base cheia de 68,3 milhões de
+linhas antes e depois de cada mudança, separar consultas/estatística fora do `app.py` e alinhar o
+merge com o time antes de empurrar conflitos. O ponto principal a corrigir na condução foi não ter
+consumido desde o início o contrato fechado da camada semântica (#41) nem combinado antes a divisão
+estrutural do `app.py`, o que gerou retrabalho tanto na integração das abas quanto na troca de fonte
+para a `mrt_metricas`. O teste `test-consumo-duplo` fecha essa ponta mantendo painel e camada
+semântica travados na mesma verdade.
+
+## E4 — Catálogo, linhagem e dicionário de dados (#46, Paola)
+
+**O que entrou.** Dicionário de dados completo de todas as bases e camadas em `docs/dicionario/` (SNGPC/OLTP, IBGE população 6579 e faixa etária 9514, DATASUS CID-10, indicadores socioeconômicos da issue 2, Star Schema SQL com SCD2, views materializadas `sql/16–18`, estruturas LGPD `sql/19–20`, marts do dbt, `mrt_metricas`, Delta Lake e CDC), descrições completas em todos os `schema.yml` e `sources.yml` do dbt, declaração das três `exposures` (`painel_streamlit`, `painel_github_pages` e `etl_reverso_vigilancia` em `dbt/models/exposures.yml`), linhagem de ponta a ponta com diagrama Mermaid e exemplo trabalhado em `docs/LINHAGEM.md`, geração reproduzível do catálogo estático (`make catalogo` → `docs/catalogo/index.html` com evidência em `docs/evidencias/catalogo_dbt.txt`) e publicação automática via `.github/workflows/pages.yml`.
+
+**O que surpreendeu.**
+- Inspecionando `src/dashboard/queries.py` linha a linha para declarar as `exposures`, apareceu uma bifurcação real da arquitetura: embora o plano original previsse um caminho único pela camada semântica, o painel Streamlit lê na prática as cinco views materializadas `agg_*` (`sql/16–18`, ou suas versões com supressão $k \ge 5$ em `painel.agg_*`) para sustentar a 1ª carga em 0,28 s, além de consultar `fct_socioeconomico_*` com fallback nas tabelas `ibge_*`, enquanto o `mrt_metricas` abastece o GitHub Pages e o ETL reverso. Declarar as views SQL e LGPD como `sources` no dbt permitiu que o grafo do catálogo mostrasse o fluxo real sem esconder nenhum elo.
+- Várias colunas do DDL de `venda_medicamento` (`id_conselho`, `id_tipo_receituario`, `id_unidade_medida`, `id_unidade_idade`, `numero_notificacao`) têm 100% de nulos na carga padrão por decisão deliberada do loader e por minimização de dados da LGPD, enquanto `codigo_cid10` é ~99,5% nulo por só existir em antimicrobianos. Sem a coluna de "nulos esperados" no dicionário, qualquer consumidor interpretaria esses nulos como falha de ETL.
+- Ao gerar o `catalog.json` sobre um banco com todas as migrações `sql/01–20` aplicadas, o verificador pegou duas colunas físicas que não apareciam nos arquivos de criação originais (`sk_tempo` em `periodo` e `sk_medicamento` em `medicamento`, injetadas depois por `ALTER TABLE` no `sql/11`). Conferir o `manifest.json` contra o `catalog.json` real do PostgreSQL evitou que o catálogo subisse com colunas sem descrição.
+- O script do CID-10 não baixa do FTP/ZIP do DATASUS, e sim de um espelho CSV público no GitHub para manter a carga determinística; documentar tanto a URL oficial quanto a URL efetiva do script fechou essa lacuna de auditoria.
+
+**Decisões.** Manter `stg_clima_mensal_uf` marcado explicitamente como legado sem uso desde a E4 (em vez de apagá-lo), preservando os 69 checks da suíte `make test-dbt` e o histórico da hipótese refutada. Gerar o `dbt docs generate --static` num banco temporário vazio com `sql/01–20` aplicados (`scripts/gerar_catalogo_dbt.sh`), o que captura 100% dos tipos físicos do PostgreSQL sem embutir nenhuma linha de microdado sensível no HTML público. Validar automaticamente em script (`scripts/checar_catalogo_dbt.py`) que nenhum modelo, source, coluna ou exposure fique sem descrição.
+
+**Retrospectiva da frente.** Documentar a linhagem no fim do projeto funcionou como um teste de integração da arquitetura inteira: seguir uma coluna do painel até a URL pública obrigou a confrontar o que estava escrito nos documentos com o SQL que realmente roda em `queries.py`, nos loaders e nas views de LGPD. A ajuda do resumo deixado pelo Eduardo na issue agilizou muito o encaixe das bases novas do Censo 2022 e a escolha do card "Relação com a renda" como exemplo trabalhado. Parte da escrita, revisão cruzada dos schemas e scripts de validação contou com apoio de IA (`AI-USAGE.md`), sempre conferindo contra o banco real e os logs de evidência versionados. O que eu faria diferente: exigir descrições em `sources.yml` e um script simples de checagem de catálogo no CI já na E3, quando o dbt entrou, para a documentação crescer junto com cada PR em vez de acumular todas as camadas para a última entrega.
+
+**ETL reverso (#45, Gabriel Freitas).** Defini a vigilância sanitária municipal como consumidora: a lista mensal acima do P95 serve para ordenar revisão documental e possível fiscalização, nunca para afirmar irregularidade por si só. A DAG atualiza `mrt_metricas`, publica a fila no schema `operacional` e o script consumidor entrega CSV. Usei transação e chave por município/período para suportar retry sem duplicar itens nem apagar o status de revisão. O que eu faria diferente: fechar o contrato com o processo consumidor antes de definir o formato de saída e medir cedo o caminho de push frente ao CSV agendado; por isso deixei uma comparação repetível e os valores no ADR-005 devem vir da execução homologada, não de estimativa.
+
+

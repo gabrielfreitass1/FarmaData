@@ -172,6 +172,13 @@ async function garantirCargaArquivo(client) {
   await client.query(`
     ALTER TABLE carga_arquivo
       ADD COLUMN IF NOT EXISTS eventos_atrasados JSONB NOT NULL DEFAULT '{}'::jsonb`);
+  // Em banco novo, sql/19 roda antes de esta tabela existir: libera aqui o que o freshness do painel lê.
+  await client.query(`
+    DO $$ BEGIN
+      IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'painel_publico') THEN
+        GRANT SELECT (arquivo, carregado_em) ON carga_arquivo TO painel_publico;
+      END IF;
+    END $$`);
   // Torna barato o DELETE por arquivo (idempotência). Não faz parte de INDICES_ANTIGOS: nunca é removido.
   await client.query(
     'CREATE INDEX IF NOT EXISTS idx_venda_arquivo_origem ON venda_medicamento(arquivo_origem)');

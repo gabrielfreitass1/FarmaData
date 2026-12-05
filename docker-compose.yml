@@ -34,6 +34,8 @@ services:
       - ./sql/16_agregado_perfil_etario.sql:/docker-entrypoint-initdb.d/16_agregado_perfil_etario.sql:ro
       - ./sql/17_agregado_portaria_344.sql:/docker-entrypoint-initdb.d/17_agregado_portaria_344.sql:ro
       - ./sql/18_agregados_painel_consumo.sql:/docker-entrypoint-initdb.d/18_agregados_painel_consumo.sql:ro
+      - ./sql/19_lgpd_acesso.sql:/docker-entrypoint-initdb.d/19_lgpd_acesso.sql:ro
+      - ./sql/20_lgpd_retencao.sql:/docker-entrypoint-initdb.d/20_lgpd_retencao.sql:ro
       - ./sql/21_etl_reverso.sql:/docker-entrypoint-initdb.d/21_etl_reverso.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-farmadata}"]
