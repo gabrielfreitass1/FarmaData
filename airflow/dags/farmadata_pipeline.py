@@ -1,4 +1,4 @@
-"""DAG FarmaData: extração SNGPC -> modelo dimensional -> validação de qualidade.
+"""DAG FarmaData: ingestão -> qualidade -> mart semântico -> ETL reverso.
 
 Uma execução (DAG run) = um mês de referência do SNGPC, dado pelo
 ``data_interval_start`` do Airflow. Agendamento mensal (@monthly, sem data
@@ -8,7 +8,7 @@ automático. Ver docs/orchestration/README.md.
 
 Grafo (linear, sem ramos paralelos):
 
-    verificar_fonte_sngpc >> extrair_sngpc >> transformar_modelo_dimensional >> validar_qualidade
+    verificar_fonte_sngpc >> extrair_sngpc >> transformar_modelo_dimensional >> validar_qualidade >> atualizar_semantica >> publicar_fiscalizacao
 
 Por que linear e serializado (max_active_runs=1):
   - extrair_sngpc usa advisory lock no PostgreSQL (uma carga SNGPC por vez);
@@ -16,6 +16,8 @@ Por que linear e serializado (max_active_runs=1):
   - transformar_modelo_dimensional recarrega a fato inteira (TRUNCATE + INSERT)
     e aplica o SCD2 global; rodar dois meses ao mesmo tempo faria um TRUNCATE
     apagar o trabalho do outro.
+  - publicar_fiscalizacao envia o P95 mensal do mart à fila municipal no schema
+    operacional, após o dbt build. É push para confirmar entrega e aplicar retry.
 
 Variáveis de ambiente (lidas pelos workers):
   FARMADATA_DIR           raiz do repositório (scripts/ e sql/)      [padrão: /opt/farmadata]
@@ -27,6 +29,9 @@ Injeção de falha (teste do retry): Airflow Variable ``farmadata_falha_injetada
 com JSON ``{"task_id": "verificar_fonte_sngpc", "falhas": 2}`` faz a task falhar
 nas 2 primeiras tentativas e passar na 3ª (``"mes": "202003"`` restringe a um mês).
 Apagar a Variable desliga a injeção.
+
+Injeção do destino: ``farmadata_destino_falha_injetada`` com JSON
+``{"falhas": 2, "mes": "202006"}`` simula duas falhas antes da publicação.
 """
 from __future__ import annotations
 
@@ -44,6 +49,7 @@ from airflow.exceptions import AirflowException
 from airflow.models import Variable
 from airflow.operators.bash import BashOperator
 from airflow.operators.python import PythonOperator
+from etl_reverso_operator import publicar_operacional
 
 log = logging.getLogger(__name__)
 
@@ -51,6 +57,7 @@ FARMADATA_DIR = os.environ.get("FARMADATA_DIR", "/opt/farmadata")
 ANVISA_URL = "https://dados.anvisa.gov.br/dados/SNGPC/Industrializados"
 ARQUIVO_ALERTAS = Path(os.environ.get("AIRFLOW_HOME", "/tmp")) / "alertas_farmadata.jsonl"
 VARIAVEL_FALHA = "farmadata_falha_injetada"
+VARIAVEL_FALHA_DESTINO = "farmadata_destino_falha_injetada"
 
 
 # ---------------------------------------------------------------------------
@@ -136,7 +143,7 @@ def verificar_fonte_sngpc(data_interval_start, ti, **_) -> str:
     if dir_local:
         caminho = Path(dir_local) / arquivo
         if not caminho.is_file():
-            raise AirflowException(f"CSV do mês {mes} ausente em {dir_local}")
+            raise AirflowException(f"CSV do mês {mes} ausente no caminho esperado: {caminho}")
         log.info("Fonte local OK: %s (%d bytes)", caminho, caminho.stat().st_size)
         return str(caminho)
 
@@ -209,6 +216,32 @@ def validar_qualidade(data_interval_start, **_) -> dict:
     return m
 
 
+def preparar_populacao_fixtures(**_) -> int:
+    """População sintética só para que a demo isolada exercite a taxa per capita."""
+    if os.environ.get("FARMADATA_DEMO_MODE") != "1":
+        return 0
+    import psycopg
+
+    with psycopg.connect(_db_url()) as conn:
+        inseridas = conn.execute(
+            """INSERT INTO ibge_populacao_municipio (id_municipio, ano, populacao)
+               SELECT id_municipio, 2020, 100000
+               FROM municipio
+               ON CONFLICT (id_municipio, ano) DO NOTHING
+               RETURNING id_municipio"""
+        ).fetchall()
+    log.info("População sintética para a demo: %s municípios; não usada fora de FARMADATA_DEMO_MODE=1",
+             len(inseridas))
+    return len(inseridas)
+
+
+def publicar_destino(data_interval_start, ti, **_) -> dict:
+    """Publica a métrica mensal; a falha injetada simula destino fora do ar."""
+    mes = int(data_interval_start.strftime("%Y%m"))
+    cfg = Variable.get(VARIAVEL_FALHA_DESTINO, default_var=None, deserialize_json=True)
+    return publicar_operacional(mes, ti.try_number, cfg)
+
+
 # ---------------------------------------------------------------------------
 # DAG
 # ---------------------------------------------------------------------------
@@ -272,4 +305,37 @@ with DAG(
         python_callable=validar_qualidade,
     )
 
-    t_fonte >> t_extrair >> t_transformar >> t_validar
+    t_populacao_demo = PythonOperator(
+        task_id="preparar_populacao_fixtures",
+        python_callable=preparar_populacao_fixtures,
+    )
+
+    t_semantica = BashOperator(
+        task_id="atualizar_semantica",
+        bash_command=(
+            'cd "$FARMADATA_DIR/dbt" || exit $?; '
+            'output_file="$(mktemp /tmp/dbt-build.XXXXXX.log)" || exit $?; '
+            'profile_dir="$FARMADATA_DIR/airflow/dbt_profiles"; '
+            'printf "Diretório do projeto: %s\\nExecutável dbt: %s\\n" "$PWD" "$(command -v dbt)" '
+            '>"$output_file" 2>&1; '
+            'dbt --version >>"$output_file" 2>&1; version_status=$?; '
+            'dbt --debug build --select +mrt_metricas --profiles-dir "$profile_dir" '
+            '>>"$output_file" 2>&1; status=$?; '
+            'printf "\\nPreflight dbt --version=%s; dbt build=%s\\n" '
+            '"$version_status" "$status" >>"$output_file"; '
+            'cat "$output_file"; '
+            'if [ "$status" -ne 0 ]; then '
+            'echo "dbt build falhou (código $status)."; '
+            'if [ -f "${DBT_LOG_PATH:-logs}/dbt.log" ]; then echo "Últimas linhas de dbt.log:"; '
+            'tail -n 200 "${DBT_LOG_PATH:-logs}/dbt.log"; else echo "dbt.log não foi gerado"; fi; '
+            'fi; rm -f "$output_file"; exit "$status"'
+        ),
+        append_env=True,
+    )
+
+    t_publicar = PythonOperator(
+        task_id="publicar_fiscalizacao",
+        python_callable=publicar_destino,
+    )
+
+    t_fonte >> t_extrair >> t_transformar >> t_validar >> t_populacao_demo >> t_semantica >> t_publicar

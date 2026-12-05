@@ -2,9 +2,9 @@ name: Qualidade dos dados
 
 on:
   push:
-    paths: ['sql/**', 'tests/**', 'scripts/lgpd/**', 'test_lgpd_*.sh', 'Makefile', 'docker-compose.yml', '.github/workflows/qualidade-dados.yml']
+    paths: ['sql/**', 'tests/**', 'scripts/**', 'airflow/**', 'docs/**', 'test_lgpd_*.sh', 'Makefile', 'docker-compose.yml', 'docker-compose.airflow.yml', '.github/workflows/qualidade-dados.yml']
   pull_request:
-    paths: ['sql/**', 'tests/**', 'scripts/lgpd/**', 'test_lgpd_*.sh', 'Makefile', 'docker-compose.yml', '.github/workflows/qualidade-dados.yml']
+    paths: ['sql/**', 'tests/**', 'scripts/**', 'airflow/**', 'docs/**', 'test_lgpd_*.sh', 'Makefile', 'docker-compose.yml', 'docker-compose.airflow.yml', '.github/workflows/qualidade-dados.yml']
 
 jobs:
   suite:
@@ -23,16 +23,44 @@ jobs:
         run: make test-qualidade MIN_VENDAS=12
       - name: Controle de acesso e descarte LGPD
         run: make test-lgpd
+      - name: Subir Airflow da demonstração isolada
+        run: make airflow-demo
+      - name: Garantir migrações do metadatabase Airflow
+        run: make airflow-db-migrate
+      - name: Carregar fixture mensal pelo pipeline completo
+        # A fixture mais recente versionada na demo é junho/2020. O backfill
+        # de julho é um cenário negativo documentado (CSV ainda indisponível).
+        run: make airflow-backfill INICIO=2020-06-01 FIM=2020-06-01
+      - name: Comparar destino operacional com mart e usar consumidor
+        run: make test-etl-reverso PERIODO_ETL_REVERSO=202006
+      - name: Simular indisponibilidade e retry do destino
+        run: make test-etl-reverso-airflow
+      - name: Comparar push com CSV agendado
+        run: make benchmark-etl-reverso PERIODO_ETL_REVERSO=202006
+      - name: Coletar logs detalhados das tasks do backfill
+        if: always()
+        run: |
+          mkdir -p docs/evidencias/airflow_task_logs
+          docker cp "farmadata_airflow:/opt/airflow/logs/dag_id=farmadata_pipeline/run_id=backfill__2020-06-01T00:00:00+00:00/task_id=atualizar_semantica" docs/evidencias/airflow_task_logs/ || {
+            echo "Log da task atualizar_semantica não encontrado no container Airflow." > docs/evidencias/airflow_task_logs/NAO_DISPONIVEL.txt
+          }
+          docker cp farmadata_airflow:/tmp/dbt_logs/dbt.log docs/evidencias/airflow_task_logs/dbt.log || {
+            echo "dbt.log não encontrado no container Airflow." > docs/evidencias/airflow_task_logs/DBT_LOG_NAO_DISPONIVEL.txt
+          }
       - name: Publicar log da execução
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: evidencia-qualidade-dados
+          name: evidencias-qualidade-e-etl-reverso
           path: |
             docs/evidencias/qualidade_dados.txt
             docs/evidencias/lgpd_acesso.txt
             docs/evidencias/lgpd_descarte.txt
+            docs/evidencias/etl_reverso.txt
+            docs/evidencias/etl_reverso_airflow.txt
+            docs/evidencias/benchmark_etl_reverso.txt
+            docs/evidencias/airflow_task_logs/**
           if-no-files-found: ignore
       - name: Encerrar serviços
         if: always()
-        run: docker compose down -v
+        run: docker compose -f docker-compose.yml -f docker-compose.airflow.yml down -v

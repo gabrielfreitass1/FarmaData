@@ -1,0 +1,43 @@
+=== Retry real da publicação operacional — 2026-12-01T20:09:07-03:00 ===
+DAG de teste manual: farmadata_etl_reverso_retry_test | callable de produção | período real: 202006
+[2026-12-01T23:09:11.908+0000] {crypto.py:82} WARNING - empty cryptography key - values will not be stored encrypted.
+Variable farmadata_destino_falha_injetada created
+[2026-12-01T23:09:23.466+0000] {__init__.py:43} INFO - Loaded API auth backend: airflow.api.auth.backend.session
+                   |                   |                   | data_interval_sta |                   |          |                  | last_scheduling_ |                   |          |            |       
+conf               | dag_id            | dag_run_id        | rt                | data_interval_end | end_date | external_trigger | decision         | logical_date      | run_type | start_date | state 
+===================+===================+===================+===================+===================+==========+==================+==================+===================+==========+============+=======
+{'periodo':        | farmadata_etl_rev | etl_reverso_retry | 2026-12-01        | 2026-12-01        | None     | True             | None             | 2026-12-01        | manual   | None       | queued
+'202006'}          | erso_retry_test   | _202006_20261201T | 23:09:23+00:00    | 23:09:23+00:00    |          |                  |                  | 23:09:23+00:00    |          |            |       
+                   |                   | 230907            |                   |                   |          |                  |                  |                   |          |            |       
+                                                                                                                                                                                                        
+Estado observado: up_for_retry | tentativa: 1
+Estado observado: up_for_retry | tentativa: 1
+Estado observado: up_for_retry | tentativa: 1
+Estado observado: up_for_retry | tentativa: 1
+Estado observado: up_for_retry | tentativa: 1
+Estado observado: up_for_retry | tentativa: 2
+Estado observado: up_for_retry | tentativa: 2
+Estado observado: up_for_retry | tentativa: 2
+Estado observado: up_for_retry | tentativa: 2
+Estado observado: up_for_retry | tentativa: 2
+Estado observado: up_for_retry | tentativa: 2
+Estado observado: up_for_retry | tentativa: 2
+Estado observado: up_for_retry | tentativa: 2
+Estado observado: up_for_retry | tentativa: 2
+Estado observado: up_for_retry | tentativa: 2
+Estado observado: up_for_retry | tentativa: 2
+Estado observado: up_for_retry | tentativa: 2
+Estado observado: up_for_retry | tentativa: 2
+Estado observado: up_for_retry | tentativa: 2
+Estado observado: up_for_retry | tentativa: 2
+Estado observado: success | tentativa: 3
+Falhas injetadas registradas: 2
+Tentativas registradas no metadatabase: 3
+RuntimeError: [FALHA INJETADA DESTINO] destino operacional indisponível; tentativa 1/2 programada para falhar
+[2026-12-01T23:09:24.886+0000] {standard_task_runner.py:124} ERROR - Failed to execute job 8 for task publicar_fiscalizacao ([FALHA INJETADA DESTINO] destino operacional indisponível; tentativa 1/2 programada para falhar; 1669)
+RuntimeError: [FALHA INJETADA DESTINO] destino operacional indisponível; tentativa 1/2 programada para falhar
+[2026-12-01T23:11:10.164+0000] {etl_reverso_operator.py:33} INFO - Publicação operacional concluída: {"periodo": 202006, "p95": "4199.26", "municipios_avaliados": 5040, "municipios_priorizados": 252}
+RuntimeError: [FALHA INJETADA DESTINO] destino operacional indisponível; tentativa 2/2 programada para falhar
+[2026-12-01T23:09:50.930+0000] {standard_task_runner.py:124} ERROR - Failed to execute job 9 for task publicar_fiscalizacao ([FALHA INJETADA DESTINO] destino operacional indisponível; tentativa 2/2 programada para falhar; 1687)
+RuntimeError: [FALHA INJETADA DESTINO] destino operacional indisponível; tentativa 2/2 programada para falhar
+=== RESULTADO: duas falhas simuladas, retries do scheduler e publicação concluída ✓ ===
