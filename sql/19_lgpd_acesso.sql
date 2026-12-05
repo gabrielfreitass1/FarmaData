@@ -74,6 +74,29 @@ GRANT SELECT (sk_tempo, sk_municipio, id_periodo, id_municipio, quantidade_vendi
 -- Total municipal por mês: não tem sexo, idade, CID nem medicamento.
 GRANT SELECT ON agg_venda_mensal_municipio TO painel_publico;
 
+-- Camada semântica (dbt_marts, issue #41): métricas e indicadores territoriais agregados,
+-- sem dado individual de paciente ou prescritor (fct_venda_medicamento fica de fora).
+-- Condicional porque o schema dbt_marts é criado somente após `dbt build`.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = 'dbt_marts') THEN
+        REVOKE ALL ON ALL TABLES IN SCHEMA dbt_marts FROM painel_publico, analista_uf;
+        GRANT USAGE ON SCHEMA dbt_marts TO painel_publico, analista_uf;
+        IF to_regclass('dbt_marts.mrt_metricas') IS NOT NULL THEN
+            GRANT SELECT ON dbt_marts.mrt_metricas TO painel_publico, analista_uf;
+        END IF;
+        IF to_regclass('dbt_marts.fct_venda_mensal_municipio') IS NOT NULL THEN
+            GRANT SELECT ON dbt_marts.fct_venda_mensal_municipio TO painel_publico, analista_uf;
+        END IF;
+        IF to_regclass('dbt_marts.fct_socioeconomico_municipio') IS NOT NULL THEN
+            GRANT SELECT ON dbt_marts.fct_socioeconomico_municipio TO painel_publico, analista_uf;
+        END IF;
+        IF to_regclass('dbt_marts.fct_socioeconomico_uf') IS NOT NULL THEN
+            GRANT SELECT ON dbt_marts.fct_socioeconomico_uf TO painel_publico, analista_uf;
+        END IF;
+    END IF;
+END $$;
+
 -- 4. Views suprimidas -------------------------------------------------------------------
 -- Têm o mesmo nome dos agregados de public e vêm antes no search_path do papel: o painel
 -- consulta `agg_cid10_uf` sem mudar uma linha e recebe a versão suprimida. As materialized

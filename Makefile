@@ -1,4 +1,4 @@
-.PHONY: up down logs ps psql carga reset carga-sngpc carga-incremental test-idempotencia test-idempotencia-dimensoes simular-atraso reprocessar-janela lakehouse lakehouse-export lakehouse-compact lakehouse-validate lakehouse-bench modelo-dimensional test-scd2 otimizar-performance benchmark-performance checar-freshness test-dbt test-freshness test-freshness-airflow airflow-up airflow-demo airflow-down airflow-backfill airflow-falha airflow-sem-falha test-qualidade dashboard benchmark-painel exportar-metricas painel-estatico carga-socioeconomico correlacao agregados-painel malhas lgpd-acesso lgpd-senha-painel lgpd-reidentificacao lgpd-descarte test-lgpd test-lgpd-acesso test-lgpd-descarte
+.PHONY: up down logs ps psql carga reset carga-sngpc carga-incremental test-idempotencia test-idempotencia-dimensoes simular-atraso reprocessar-janela lakehouse lakehouse-export lakehouse-compact lakehouse-validate lakehouse-bench modelo-dimensional test-scd2 otimizar-performance benchmark-performance checar-freshness test-dbt catalogo test-freshness test-freshness-airflow airflow-up airflow-demo airflow-down airflow-backfill airflow-falha airflow-sem-falha test-qualidade dashboard benchmark-painel carga-socioeconomico correlacao agregados-painel malhas lgpd-acesso lgpd-senha-painel lgpd-reidentificacao lgpd-descarte test-lgpd test-lgpd-acesso test-lgpd-descarte test-consumo-duplo
 
 # Sobe o banco + roda a carga (build implícito, detached)
 up:
@@ -123,6 +123,10 @@ checar-freshness:
 test-dbt:
 	bash ./test_dbt.sh
 
+# Catálogo estático do dbt (dbt docs generate --static -> docs/catalogo/index.html + validação 100%)
+catalogo:
+	bash ./scripts/gerar_catalogo_dbt.sh
+
 # Prova do atraso induzido (gera docs/evidencias/freshness.txt)
 test-freshness:
 	bash ./test_freshness.sh
@@ -167,13 +171,9 @@ dashboard:
 benchmark-painel:
 	docker compose run --rm dashboard sh -c "pip install -q -r src/dashboard/requirements.txt duckdb==1.1.3 && python scripts/benchmark_painel.py"
 
-# Retrato da camada semântica para o painel estático (data/painel, versionado).
-exportar-metricas:
-	docker compose run --rm dashboard sh -c "pip install -q -r src/dashboard/requirements.txt pyarrow && python scripts/exportar_metricas.py"
-
-# Abre o painel estático (docs/painel) na raiz do repositório, de onde ele lê data/painel.
-painel-estatico:
-	python3 -m http.server 8088
+# Reconciliação de consumo duplo: painel x dbt_marts.mrt_metricas x sql/18 (gera docs/evidencias/consumo_duplo.txt)
+test-consumo-duplo:
+	bash ./test_consumo_duplo.sh
 
 # Malhas do IBGE para o mapa do painel (data/geo, versionadas). Só precisa rodar de novo
 # se o IBGE mudar a divisão territorial.

@@ -3,22 +3,619 @@ version: 2
 sources:
   - name: farmadata
     schema: public
+    description: >
+      Tabelas de origem OLTP normalizadas, catálogos oficiais, indicadores externos do IBGE/INMET
+      e tabelas de controle no PostgreSQL (schema public). Populadas pelos scripts de carga em
+      scripts/carregar_*.js e definidas pelas migrações sql/01 a sql/15.
     tables:
       - name: venda_medicamento
+        description: >
+          Tabela fato transacional OLTP: uma linha por dispensação de medicamento controlado
+          (Portaria 344/98) ou antimicrobiano (RDC 20/2011) registrada nos CSVs mensais do SNGPC/Anvisa.
+          Carregada de forma idempotente por arquivo mensal (DELETE + COPY na mesma transação).
+        meta:
+          fonte_publica: SNGPC / Anvisa — Medicamentos Industrializados
+          url_origem: https://dados.anvisa.gov.br/dados/SNGPC/Industrializados
+          script_carga: scripts/carregar_sngpc.js
+          ddl_sql: sql/07_venda_medicamento.sql
+        columns:
+          - name: id_venda
+            description: "Chave primária artificial sequencial (BIGSERIAL). Instável entre recargas (DELETE + COPY gera novos IDs). Unidade: identificador. Nulos: não."
+          - name: id_periodo
+            description: "Período mensal da venda no formato AAAAMM (FK periodo.id_periodo), derivado de NU_ANO_VENDA e NU_MES_VENDA (ADR-003). Unidade: AAAAMM. Nulos: não."
+          - name: data_venda
+            description: "Primeiro dia do mês de competência da venda (AAAA-MM-01), derivado de NU_ANO_VENDA e NU_MES_VENDA. Unidade: data ISO. Nulos: não."
+          - name: id_municipio
+            description: "Município da farmácia dispensadora (FK municipio.id_municipio), resolvido de NO_MUNICIPIO_VENDA + SG_UF_VENDA. Unidade: identificador. Nulos: não."
+          - name: id_medicamento
+            description: "Medicamento dispensado (FK medicamento.id_medicamento), resolvido de DS_PRINCIPIO_ATIVO + DS_DESCRICAO_APRESENTACAO. Unidade: identificador. Nulos: não."
+          - name: id_conselho
+            description: "Conselho profissional do prescritor (FK conselho_profissional.id_conselho). Não populado pela carga padrão por minimização LGPD. Unidade: identificador. Nulos: 100% na carga padrão."
+          - name: id_tipo_receituario
+            description: "Tipo de receituário Anvisa (FK tipo_receituario.id_tipo_receituario). Não populado pela carga padrão (usado só para inferir eh_antimicrobiano). Unidade: identificador. Nulos: 100% na carga padrão."
+          - name: quantidade_vendida
+            description: "Quantidade dispensada informada em QTD_VENDIDA (NUMERIC(10,3), CHECK > 0). Mistura apresentações (caixas, frascos). Unidade: embalagens/unidades comerciais. Nulos: não."
+          - name: id_unidade_medida
+            description: "Unidade física da quantidade dispensada (FK unidade_medida.id_unidade_medida). Não populada pelo carregador SNGPC. Unidade: identificador. Nulos: 100% na carga padrão."
+          - name: codigo_cid10
+            description: "Código CID-10 do diagnóstico em maiúsculas sem ponto (FK cid10.codigo), vindo de CO_CID10. Exclusivo de antimicrobianos; códigos fora do catálogo viram NULL; anulado após 180 dias pela retenção LGPD. Unidade: código CID-10. Nulos: ~99,5% do total (100% nos controlados da Portaria 344)."
+          - name: sexo_paciente
+            description: "Sexo biológico do paciente ('M' ou 'F'), convertido de SG_SEXO (1->M, 2->F). Exclusivo de antimicrobianos; anulado após 180 dias pela retenção LGPD. Unidade: código categórico. Nulos: ~25% nos antimicrobianos e 100% na Portaria 344."
+          - name: idade_paciente
+            description: "Idade do paciente normalizada em anos completos (NU_IDADE dividida por 12 quando NU_UNIDADE_IDADE=2; >130 vira NULL). Exclusiva de antimicrobianos; anulada após 180 dias pela retenção LGPD. Unidade: anos. Nulos: ~25,2% nos antimicrobianos e 100% na Portaria 344."
+          - name: id_unidade_idade
+            description: "Unidade original da idade (FK unidade_idade.id_unidade_idade). Permanece nula porque o carregador já converte meses para anos na entrada. Unidade: identificador. Nulos: 100% na carga padrão."
+          - name: eh_antimicrobiano
+            description: "Indicador booleano de dispensação de antimicrobiano (TRUE quando TP_RECEITUARIO='5' ou há CID/sexo/idade preenchidos; FALSE para Portaria 344). Unidade: booleano. Nulos: não."
+          - name: numero_notificacao
+            description: "Número da notificação de receita; ausente no CSV aberto da Anvisa e preenchido apenas pela demonstração sintética de CDC (scripts/cdc/demo_cdc.js). Unidade: texto. Nulos: 100% na carga em lote."
+          - name: arquivo_origem
+            description: "Nome do CSV mensal de origem (ex.: EDA_Industrializados_202001.csv); chave de idempotência do lote e do reprocessamento incremental no dbt. Unidade: nome de arquivo. Nulos: não na carga SNGPC."
+
       - name: unidade_federativa
+        description: "Domínio fixo das 27 Unidades da Federação do Brasil com código oficial do IBGE e macrorregião geográfica."
+        meta:
+          fonte_publica: IBGE — Divisão Territorial Brasileira
+          url_origem: https://servicodados.ibge.gov.br/api/v1/localidades/estados
+          script_carga: sql/01_geografia_uf.sql
+          ddl_sql: sql/01_geografia_uf.sql
+        columns:
+          - name: sigla
+            description: "Sigla oficial de 2 letras da UF (PK). Unidade: código UF. Nulos: não."
+          - name: codigo_ibge
+            description: "Código numérico oficial de 2 dígitos da UF no IBGE (UNIQUE). Unidade: código IBGE. Nulos: não."
+          - name: nome
+            description: "Nome oficial por extenso da Unidade da Federação. Unidade: texto. Nulos: não."
+          - name: regiao
+            description: "Macrorregião geográfica do IBGE (Norte, Nordeste, Sudeste, Sul, Centro-Oeste). Unidade: texto. Nulos: não."
+
       - name: municipio
+        description: >
+          Cadastro dos municípios brasileiros com dispensação registrada no SNGPC, enriquecido com o
+          código oficial de 7 dígitos do IBGE pelo carregador de população.
+        meta:
+          fonte_publica: SNGPC / Anvisa + API de Localidades do IBGE
+          url_origem: https://servicodados.ibge.gov.br/api/v1/localidades/municipios
+          script_carga: scripts/carregar_sngpc.js e scripts/carregar_ibge_populacao.js
+          ddl_sql: sql/02_geografia_municipio.sql
+        columns:
+          - name: id_municipio
+            description: "Chave primária artificial sequencial do município (SERIAL). Unidade: identificador. Nulos: não."
+          - name: nome_municipio
+            description: "Nome do município conforme grafado no CSV do SNGPC (NO_MUNICIPIO_VENDA). Unidade: texto. Nulos: não."
+          - name: sigla_uf
+            description: "Sigla da UF do município (FK unidade_federativa.sigla, SG_UF_VENDA). Unidade: código UF. Nulos: não."
+          - name: codigo_ibge
+            description: "Código oficial de 7 dígitos do município no IBGE, preenchido por casamento normalizado de nome + UF. Unidade: código IBGE. Nulos: sim (~0,9%: 48 de 5.088 municípios com grafia divergente em 2020)."
+
       - name: periodo
+        description: "Calendário mensal do ano de recorte (12 meses gerados pela migração sql/03_tempo_periodo.sql)."
+        meta:
+          fonte_publica: Calendário civil gerado no banco
+          url_origem: https://github.com/gabrielfreitass1/FarmaData/blob/main/sql/03_tempo_periodo.sql
+          script_carga: sql/03_tempo_periodo.sql
+          ddl_sql: sql/03_tempo_periodo.sql
+        columns:
+          - name: id_periodo
+            description: "Chave primária inteira do mês no formato AAAAMM (ex.: 202001). Unidade: AAAAMM. Nulos: não."
+          - name: ano
+            description: "Ano civil de quatro dígitos (CHECK 2000..2100). Unidade: ano. Nulos: não."
+          - name: mes
+            description: "Número do mês no ano (1 a 12). Unidade: mês. Nulos: não."
+          - name: nome_mes
+            description: "Nome do mês em português (Janeiro a Dezembro). Unidade: texto. Nulos: não."
+          - name: trimestre
+            description: "Trimestre civil do ano (1 a 4). Unidade: trimestre. Nulos: não."
+          - name: semestre
+            description: "Semestre civil do ano (1 ou 2). Unidade: semestre. Nulos: não."
+          - name: data_inicio
+            description: "Primeiro dia calendário do mês. Unidade: data ISO. Nulos: não."
+          - name: data_fim
+            description: "Último dia calendário do mês. Unidade: data ISO. Nulos: não."
+          - name: sk_tempo
+            description: "Surrogate key determinística MD5 (CHAR(32) GENERATED ALWAYS STORED), adicionada por sql/11_dimensional_dim_municipio_scd.sql. Unidade: hash MD5. Nulos: não."
+
       - name: medicamento
+        description: "Catálogo de medicamentos industrializados extraído das combinações únicas de princípio ativo e apresentação dos CSVs do SNGPC."
+        meta:
+          fonte_publica: SNGPC / Anvisa — Medicamentos Industrializados
+          url_origem: https://dados.anvisa.gov.br/dados/SNGPC/Industrializados
+          script_carga: scripts/carregar_sngpc.js
+          ddl_sql: sql/04_medicamento.sql
+        columns:
+          - name: id_medicamento
+            description: "Chave primária artificial sequencial do medicamento (BIGSERIAL). Unidade: identificador. Nulos: não."
+          - name: principio_ativo
+            description: "Substância ativa do medicamento (DS_PRINCIPIO_ATIVO no CSV da Anvisa). Unidade: texto. Nulos: não."
+          - name: descricao_apresentacao
+            description: "Apresentação comercial com concentração, forma farmacêutica e embalagem (DS_DESCRICAO_APRESENTACAO). Unidade: texto. Nulos: não."
+          - name: sk_medicamento
+            description: "Surrogate key determinística MD5 (CHAR(32) GENERATED ALWAYS STORED), adicionada por sql/11_dimensional_dim_municipio_scd.sql. Unidade: hash MD5. Nulos: não."
+
       - name: cid10
+        description: >
+          Catálogo oficial da Classificação Internacional de Doenças (CID-10, categorias e subcategorias
+          do DATASUS/OMS), carregado via espelho público versionado dos CSVs oficiais do DATASUS.
+        meta:
+          fonte_publica: DATASUS / OMS — Tabela CID-10 (espelho CSV público)
+          url_origem: https://datasus.saude.gov.br/transferencia-de-arquivos/
+          url_download_script: https://raw.githubusercontent.com/SidneyBissoli/cid10-br-mcp/master/data/CID-10-SUBCATEGORIAS.CSV
+          script_carga: scripts/carregar_cid10.js
+          ddl_sql: sql/05_cid10.sql
+        columns:
+          - name: codigo
+            description: "Código oficial CID-10 sem ponto (PK, ex.: A00, J069; SUBCAT/CAT do DATASUS). Unidade: código CID-10. Nulos: não."
+          - name: descricao
+            description: "Descrição clínica completa da categoria ou subcategoria em português (DESCRICAO). Unidade: texto. Nulos: não."
+          - name: descricao_abreviada
+            description: "Descrição abreviada oficial do DATASUS (DESCRABREV). Unidade: texto. Nulos: sim (quando ausente na tabela oficial)."
+          - name: categoria
+            description: "Código da categoria de 3 caracteres à qual pertence o registro. Unidade: código CID-10. Nulos: sim."
+          - name: restricao_sexo
+            description: "Restrição clínica de sexo do diagnóstico ('M', 'F' ou nulo quando aplicável a ambos; RESTRSEXO). Unidade: código categórico. Nulos: sim (maioria dos diagnósticos)."
+          - name: causa_obito
+            description: "Indica se o diagnóstico pode declarar causa básica de óbito ('S', 'N' ou nulo; CAUSAOBITO). Unidade: flag S/N. Nulos: sim (nas categorias agregadas)."
+
       - name: conselho_profissional
+        description: "Domínio fixo dos 8 conselhos profissionais habilitados a prescrever medicamentos no SNGPC (CRM, CRO, CRMV, CRF, COREN, CRN, CREFITO, CRP)."
+        meta:
+          fonte_publica: Dicionário de Dados SNGPC / Anvisa
+          url_origem: https://dados.gov.br/dados/conjuntos-dados/venda-de-medicamentos-controlados-e-antimicrobianos---medicamentos-industrializados
+          script_carga: sql/06_prescritor_listas.sql
+          ddl_sql: sql/06_prescritor_listas.sql
+        columns:
+          - name: id_conselho
+            description: "Chave primária numérica do conselho (1 a 8). Unidade: identificador. Nulos: não."
+          - name: sigla
+            description: "Sigla oficial do conselho profissional (UNIQUE, ex.: CRM, CRO). Unidade: sigla. Nulos: não."
+          - name: descricao
+            description: "Nome institucional completo do conselho de fiscalização. Unidade: texto. Nulos: não."
+
       - name: tipo_receituario
+        description: "Domínio fixo dos 5 tipos de receituário regulamentados pela Anvisa (Portaria 344/98 e RDC 20/2011)."
+        meta:
+          fonte_publica: Dicionário de Dados SNGPC / Anvisa
+          url_origem: https://dados.gov.br/dados/conjuntos-dados/venda-de-medicamentos-controlados-e-antimicrobianos---medicamentos-industrializados
+          script_carga: sql/06_prescritor_listas.sql
+          ddl_sql: sql/06_prescritor_listas.sql
+        columns:
+          - name: id_tipo_receituario
+            description: "Chave primária numérica do tipo de receituário (1 a 5). Unidade: identificador. Nulos: não."
+          - name: codigo
+            description: "Código regulatório Anvisa (A, B1, B2, C1, D). Unidade: código Anvisa. Nulos: não."
+          - name: descricao
+            description: "Descrição regulamentar da notificação ou receita de controle especial. Unidade: texto. Nulos: não."
+
       - name: unidade_medida
+        description: "Domínio fixo das 6 unidades de apresentação comercial do dicionário SNGPC/Anvisa (Caixa, Frasco, Ampola, Bisnaga, Envelope, Tubo)."
+        meta:
+          fonte_publica: Dicionário de Dados SNGPC / Anvisa
+          url_origem: https://dados.gov.br/dados/conjuntos-dados/venda-de-medicamentos-controlados-e-antimicrobianos---medicamentos-industrializados
+          script_carga: sql/06_prescritor_listas.sql
+          ddl_sql: sql/06_prescritor_listas.sql
+        columns:
+          - name: id_unidade_medida
+            description: "Chave primária numérica da unidade de medida (1 a 6). Unidade: identificador. Nulos: não."
+          - name: descricao
+            description: "Nome da embalagem/unidade física de dispensação. Unidade: texto. Nulos: não."
+
       - name: unidade_idade
+        description: "Domínio fixo da unidade temporal de idade do paciente nos registros de antimicrobianos (1=Anos, 2=Meses)."
+        meta:
+          fonte_publica: Dicionário de Dados SNGPC / Anvisa
+          url_origem: https://dados.gov.br/dados/conjuntos-dados/venda-de-medicamentos-controlados-e-antimicrobianos---medicamentos-industrializados
+          script_carga: sql/06_prescritor_listas.sql
+          ddl_sql: sql/06_prescritor_listas.sql
+        columns:
+          - name: id_unidade_idade
+            description: "Chave primária numérica da unidade de idade (1 ou 2). Unidade: identificador. Nulos: não."
+          - name: descricao
+            description: "Descrição da unidade temporal ('Anos' ou 'Meses'). Unidade: texto. Nulos: não."
+
       - name: ibge_populacao_municipio
+        description: "População residente estimada por município e ano segundo o IBGE (SIDRA agregado 6579, variável 9324), usada como denominador das taxas per capita."
+        meta:
+          fonte_publica: IBGE / SIDRA — Estimativas de População (Tabela 6579, variável 9324)
+          url_origem: https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/2020/variaveis/9324?localidades=N6[all]
+          script_carga: scripts/carregar_ibge_populacao.js
+          ddl_sql: sql/08_ibge_populacao_municipio.sql
+        columns:
+          - name: id_municipio
+            description: "Município (PK composta, FK municipio.id_municipio, casado via codigo_ibge). Unidade: identificador. Nulos: não."
+          - name: ano
+            description: "Ano de referência da estimativa populacional (PK composta). Unidade: ano. Nulos: não."
+          - name: populacao
+            description: "População residente estimada pelo IBGE (CHECK >= 0). Unidade: habitantes. Nulos: não."
+
       - name: ibge_populacao_faixa_etaria_municipio
+        description: "População residente por município e faixa quinquenal de idade no Censo Demográfico 2022 do IBGE (SIDRA agregado 9514, variável 93)."
+        meta:
+          fonte_publica: IBGE / SIDRA — Censo Demográfico 2022 (Tabela 9514, variável 93)
+          url_origem: https://servicodados.ibge.gov.br/api/v3/agregados/9514/periodos/2022/variaveis/93
+          script_carga: scripts/carregar_ibge_faixa_etaria.js
+          ddl_sql: sql/10_ibge_populacao_faixa_etaria_municipio.sql
+        columns:
+          - name: id_municipio
+            description: "Município (PK composta, FK municipio.id_municipio). Unidade: identificador. Nulos: não."
+          - name: ano
+            description: "Ano do Censo Demográfico (sempre 2022; PK composta). Unidade: ano. Nulos: não."
+          - name: faixa_etaria
+            description: "Rótulo oficial da faixa etária quinquenal do IBGE (ex.: '0 a 4 anos', '80 anos ou mais'; PK composta). Unidade: faixa de anos. Nulos: não."
+          - name: populacao
+            description: "População residente na faixa etária no município (CHECK >= 0; faixas sob sigilo estatístico do IBGE não geram linha). Unidade: habitantes. Nulos: não."
+
       - name: clima_mensal_uf
+        description: >
+          Legado (sem uso analítico desde a E4): temperatura e precipitação médias mensais por UF
+          calculadas a partir dos ZIPs históricos de estações meteorológicas do INMET. Mantida
+          para preservar a reprodutibilidade histórica (hipótese climática refutada em docs/CORRELACOES.md).
+        meta:
+          fonte_publica: INMET — Banco de Dados Meteorológicos (Dados Históricos Anuais)
+          url_origem: https://portal.inmet.gov.br/uploads/dadoshistoricos/2020.zip
+          script_carga: scripts/carregar_inmet.js
+          ddl_sql: sql/09_clima_mensal_uf.sql
+          status: legado_sem_uso_e4
+        columns:
+          - name: sigla_uf
+            description: "Sigla da UF das estações meteorológicas (PK composta, FK unidade_federativa.sigla). Unidade: código UF. Nulos: não."
+          - name: id_periodo
+            description: "Mês de medição no formato AAAAMM (PK composta, FK periodo.id_periodo). Unidade: AAAAMM. Nulos: não."
+          - name: temp_media_c
+            description: "Temperatura média mensal das estações da UF com leitura válida. Unidade: °C. Nulos: sim (se nenhuma estação da UF reportou temperatura válida no mês)."
+          - name: precipitacao_media_mm
+            description: "Precipitação acumulada média mensal entre as estações da UF. Unidade: mm. Nulos: sim (se sem leitura válida no mês)."
+          - name: qtd_estacoes
+            description: "Quantidade de estações automáticas do INMET na UF que contribuíram no mês (CHECK >= 0). Unidade: estações. Nulos: não."
+
       - name: ibge_pib_municipio
+        description: "Produto Interno Bruto municipal a preços correntes (IBGE/SIDRA, PIB dos Municípios, tabela 5938, variável 37)."
+        meta:
+          fonte_publica: IBGE / SIDRA — PIB dos Municípios (Tabela 5938, variável 37)
+          url_origem: https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2020/variaveis/37?localidades=N6[all]
+          script_carga: scripts/carregar_ibge_socioeconomico.js
+          ddl_sql: sql/15_ibge_socioeconomico.sql
+        columns:
+          - name: id_municipio
+            description: "Município (PK composta, FK municipio.id_municipio, casado via codigo_ibge). Unidade: identificador. Nulos: não."
+          - name: ano
+            description: "Ano de referência do PIB municipal (PK composta). Unidade: ano. Nulos: não."
+          - name: pib_mil_reais
+            description: "PIB anual a preços correntes (CHECK >= 0). Unidade: mil R$. Nulos: não."
+
       - name: ibge_renda_municipio
+        description: "Rendimento nominal médio mensal domiciliar per capita por município (IBGE/SIDRA, Censo 2022, tabela 10295, variável 13431)."
+        meta:
+          fonte_publica: IBGE / SIDRA — Censo Demográfico 2022 (Tabela 10295, variável 13431, N6)
+          url_origem: https://servicodados.ibge.gov.br/api/v3/agregados/10295/periodos/2022/variaveis/13431?localidades=N6[all]
+          script_carga: scripts/carregar_ibge_socioeconomico.js
+          ddl_sql: sql/15_ibge_socioeconomico.sql
+        columns:
+          - name: id_municipio
+            description: "Município (PK composta, FK municipio.id_municipio, casado via codigo_ibge). Unidade: identificador. Nulos: não."
+          - name: ano
+            description: "Ano do Censo Demográfico (sempre 2022; PK composta). Unidade: ano. Nulos: não."
+          - name: renda_media_per_capita
+            description: "Rendimento nominal médio mensal domiciliar per capita (CHECK >= 0). Unidade: R$/mês. Nulos: não."
+
       - name: ibge_renda_uf
+        description: "Rendimento nominal médio mensal domiciliar per capita por UF, obtido pronto do IBGE no nível N3 (média de renda não se soma a partir dos municípios)."
+        meta:
+          fonte_publica: IBGE / SIDRA — Censo Demográfico 2022 (Tabela 10295, variável 13431, N3)
+          url_origem: https://servicodados.ibge.gov.br/api/v3/agregados/10295/periodos/2022/variaveis/13431?localidades=N3[all]
+          script_carga: scripts/carregar_ibge_socioeconomico.js
+          ddl_sql: sql/15_ibge_socioeconomico.sql
+        columns:
+          - name: sigla_uf
+            description: "Sigla da UF (PK composta, FK unidade_federativa.sigla). Unidade: código UF. Nulos: não."
+          - name: ano
+            description: "Ano do Censo Demográfico (sempre 2022; PK composta). Unidade: ano. Nulos: não."
+          - name: renda_media_per_capita
+            description: "Rendimento nominal médio mensal domiciliar per capita oficial da UF (CHECK >= 0). Unidade: R$/mês. Nulos: não."
+
       - name: ibge_escolaridade_municipio
+        description: "Escolaridade da população de 25 anos ou mais por município (IBGE/SIDRA, Censo 2022, tabela 10061, variável 1002667)."
+        meta:
+          fonte_publica: IBGE / SIDRA — Censo Demográfico 2022 (Tabela 10061, variável 1002667, N6)
+          url_origem: https://servicodados.ibge.gov.br/api/v3/agregados/10061/periodos/2022/variaveis/1002667?localidades=N6[all]
+          script_carga: scripts/carregar_ibge_socioeconomico.js
+          ddl_sql: sql/15_ibge_socioeconomico.sql
+        columns:
+          - name: id_municipio
+            description: "Município (PK composta, FK municipio.id_municipio). Unidade: identificador. Nulos: não."
+          - name: ano
+            description: "Ano do Censo Demográfico (sempre 2022; PK composta). Unidade: ano. Nulos: não."
+          - name: pct_sem_instrucao
+            description: "Percentual das pessoas de 25 anos ou mais sem instrução e fundamental incompleto (categoria 9493, CHECK 0..100). Unidade: %. Nulos: não."
+          - name: pct_superior
+            description: "Percentual das pessoas de 25 anos ou mais com ensino superior completo (categoria 99713, CHECK 0..100). Unidade: %. Nulos: não."
+
       - name: ibge_escolaridade_uf
+        description: "Escolaridade da população de 25 anos ou mais por UF, pronta do IBGE no nível N3 (Censo 2022, tabela 10061, variável 1002667)."
+        meta:
+          fonte_publica: IBGE / SIDRA — Censo Demográfico 2022 (Tabela 10061, variável 1002667, N3)
+          url_origem: https://servicodados.ibge.gov.br/api/v3/agregados/10061/periodos/2022/variaveis/1002667?localidades=N3[all]
+          script_carga: scripts/carregar_ibge_socioeconomico.js
+          ddl_sql: sql/15_ibge_socioeconomico.sql
+        columns:
+          - name: sigla_uf
+            description: "Sigla da UF (PK composta, FK unidade_federativa.sigla). Unidade: código UF. Nulos: não."
+          - name: ano
+            description: "Ano do Censo Demográfico (sempre 2022; PK composta). Unidade: ano. Nulos: não."
+          - name: pct_sem_instrucao
+            description: "Percentual das pessoas de 25 anos ou mais da UF sem instrução e fundamental incompleto (CHECK 0..100). Unidade: %. Nulos: não."
+          - name: pct_superior
+            description: "Percentual das pessoas de 25 anos ou mais da UF com ensino superior completo (CHECK 0..100). Unidade: %. Nulos: não."
+
+      - name: controle_build
+        description: "Registro de cada reconstrução das tabelas dimensionais e agregados para aferição de SLA de freshness (checar_freshness)."
+        meta:
+          fonte_publica: Metadado operacional interno (PostgreSQL)
+          script_carga: make modelo-dimensional / make agregados-painel
+          ddl_sql: sql/13_controle_build.sql
+        columns:
+          - name: tabela
+            description: "Nome da tabela ou conjunto construído (PK composta, ex.: fato_venda_medicamento, agregados_painel). Unidade: identificador. Nulos: não."
+          - name: construido_em
+            description: "Carimbo de data e hora com fuso da conclusão do build (PK composta). Unidade: timestamp UTC. Nulos: não."
+          - name: linhas
+            description: "Quantidade de linhas gravadas na execução registrada. Unidade: linhas. Nulos: sim."
+
+  - name: farmadata_sql_dimensional
+    schema: public
+    description: >
+      Camada dimensional (Star Schema com SCD2) e views materializadas pré-agregadas construídas em SQL
+      puro no PostgreSQL (sql/11, sql/12, sql/16, sql/17 e sql/18) via make modelo-dimensional e
+      make agregados-painel. Lidas diretamente por src/dashboard/queries.py para garantir 1ª carga < 1 s (ADR-005).
+    tables:
+      - name: dim_municipio
+        description: "Dimensão de município com versionamento histórico SCD Tipo 2 (sql/11_dimensional_dim_municipio_scd.sql)."
+        meta:
+          ddl_sql: sql/11_dimensional_dim_municipio_scd.sql
+          funcao_carga: aplicar_scd2_municipio()
+        columns:
+          - name: sk_municipio
+            description: "Surrogate key MD5 determinística da versão do município (PK, CHAR(32)). Unidade: hash MD5. Nulos: não."
+          - name: id_municipio
+            description: "Chave natural do município em public.municipio. Unidade: identificador. Nulos: não."
+          - name: nome_municipio
+            description: "Nome do município vigente na versão histórica. Unidade: texto. Nulos: não."
+          - name: sigla_uf
+            description: "Sigla da UF vigente na versão histórica. Unidade: código UF. Nulos: não."
+          - name: regiao
+            description: "Macrorregião geográfica vigente na versão histórica. Unidade: texto. Nulos: não."
+          - name: codigo_ibge
+            description: "Código IBGE de 7 dígitos vigente na versão histórica. Unidade: código IBGE. Nulos: sim (~0,9% sem casamento)."
+          - name: valid_from
+            description: "Data inicial de vigência da versão ('1900-01-01' na carga inicial). Unidade: data ISO. Nulos: não."
+          - name: valid_to
+            description: "Data final exclusiva de vigência da versão; nula enquanto a versão é corrente. Unidade: data ISO. Nulos: sim (versão corrente)."
+          - name: is_current
+            description: "Indica se esta é a versão ativa atual do município. Unidade: booleano. Nulos: não."
+
+      - name: fato_venda_medicamento
+        description: "Tabela fato do Star Schema PostgreSQL (1 linha por dispensação, com surrogate keys MD5 e join temporal SCD2 em dim_municipio)."
+        meta:
+          ddl_sql: sql/12_dimensional_fato_venda.sql
+          funcao_carga: carregar_fato_venda_medicamento()
+        columns:
+          - name: id_venda
+            description: "Chave primária da dispensação herdada de venda_medicamento. Unidade: identificador. Nulos: não."
+          - name: sk_tempo
+            description: "Surrogate key MD5 para dim_tempo (CHAR(32)). Unidade: hash MD5. Nulos: não."
+          - name: sk_municipio
+            description: "Surrogate key MD5 para a versão de dim_municipio vigente na data_venda (CHAR(32)). Unidade: hash MD5. Nulos: não."
+          - name: sk_medicamento
+            description: "Surrogate key MD5 para dim_medicamento (CHAR(32)). Unidade: hash MD5. Nulos: não."
+          - name: sk_conselho
+            description: "Surrogate key MD5 para dim_conselho. Unidade: hash MD5. Nulos: 100% na carga padrão."
+          - name: sk_tipo_receituario
+            description: "Surrogate key MD5 para dim_tipo_receituario. Unidade: hash MD5. Nulos: 100% na carga padrão."
+          - name: sk_unidade_medida
+            description: "Surrogate key MD5 para dim_unidade_medida. Unidade: hash MD5. Nulos: 100% na carga padrão."
+          - name: id_periodo
+            description: "Chave natural do período AAAAMM. Unidade: AAAAMM. Nulos: não."
+          - name: id_municipio
+            description: "Chave natural do município. Unidade: identificador. Nulos: não."
+          - name: id_medicamento
+            description: "Chave natural do medicamento. Unidade: identificador. Nulos: não."
+          - name: id_conselho
+            description: "Chave natural do conselho profissional. Unidade: identificador. Nulos: 100% na carga padrão."
+          - name: id_tipo_receituario
+            description: "Chave natural do tipo de receituário. Unidade: identificador. Nulos: 100% na carga padrão."
+          - name: id_unidade_medida
+            description: "Chave natural da unidade de medida. Unidade: identificador. Nulos: 100% na carga padrão."
+          - name: data_venda
+            description: "Primeiro dia do mês da venda (AAAA-MM-01). Unidade: data ISO. Nulos: não."
+          - name: quantidade_vendida
+            description: "Quantidade comercial dispensada (medida aditiva). Unidade: embalagens/unidades. Nulos: não."
+          - name: codigo_cid10
+            description: "Código CID-10 informado em antimicrobianos; anulado após 180 dias pelo descarte LGPD. Unidade: código CID-10. Nulos: ~99,5%."
+          - name: sexo_paciente
+            description: "Sexo do paciente ('M'/'F') em antimicrobianos; anulado após 180 dias pelo descarte LGPD. Unidade: código categórico. Nulos: ~25% nos antimicrobianos."
+          - name: idade_paciente
+            description: "Idade do paciente em anos em antimicrobianos; anulada após 180 dias pelo descarte LGPD. Unidade: anos. Nulos: ~25,2% nos antimicrobianos."
+          - name: id_unidade_idade
+            description: "Chave natural da unidade de idade. Unidade: identificador. Nulos: 100% na carga padrão."
+          - name: eh_antimicrobiano
+            description: "Verdadeiro para antimicrobianos, falso para controlados da Portaria 344. Unidade: booleano. Nulos: não."
+          - name: numero_notificacao
+            description: "Número da notificação de receita (preenchido apenas em demos de CDC). Unidade: texto. Nulos: 100% na carga em lote."
+          - name: arquivo_origem
+            description: "Nome do CSV mensal de origem no SNGPC. Unidade: nome de arquivo. Nulos: não na carga SNGPC."
+
+      - name: agg_antimicrobiano_uf_faixa_sexo
+        description: "View materializada (sql/16): dispensações de antimicrobianos por UF, faixa etária decenal e sexo, restrita aos municípios presentes no Censo 2022."
+        meta:
+          ddl_sql: sql/16_agregado_perfil_etario.sql
+          refresh_cmd: make agregados-painel
+        columns:
+          - name: sigla_uf
+            description: "Sigla da UF do município da dispensação. Unidade: código UF. Nulos: não."
+          - name: faixa
+            description: "Faixa etária em anos ('0-4', '5-14', '15-19', '20-29', ..., '70-79', '80+'; idades >110 descartadas). Unidade: faixa de anos. Nulos: não."
+          - name: sexo
+            description: "Sexo do paciente ('F' ou 'M'). Unidade: código categórico. Nulos: sim (raro, quando idade existe mas sexo veio vazio)."
+          - name: vendas
+            description: "Contagem de dispensações de antimicrobianos no grupo. Unidade: dispensações. Nulos: não."
+
+      - name: agg_portaria344_municipio_classe
+        description: "View materializada (sql/17): dispensações de controlados da Portaria 344/98 por município e classe terapêutica inferida por expressão regular sobre principio_ativo."
+        meta:
+          ddl_sql: sql/17_agregado_portaria_344.sql
+          refresh_cmd: make agregados-painel
+        columns:
+          - name: id_municipio
+            description: "Município da dispensação. Unidade: identificador. Nulos: não."
+          - name: classe
+            description: "Classe terapêutica (Antidepressivos; Calmantes e indutores do sono; Anticonvulsivantes e estabilizadores do humor; Antipsicóticos; Opioides; Emagrecedores e estimulantes; Remédios para demência; Outros controlados). Unidade: classe terapêutica. Nulos: não."
+          - name: vendas
+            description: "Contagem de dispensações de controlados (NOT eh_antimicrobiano) na classe e município. Unidade: dispensações. Nulos: não."
+
+      - name: agg_venda_mensal_municipio
+        description: "View materializada (sql/18): dispensações e embalagens mensais por município separadas entre total, antimicrobianos e Portaria 344 (caminho rápido das abas 1, 2, 3 e 4 do painel)."
+        meta:
+          ddl_sql: sql/18_agregados_painel_consumo.sql
+          refresh_cmd: make agregados-painel
+        columns:
+          - name: id_municipio
+            description: "Identificador do município. Unidade: identificador. Nulos: não."
+          - name: nome_municipio
+            description: "Nome do município vigente em dim_municipio. Unidade: texto. Nulos: não."
+          - name: sigla_uf
+            description: "Sigla da UF. Unidade: código UF. Nulos: não."
+          - name: regiao
+            description: "Macrorregião geográfica. Unidade: texto. Nulos: não."
+          - name: id_periodo
+            description: "Mês da venda no formato AAAAMM. Unidade: AAAAMM. Nulos: não."
+          - name: ano
+            description: "Ano extraído de id_periodo. Unidade: ano. Nulos: não."
+          - name: mes
+            description: "Mês (1 a 12) extraído de id_periodo. Unidade: mês. Nulos: não."
+          - name: dispensacoes
+            description: "Total de dispensações no mês e município. Unidade: dispensações. Nulos: não."
+          - name: antimicrobianos
+            description: "Dispensações de antimicrobianos no mês e município. Unidade: dispensações. Nulos: não."
+          - name: portaria_344
+            description: "Dispensações de controlados da Portaria 344 (dispensacoes - antimicrobianos). Unidade: dispensações. Nulos: não."
+          - name: embalagens
+            description: "Soma de quantidade_vendida total no mês e município. Unidade: embalagens/unidades. Nulos: não."
+          - name: embalagens_antimicrobianos
+            description: "Soma de quantidade_vendida de antimicrobianos. Unidade: embalagens/unidades. Nulos: não."
+          - name: embalagens_portaria_344
+            description: "Soma de quantidade_vendida de controlados da Portaria 344. Unidade: embalagens/unidades. Nulos: não."
+
+      - name: agg_principio_ativo_uf
+        description: "View materializada (sql/18): dispensações e embalagens por UF, ano, princípio ativo e flag eh_antimicrobiano (aba 4 do painel)."
+        meta:
+          ddl_sql: sql/18_agregados_painel_consumo.sql
+          refresh_cmd: make agregados-painel
+        columns:
+          - name: sigla_uf
+            description: "Sigla da UF. Unidade: código UF. Nulos: não."
+          - name: regiao
+            description: "Macrorregião geográfica. Unidade: texto. Nulos: não."
+          - name: ano
+            description: "Ano da dispensação. Unidade: ano. Nulos: não."
+          - name: principio_ativo
+            description: "Princípio ativo do medicamento (dim_medicamento). Unidade: texto. Nulos: não."
+          - name: eh_antimicrobiano
+            description: "Indica se as dispensações pertencem ao grupo de antimicrobianos. Unidade: booleano. Nulos: não."
+          - name: dispensacoes
+            description: "Total de dispensações do princípio ativo na UF e ano. Unidade: dispensações. Nulos: não."
+          - name: embalagens
+            description: "Soma de quantidade_vendida do princípio ativo na UF e ano. Unidade: embalagens/unidades. Nulos: não."
+
+      - name: agg_cid10_uf
+        description: "View materializada (sql/18): dispensações e volume de antimicrobianos por UF, ano e diagnóstico CID-10 (aba 6 do painel)."
+        meta:
+          ddl_sql: sql/18_agregados_painel_consumo.sql
+          refresh_cmd: make agregados-painel
+        columns:
+          - name: sigla_uf
+            description: "Sigla da UF. Unidade: código UF. Nulos: não."
+          - name: regiao
+            description: "Macrorregião geográfica. Unidade: texto. Nulos: não."
+          - name: ano
+            description: "Ano da dispensação. Unidade: ano. Nulos: não."
+          - name: cid_codigo
+            description: "Código CID-10 ou 'SEM_CID' quando ausente na receita. Unidade: código CID-10. Nulos: não."
+          - name: cid_descricao
+            description: "Descrição clínica do CID-10 ou 'Não informado / Receita de controle geral'. Unidade: texto. Nulos: não."
+          - name: dispensacoes
+            description: "Total de dispensações de antimicrobianos com esse CID na UF e ano. Unidade: dispensações. Nulos: não."
+          - name: volume_dispensado
+            description: "Soma de quantidade_vendida de antimicrobianos com esse CID na UF e ano. Unidade: embalagens/unidades. Nulos: não."
+
+  - name: farmadata_lgpd_painel
+    schema: painel
+    description: >
+      Views com security_barrier e supressão primária + complementar (k >= 5) expostas ao papel de
+      menor privilégio painel_publico (sql/19_lgpd_acesso.sql, issue #47). Quando DATABASE_URL_RESTRITO
+      está configurado, o search_path (painel, public) faz o painel Streamlit ler estas views no lugar
+      das views materializadas brutas de public.
+    tables:
+      - name: agg_antimicrobiano_uf_faixa_sexo
+        description: "View suprimida (k >= 5 com supressão complementar por UF) sobre public.agg_antimicrobiano_uf_faixa_sexo."
+        meta:
+          ddl_sql: sql/19_lgpd_acesso.sql
+        columns:
+          - name: sigla_uf
+            description: "Sigla da UF. Unidade: código UF. Nulos: não."
+          - name: faixa
+            description: "Faixa etária do paciente. Unidade: faixa de anos. Nulos: não."
+          - name: sexo
+            description: "Sexo do paciente ('F'/'M'). Unidade: código categórico. Nulos: sim (raro)."
+          - name: vendas
+            description: "Dispensações de antimicrobianos (sempre >= 5 após supressão primária e complementar). Unidade: dispensações. Nulos: não."
+
+      - name: agg_cid10_uf
+        description: "View suprimida (k >= 5 com supressão complementar por UF e ano) sobre public.agg_cid10_uf."
+        meta:
+          ddl_sql: sql/19_lgpd_acesso.sql
+        columns:
+          - name: sigla_uf
+            description: "Sigla da UF. Unidade: código UF. Nulos: não."
+          - name: regiao
+            description: "Macrorregião geográfica. Unidade: texto. Nulos: não."
+          - name: ano
+            description: "Ano da dispensação. Unidade: ano. Nulos: não."
+          - name: cid_codigo
+            description: "Código CID-10 ou 'SEM_CID'. Unidade: código CID-10. Nulos: não."
+          - name: cid_descricao
+            description: "Descrição clínica do diagnóstico. Unidade: texto. Nulos: não."
+          - name: dispensacoes
+            description: "Dispensações de antimicrobianos (sempre >= 5). Unidade: dispensações. Nulos: não."
+          - name: volume_dispensado
+            description: "Soma de quantidade_vendida correspondente às células não suprimidas. Unidade: embalagens/unidades. Nulos: não."
+
+      - name: agg_portaria344_municipio_classe
+        description: "View suprimida (k >= 5 com supressão complementar por município) sobre public.agg_portaria344_municipio_classe."
+        meta:
+          ddl_sql: sql/19_lgpd_acesso.sql
+        columns:
+          - name: id_municipio
+            description: "Identificador do município. Unidade: identificador. Nulos: não."
+          - name: classe
+            description: "Classe terapêutica da Portaria 344. Unidade: classe terapêutica. Nulos: não."
+          - name: vendas
+            description: "Dispensações de controlados na classe (sempre >= 5). Unidade: dispensações. Nulos: não."
+
+      - name: agg_principio_ativo_uf
+        description: "View suprimida (k >= 5 com supressão complementar por UF, ano e grupo) sobre public.agg_principio_ativo_uf."
+        meta:
+          ddl_sql: sql/19_lgpd_acesso.sql
+        columns:
+          - name: sigla_uf
+            description: "Sigla da UF. Unidade: código UF. Nulos: não."
+          - name: regiao
+            description: "Macrorregião geográfica. Unidade: texto. Nulos: não."
+          - name: ano
+            description: "Ano da dispensação. Unidade: ano. Nulos: não."
+          - name: principio_ativo
+            description: "Princípio ativo do medicamento. Unidade: texto. Nulos: não."
+          - name: eh_antimicrobiano
+            description: "Verdadeiro para antimicrobianos, falso para Portaria 344. Unidade: booleano. Nulos: não."
+          - name: dispensacoes
+            description: "Dispensações do princípio ativo (sempre >= 5). Unidade: dispensações. Nulos: não."
+          - name: embalagens
+            description: "Soma de quantidade_vendida correspondente às células não suprimidas. Unidade: embalagens/unidades. Nulos: não."

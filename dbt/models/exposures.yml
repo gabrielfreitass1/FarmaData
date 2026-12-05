@@ -1,0 +1,91 @@
+version: 2
+
+exposures:
+  - name: painel_streamlit
+    label: Painel Analítico Interativo (Streamlit — 6 Abas)
+    type: dashboard
+    maturity: high
+    url: http://localhost:8501
+    description: >
+      Aplicação analítica interativa em Streamlit (src/dashboard/app.py e src/dashboard/queries.py)
+      com 6 abas temáticas (1. Territorial & Per Capita; 2. Renda e consumo; 3. O que explica cada
+      remédio; 4. Evolução mensal & Princípios ativos; 5. Idade e sexo; 6. Diagnósticos CID-10)
+      e filtros globais de região, UF, comparador de UFs, classe terapêutica e métrica.
+      Conforme ADR-005, para sustentar 1ª carga sem cache abaixo de 1 s (p50 = 0,28 s), queries.py
+      lê prioritariamente as views materializadas pré-agregadas do PostgreSQL (agg_* de sql/16–18,
+      ou suas versões com supressão k >= 5 em painel.agg_* quando conectado com o papel restrito
+      painel_publico da LGPD), os marts socioeconômicos do dbt (fct_socioeconomico_municipio e
+      fct_socioeconomico_uf, com fallback direto nas tabelas ibge_*) e fct_venda_mensal_municipio
+      / fato_venda_medicamento como caminhos de contingência, além de controle_build via
+      checar_freshness() e das malhas GeoJSON versionadas em data/geo/.
+    depends_on:
+      - ref('fct_socioeconomico_municipio')
+      - ref('fct_socioeconomico_uf')
+      - ref('fct_venda_mensal_municipio')
+      - source('farmadata_sql_dimensional', 'agg_venda_mensal_municipio')
+      - source('farmadata_sql_dimensional', 'agg_principio_ativo_uf')
+      - source('farmadata_sql_dimensional', 'agg_cid10_uf')
+      - source('farmadata_sql_dimensional', 'agg_antimicrobiano_uf_faixa_sexo')
+      - source('farmadata_sql_dimensional', 'agg_portaria344_municipio_classe')
+      - source('farmadata_sql_dimensional', 'fato_venda_medicamento')
+      - source('farmadata_sql_dimensional', 'dim_municipio')
+      - source('farmadata_lgpd_painel', 'agg_antimicrobiano_uf_faixa_sexo')
+      - source('farmadata_lgpd_painel', 'agg_cid10_uf')
+      - source('farmadata_lgpd_painel', 'agg_portaria344_municipio_classe')
+      - source('farmadata_lgpd_painel', 'agg_principio_ativo_uf')
+      - source('farmadata', 'ibge_populacao_municipio')
+      - source('farmadata', 'ibge_populacao_faixa_etaria_municipio')
+      - source('farmadata', 'ibge_pib_municipio')
+      - source('farmadata', 'ibge_renda_municipio')
+      - source('farmadata', 'ibge_renda_uf')
+      - source('farmadata', 'ibge_escolaridade_municipio')
+      - source('farmadata', 'ibge_escolaridade_uf')
+      - source('farmadata', 'municipio')
+      - source('farmadata', 'unidade_federativa')
+      - source('farmadata', 'cid10')
+      - source('farmadata', 'controle_build')
+    owner:
+      name: Squad FarmaData (Ruan Carvalho / Eduardo Morais)
+      email: farmadata@unb.br
+
+  - name: painel_github_pages
+    label: Painel Público Estático e Catálogo (GitHub Pages)
+    type: dashboard
+    maturity: medium
+    url: https://gabrielfreitass1.github.io/FarmaData/
+    description: >
+      Disponibilização pública sem servidor no GitHub Pages (ADR-005 e issue #44), reunindo a
+      documentação técnica (MkDocs), o catálogo interativo de linhagem do dbt (/catalogo/) e o
+      painel estático alimentado por arquivos JSON/Parquet exportados a partir da camada semântica
+      mrt_metricas e dos marts socioeconômicos (fct_socioeconomico_municipio e fct_socioeconomico_uf),
+      preservando exatamente os mesmos números do Streamlit e sem expor microdados de pacientes (LGPD).
+    depends_on:
+      - ref('mrt_metricas')
+      - ref('fct_socioeconomico_municipio')
+      - ref('fct_socioeconomico_uf')
+      - source('farmadata_lgpd_painel', 'agg_antimicrobiano_uf_faixa_sexo')
+      - source('farmadata_lgpd_painel', 'agg_cid10_uf')
+      - source('farmadata_lgpd_painel', 'agg_portaria344_municipio_classe')
+      - source('farmadata_lgpd_painel', 'agg_principio_ativo_uf')
+    owner:
+      name: Squad FarmaData
+      email: farmadata@unb.br
+
+  - name: etl_reverso_vigilancia
+    label: ETL Reverso — Priorização de Fiscalização Sanitária Municipal
+    type: application
+    maturity: medium
+    url: https://github.com/gabrielfreitass1/FarmaData/blob/main/docs/METRICAS.md
+    description: >
+      Fluxo operacional de ETL reverso orquestrado por DAG do Airflow (issue #45 e ADR-005):
+      após o dbt build, lê a métrica canônica antimicrobianos_por_100k_hab em dbt_marts.mrt_metricas
+      no grão municipal anual (nivel_territorial = 'municipio' e nivel_tempo = 'ano'), identifica os
+      municípios acima do percentil 95 (P95) de dispensação per capita de antimicrobianos enriquecidos
+      com dim_municipio e empurra (push idempotente com retry) a lista de alerta para o destino
+      operacional consumido pela vigilância sanitária municipal para priorizar inspeções.
+    depends_on:
+      - ref('mrt_metricas')
+      - ref('dim_municipio')
+    owner:
+      name: Squad FarmaData (Gabriel Freitas)
+      email: farmadata@unb.br
