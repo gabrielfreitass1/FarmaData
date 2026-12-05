@@ -250,9 +250,6 @@ cruza todo município com todo mês. Um teste dbt confere que o total da métric
 todos os grãos, e o `make test-dbt` prova que ele falha quando uma linha diverge. Lista e regras de
 uso em `docs/METRICAS.md`; a decisão (mart dbt em vez de MetricFlow) está no ADR-005 revisado.
 
-
-**ETL reverso (#45, Gabriel Freitas).** Defini a vigilância sanitária municipal como consumidora: a lista mensal acima do P95 serve para ordenar revisão documental e possível fiscalização, nunca para afirmar irregularidade por si só. A DAG atualiza `mrt_metricas`, publica a fila no schema `operacional` e o script consumidor entrega CSV. Usei transação e chave por município/período para suportar retry sem duplicar itens nem apagar o status de revisão. O que eu faria diferente: fechar o contrato com o processo consumidor antes de definir o formato de saída e medir cedo o caminho de push frente ao CSV agendado; por isso deixei uma comparação repetível e os valores no ADR-005 devem vir da execução homologada, não de estimativa.
-
 ## E4 — LGPD e privilégio mínimo (#47, João Pedro)
 
 **O que foi medido.** Carregamos o SNGPC 2020 completo (68,3 milhões de linhas) e medimos os grupos
@@ -358,6 +355,6 @@ semântica travados na mesma verdade.
 
 **Retrospectiva da frente.** Documentar a linhagem no fim do projeto funcionou como um teste de integração da arquitetura inteira: seguir uma coluna do painel até a URL pública obrigou a confrontar o que estava escrito nos documentos com o SQL que realmente roda em `queries.py`, nos loaders e nas views de LGPD. A ajuda do resumo deixado pelo Eduardo na issue agilizou muito o encaixe das bases novas do Censo 2022 e a escolha do card "Relação com a renda" como exemplo trabalhado. Parte da escrita, revisão cruzada dos schemas e scripts de validação contou com apoio de IA (`AI-USAGE.md`), sempre conferindo contra o banco real e os logs de evidência versionados. O que eu faria diferente: exigir descrições em `sources.yml` e um script simples de checagem de catálogo no CI já na E3, quando o dbt entrou, para a documentação crescer junto com cada PR em vez de acumular todas as camadas para a última entrega.
 
-**ETL reverso (#45, Gabriel Freitas).** Defini a vigilância sanitária municipal como consumidora: a lista mensal acima do P95 serve para ordenar revisão documental e possível fiscalização, nunca para afirmar irregularidade por si só. A DAG atualiza `mrt_metricas`, publica a fila no schema `operacional` e o script consumidor entrega CSV. Usei transação e chave por município/período para suportar retry sem duplicar itens nem apagar o status de revisão. O que eu faria diferente: fechar o contrato com o processo consumidor antes de definir o formato de saída e medir cedo o caminho de push frente ao CSV agendado; por isso deixei uma comparação repetível e os valores no ADR-005 devem vir da execução homologada, não de estimativa.
+## E4 — ETL reverso para a vigilância sanitária (#45, Gabriel)
 
-
+**Retrospectiva da frente.** Defini a vigilância sanitária municipal como consumidora: a lista mensal acima do P95 serve para ordenar revisão documental e possível fiscalização, nunca para afirmar irregularidade por si só. A DAG atualiza `mrt_metricas`, publica a fila no schema `operacional` e o script consumidor entrega CSV. Usei transação e chave por município/período para suportar retry sem duplicar itens nem apagar o status de revisão. O que eu faria diferente: fechar o contrato com o processo consumidor antes de definir o formato de saída e medir cedo o caminho de push frente ao CSV agendado; por isso deixei uma comparação repetível e os valores no ADR-005 devem vir da execução homologada, não de estimativa.

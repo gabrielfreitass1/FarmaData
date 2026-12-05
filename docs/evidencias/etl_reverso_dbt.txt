@@ -1,54 +1,54 @@
-22:37:32  Running with dbt=1.12.7
-22:37:32  Registered adapter: postgres=1.9.1
-22:37:33  Found 31 models, 38 data tests, 18 sources, 476 macros
-22:37:33  
-22:37:33  Concurrency: 4 threads (target='operacional')
-22:37:33  
-22:37:34  1 of 21 START sql view model dbt_staging.stg_cid10 ............................. [RUN]
-22:37:34  2 of 21 START sql view model dbt_staging.stg_ibge_populacao_municipio .......... [RUN]
-22:37:34  3 of 21 START sql view model dbt_staging.stg_municipio ......................... [RUN]
-22:37:34  4 of 21 START sql view model dbt_staging.stg_periodo ........................... [RUN]
-22:37:34  2 of 21 OK created sql view model dbt_staging.stg_ibge_populacao_municipio ..... [CREATE VIEW in 0.32s]
-22:37:34  4 of 21 OK created sql view model dbt_staging.stg_periodo ...................... [CREATE VIEW in 0.33s]
-22:37:34  3 of 21 OK created sql view model dbt_staging.stg_municipio .................... [CREATE VIEW in 0.33s]
-22:37:34  1 of 21 OK created sql view model dbt_staging.stg_cid10 ........................ [CREATE VIEW in 0.34s]
-22:37:34  5 of 21 START sql view model dbt_staging.stg_unidade_federativa ................ [RUN]
-22:37:34  6 of 21 START sql view model dbt_staging.stg_venda_medicamento ................. [RUN]
-22:37:34  5 of 21 OK created sql view model dbt_staging.stg_unidade_federativa ........... [CREATE VIEW in 0.13s]
-22:37:34  6 of 21 OK created sql view model dbt_staging.stg_venda_medicamento ............ [CREATE VIEW in 0.13s]
-22:37:34  7 of 21 START sql view model dbt_intermediate.int_municipio_com_uf ............. [RUN]
-22:37:34  8 of 21 START sql view model dbt_intermediate.int_venda_classificada ........... [RUN]
-22:37:34  7 of 21 OK created sql view model dbt_intermediate.int_municipio_com_uf ........ [CREATE VIEW in 0.13s]
-22:37:34  8 of 21 OK created sql view model dbt_intermediate.int_venda_classificada ...... [CREATE VIEW in 0.13s]
-22:37:34  9 of 21 START sql view model dbt_intermediate.int_venda_mensal_municipio ....... [RUN]
-22:37:34  9 of 21 OK created sql view model dbt_intermediate.int_venda_mensal_municipio .. [CREATE VIEW in 0.10s]
-22:37:34  10 of 21 START sql table model dbt_marts.fct_venda_mensal_municipio ............ [RUN]
-22:38:09  10 of 21 OK created sql table model dbt_marts.fct_venda_mensal_municipio ....... [SELECT 59188 in 35.15s]
-22:38:09  11 of 21 START sql table model dbt_marts.mrt_metricas .......................... [RUN]
-22:38:12  11 of 21 OK created sql table model dbt_marts.mrt_metricas ..................... [SELECT 66573 in 2.21s]
-22:38:12  12 of 21 START test assert_metricas_faixas_validas ............................. [RUN]
-22:38:12  13 of 21 START test assert_metricas_total_igual_fato ........................... [RUN]
-22:38:12  14 of 21 START test not_null_mrt_metricas_ano .................................. [RUN]
-22:38:12  15 of 21 START test not_null_mrt_metricas_dispensacoes_antimicrobiano .......... [RUN]
-22:38:12  14 of 21 PASS not_null_mrt_metricas_ano ........................................ [PASS in 0.16s]
-22:38:12  15 of 21 PASS not_null_mrt_metricas_dispensacoes_antimicrobiano ................ [PASS in 0.17s]
-22:38:12  16 of 21 START test not_null_mrt_metricas_dispensacoes_total ................... [RUN]
-22:38:12  17 of 21 START test not_null_mrt_metricas_id_metrica ........................... [RUN]
-22:38:12  13 of 21 PASS assert_metricas_total_igual_fato ................................. [PASS in 0.21s]
-22:38:12  12 of 21 PASS assert_metricas_faixas_validas ................................... [PASS in 0.22s]
-22:38:12  18 of 21 START test not_null_mrt_metricas_nivel_tempo .......................... [RUN]
-22:38:12  19 of 21 START test not_null_mrt_metricas_nivel_territorial .................... [RUN]
-22:38:12  17 of 21 PASS not_null_mrt_metricas_id_metrica ................................. [PASS in 0.12s]
-22:38:12  20 of 21 START test not_null_mrt_metricas_quantidade_total ..................... [RUN]
-22:38:12  16 of 21 PASS not_null_mrt_metricas_dispensacoes_total ......................... [PASS in 0.15s]
-22:38:12  18 of 21 PASS not_null_mrt_metricas_nivel_tempo ................................ [PASS in 0.13s]
-22:38:12  19 of 21 PASS not_null_mrt_metricas_nivel_territorial .......................... [PASS in 0.11s]
-22:38:12  21 of 21 START test unique_mrt_metricas_id_metrica ............................. [RUN]
-22:38:12  20 of 21 PASS not_null_mrt_metricas_quantidade_total ........................... [PASS in 0.10s]
-22:38:12  21 of 21 PASS unique_mrt_metricas_id_metrica ................................... [PASS in 0.12s]
-22:38:12  
-22:38:12  Finished running 2 table models, 10 data tests, 9 view models in 0 hours 0 minutes and 38.84 seconds (38.84s).
-22:38:12  
-22:38:12  Completed successfully
-22:38:12  
-22:38:12  Done. PASS=21 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=21
+22:04:49  Running with dbt=1.12.8
+22:04:50  Registered adapter: postgres=1.9.1
+22:04:54  Found 31 models, 38 data tests, 30 sources, 3 exposures, 478 macros
+22:04:54  
+22:04:54  Concurrency: 4 threads (target='operacional')
+22:04:54  
+22:04:54  1 of 21 START sql view model dbt_staging.stg_cid10 ............................. [RUN]
+22:04:54  2 of 21 START sql view model dbt_staging.stg_ibge_populacao_municipio .......... [RUN]
+22:04:54  3 of 21 START sql view model dbt_staging.stg_municipio ......................... [RUN]
+22:04:54  4 of 21 START sql view model dbt_staging.stg_periodo ........................... [RUN]
+22:04:54  1 of 21 OK created sql view model dbt_staging.stg_cid10 ........................ [CREATE VIEW in 0.23s]
+22:04:54  2 of 21 OK created sql view model dbt_staging.stg_ibge_populacao_municipio ..... [CREATE VIEW in 0.24s]
+22:04:54  4 of 21 OK created sql view model dbt_staging.stg_periodo ...................... [CREATE VIEW in 0.23s]
+22:04:54  3 of 21 OK created sql view model dbt_staging.stg_municipio .................... [CREATE VIEW in 0.25s]
+22:04:54  5 of 21 START sql view model dbt_staging.stg_unidade_federativa ................ [RUN]
+22:04:54  6 of 21 START sql view model dbt_staging.stg_venda_medicamento ................. [RUN]
+22:04:54  5 of 21 OK created sql view model dbt_staging.stg_unidade_federativa ........... [CREATE VIEW in 0.08s]
+22:04:54  6 of 21 OK created sql view model dbt_staging.stg_venda_medicamento ............ [CREATE VIEW in 0.08s]
+22:04:54  7 of 21 START sql view model dbt_intermediate.int_municipio_com_uf ............. [RUN]
+22:04:54  8 of 21 START sql view model dbt_intermediate.int_venda_classificada ........... [RUN]
+22:04:54  7 of 21 OK created sql view model dbt_intermediate.int_municipio_com_uf ........ [CREATE VIEW in 0.05s]
+22:04:54  8 of 21 OK created sql view model dbt_intermediate.int_venda_classificada ...... [CREATE VIEW in 0.06s]
+22:04:54  9 of 21 START sql view model dbt_intermediate.int_venda_mensal_municipio ....... [RUN]
+22:04:54  9 of 21 OK created sql view model dbt_intermediate.int_venda_mensal_municipio .. [CREATE VIEW in 0.04s]
+22:04:54  10 of 21 START sql table model dbt_marts.fct_venda_mensal_municipio ............ [RUN]
+22:05:48  10 of 21 OK created sql table model dbt_marts.fct_venda_mensal_municipio ....... [SELECT 59188 in 53.23s]
+22:05:48  11 of 21 START sql table model dbt_marts.mrt_metricas .......................... [RUN]
+22:05:50  11 of 21 OK created sql table model dbt_marts.mrt_metricas ..................... [SELECT 66573 in 2.13s]
+22:05:50  12 of 21 START test assert_metricas_faixas_validas ............................. [RUN]
+22:05:50  13 of 21 START test assert_metricas_total_igual_fato ........................... [RUN]
+22:05:50  14 of 21 START test not_null_mrt_metricas_ano .................................. [RUN]
+22:05:50  15 of 21 START test not_null_mrt_metricas_dispensacoes_antimicrobiano .......... [RUN]
+22:05:50  14 of 21 PASS not_null_mrt_metricas_ano ........................................ [PASS in 0.17s]
+22:05:50  16 of 21 START test not_null_mrt_metricas_dispensacoes_total ................... [RUN]
+22:05:50  15 of 21 PASS not_null_mrt_metricas_dispensacoes_antimicrobiano ................ [PASS in 0.20s]
+22:05:50  17 of 21 START test not_null_mrt_metricas_id_metrica ........................... [RUN]
+22:05:50  12 of 21 PASS assert_metricas_faixas_validas ................................... [PASS in 0.22s]
+22:05:50  18 of 21 START test not_null_mrt_metricas_nivel_tempo .......................... [RUN]
+22:05:50  17 of 21 PASS not_null_mrt_metricas_id_metrica ................................. [PASS in 0.09s]
+22:05:50  19 of 21 START test not_null_mrt_metricas_nivel_territorial .................... [RUN]
+22:05:50  16 of 21 PASS not_null_mrt_metricas_dispensacoes_total ......................... [PASS in 0.16s]
+22:05:50  18 of 21 PASS not_null_mrt_metricas_nivel_tempo ................................ [PASS in 0.10s]
+22:05:50  20 of 21 START test not_null_mrt_metricas_quantidade_total ..................... [RUN]
+22:05:50  21 of 21 START test unique_mrt_metricas_id_metrica ............................. [RUN]
+22:05:50  19 of 21 PASS not_null_mrt_metricas_nivel_territorial .......................... [PASS in 0.12s]
+22:05:50  20 of 21 PASS not_null_mrt_metricas_quantidade_total ........................... [PASS in 0.10s]
+22:05:50  21 of 21 PASS unique_mrt_metricas_id_metrica ................................... [PASS in 0.17s]
+22:06:04  13 of 21 PASS assert_metricas_total_igual_fato ................................. [PASS in 13.66s]
+22:06:04  
+22:06:04  Finished running 2 table models, 10 data tests, 9 view models in 0 hours 1 minutes and 9.72 seconds (69.72s).
+22:06:04  
+22:06:04  Completed successfully
+22:06:04  
+22:06:04  Done. PASS=21 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=21
