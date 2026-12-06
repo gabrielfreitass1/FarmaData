@@ -353,6 +353,25 @@
   
   
     <li class="md-tabs__item">
+      <a href="../../ETL_REVERSO/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  ETL Reverso
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
       <a href="../../MODELO_DIMENSIONAL/" class="md-tabs__link">
         
   
@@ -1503,6 +1522,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../ETL_REVERSO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ETL Reverso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../MODELO_DIMENSIONAL/" class="md-nav__link">
         
   
@@ -1847,7 +1893,7 @@
 <h1 id="adr-005-disponibilizacao-camada-semantica-painel-e-etl-reverso">ADR-005 — Disponibilização: camada semântica, painel e ETL reverso</h1>
 <ul>
 <li><strong>Status:</strong> Revisado na E4 (substitui a versão aceita na E3, tag <code>e3</code>)</li>
-<li><strong>Data:</strong> 2026-11-09 (original) · 2026-11-30 (revisão)</li>
+<li><strong>Data:</strong> 2026-11-09 (original) · 2026-11-30 (revisão E4) · 2026-12-01 (medição ETL reverso)</li>
 <li><strong>Decisores:</strong> Ruan Sobreira Carvalho, Gabriel Freitas Balbino, Eduardo de Almeida Morais, João Pedro Ferreira Moraes, João Paulo Lima da Silva, Paola Rebeca Nascimento, Pedro Augusto Sousa Siqueira</li>
 </ul>
 <h2 id="decisao-original-e3">Decisão original (E3)</h2>
@@ -1970,12 +2016,23 @@ sem cache continuasse acima de <strong>7,0 s</strong>.</p>
 </tr>
 <tr>
 <td>ETL reverso push × CSV agendado</td>
-<td>tempo de entrega, comportamento com destino fora</td>
-<td><em>pendente</em></td>
-<td>issue #45</td>
+<td>5 execuções, p50/máx e bytes; base real, período 202006, 252 municípios</td>
+<td>push <strong>0,0542 s / 0,0727 s</strong>; CSV <strong>0,0271 s / 0,0296 s</strong>; arquivo 11.789 bytes</td>
+<td><code>make benchmark-etl-reverso</code>; <code>docs/evidencias/benchmark_etl_reverso.txt</code></td>
 </tr>
 </tbody>
 </table>
+<p>Para a issue #45, o benchmark compara a publicação transacional (seleção + upsert, rollback
+depois de medir) com a opção nula (mesma seleção + CSV gravado localmente). A validação funcional,
+o consumidor e o retry foram executados contra o banco real <code>farmadata</code>, que tinha 68.264.756
+vendas na origem: no mês 202006, 5.040 municípios elegíveis, P95 de 4.199,26 e 252 priorizados.
+O destino recebeu o mesmo conjunto que o mart; a task concluiu após duas tentativas falhas
+simuladas. O dbt build selecionado terminou em PASS=21, ERROR=0.</p>
+<p>O gatilho de desempenho disparou: o CSV local teve metade da latência mediana do push, mas ambos
+terminaram abaixo de 0,08 s para esta lista. Mantemos o push por uma razão operacional diferente
+de velocidade: a tabela confirma a publicação, conserva a fila por período e permite que a equipe
+persista o status de revisão. A opção CSV permanece preferível se o consumidor deixar de precisar
+do estado operacional; o trade-off e a medição ficam explícitos, sem alegar ganho de latência.</p>
 <p>A medição da E3 (58,0 s) e a do PR #48 (572,0 s) usam a mesma consulta da fato em máquinas
 diferentes; a comparação que vale é antes/depois na mesma máquina, de 572 s para 0,95 s.</p>
 <h2 id="decisao">Decisão</h2>
@@ -1989,9 +2046,11 @@ diferentes; a comparação que vale é antes/depois na mesma máquina, de 572 s 
 <li><strong>Painel lê o warehouse; Pages lê arquivo exportado.</strong> O painel continua no PostgreSQL (B da
    E3), agora sobre a camada agregada, o que resolve o gatilho 1 (máx 0,95 s). O Pages lê o export
    de <code>mrt_metricas</code>, gerado pelo mesmo <code>dbt build</code>, então mostra os mesmos números.</li>
-<li><strong>ETL reverso por push na DAG</strong>, frente à opção nula do CSV agendado, pela confirmação de
-   entrega e pelo retry. Os números que sustentam ou derrubam esta escolha vêm da issue #45; se a
-   medição não mostrar ganho sobre o CSV, a decisão volta para a opção nula.</li>
+<li><strong>ETL reverso por push na DAG</strong>, com destino no schema <code>operacional</code>. No benchmark real o CSV
+   local foi mais rápido (p50 0,0271 s contra 0,0542 s); portanto o push não foi escolhido por
+   velocidade. Ele foi mantido para confirmar a entrega, registrar cada publicação e preservar o
+   estado de revisão do consumidor. Se o processo municipal não usar esse estado nem exigir uma
+   confirmação de entrega, o gatilho de revisão volta a recomendar o CSV agendado.</li>
 </ol>
 <h2 id="consequencias">Consequências</h2>
 <p><strong>O que ganhamos:</strong>
@@ -2015,7 +2074,8 @@ diferentes; a comparação que vale é antes/depois na mesma máquina, de 572 s 
 <li>Os consumidores pedirem mais de <strong>3 dimensões novas</strong> além das de hoje, ou <code>mrt_metricas</code>
    passar de <strong>1 milhão de linhas</strong> ou o export do Pages de <strong>10 MB</strong>. Aí uma ferramenta semântica
    que gera o SQL sob demanda passa a compensar.</li>
-<li>O ETL reverso por push não mostrar ganho medido sobre o CSV agendado (issue #45).</li>
+<li>A vigilância deixar de precisar de confirmação de entrega e status persistente; nesse caso,
+   como o CSV foi 2× mais rápido na medição da #45, preferir o CSV agendado.</li>
 <li>O número de usuários concorrentes no painel degradar o SLA de freshness da DAG diária para além
    de 24 horas (mantido da E3).</li>
 </ol>

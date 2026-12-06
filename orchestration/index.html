@@ -351,6 +351,25 @@
   
   
     <li class="md-tabs__item">
+      <a href="../ETL_REVERSO/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  ETL Reverso
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
       <a href="../MODELO_DIMENSIONAL/" class="md-tabs__link">
         
   
@@ -1335,6 +1354,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../ETL_REVERSO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ETL Reverso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../MODELO_DIMENSIONAL/" class="md-nav__link">
         
   
@@ -1763,9 +1809,10 @@
 
 <h1 id="orquestracao-do-pipeline-apache-airflow">Orquestração do pipeline — Apache Airflow</h1>
 <p>DAG: <a href="https://github.com/gabrielfreitass1/FarmaData/blob/main/airflow/dags/farmadata_pipeline.py"><code>airflow/dags/farmadata_pipeline.py</code></a> · Airflow 2.10.5 · LocalExecutor · Docker (<a href="https://github.com/gabrielfreitass1/FarmaData/blob/main/docker-compose.airflow.yml"><code>docker-compose.airflow.yml</code></a>)</p>
-<p>Todas as evidências desta página foram geradas no Docker (container <code>farmadata_airflow</code>), em 08/11/2026.</p>
+<p>As evidências históricas desta página foram geradas no Docker (container <code>farmadata_airflow</code>), em 08/11/2026. A publicação operacional da issue #45 tem evidência própria, executada em 01/12/2026 e descrita em <a href="../ETL_REVERSO/"><code>ETL_REVERSO.md</code></a>.</p>
 <h2 id="1-grafo-de-dependencias-e-agendamento">1. Grafo de dependências e agendamento</h2>
 <div class="highlight"><pre><span></span><code>verificar_fonte_sngpc ──► extrair_sngpc ──► transformar_modelo_dimensional ──► validar_qualidade
+  ──► preparar_populacao_fixtures ──► atualizar_semantica ──► publicar_fiscalizacao
 </code></pre></div>
 <table>
 <thead>
@@ -1795,6 +1842,21 @@
 <td><code>validar_qualidade</code></td>
 <td>Python</td>
 <td>Regras de qualidade do mês. Se qualquer uma falhar, a task falha (ver tabela abaixo).</td>
+</tr>
+<tr>
+<td><code>preparar_populacao_fixtures</code></td>
+<td>Python</td>
+<td>Não faz nada na execução normal; na demo isolada preenche população sintética para exercitar taxa per capita.</td>
+</tr>
+<tr>
+<td><code>atualizar_semantica</code></td>
+<td>Bash</td>
+<td><code>dbt build --select +mrt_metricas</code>, com testes da camada e do total agregado.</td>
+</tr>
+<tr>
+<td><code>publicar_fiscalizacao</code></td>
+<td>Python</td>
+<td>Push transacional do P95 mensal para <code>operacional</code>; retry e idempotência documentados em <a href="../ETL_REVERSO/"><code>ETL_REVERSO.md</code></a>.</td>
 </tr>
 </tbody>
 </table>
@@ -2064,9 +2126,15 @@ make<span class="w"> </span>airflow-backfill<span class="w"> </span><span class=
 </code></pre></div>
 <p>Sem <code>make</code>, os comandos equivalentes são:</p>
 <div class="highlight"><pre><span></span><code>bash<span class="w"> </span>airflow/preparar_banco_demo.sh
-<span class="nv">MSYS_NO_PATHCONV</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">FARMADATA_DB</span><span class="o">=</span>farmadata_orquestracao<span class="w"> </span><span class="nv">FARMADATA_SNGPC_DIR</span><span class="o">=</span>/opt/farmadata/scripts/fixtures/orquestracao<span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>docker-compose.yml<span class="w"> </span>-f<span class="w"> </span>docker-compose.airflow.yml<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--build<span class="w"> </span>db<span class="w"> </span>airflow
+<span class="nv">MSYS_NO_PATHCONV</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">FARMADATA_DB</span><span class="o">=</span>farmadata_orquestracao<span class="w"> </span><span class="nv">FARMADATA_SNGPC_DIR</span><span class="o">=</span>/opt/farmadata/scripts/fixtures/orquestracao<span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>docker-compose.yml<span class="w"> </span>-f<span class="w"> </span>docker-compose.airflow.yml<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--build<span class="w"> </span>--wait<span class="w"> </span>db<span class="w"> </span>airflow
+docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>docker-compose.yml<span class="w"> </span>-f<span class="w"> </span>docker-compose.airflow.yml<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>airflow<span class="w"> </span>airflow<span class="w"> </span>db<span class="w"> </span>migrate
+docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>docker-compose.yml<span class="w"> </span>-f<span class="w"> </span>docker-compose.airflow.yml<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>airflow<span class="w"> </span>airflow<span class="w"> </span>db<span class="w"> </span>check-migrations
 docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>docker-compose.yml<span class="w"> </span>-f<span class="w"> </span>docker-compose.airflow.yml<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>airflow<span class="w"> </span>airflow<span class="w"> </span>dags<span class="w"> </span>backfill<span class="w"> </span>farmadata_pipeline<span class="w"> </span>-s<span class="w"> </span><span class="m">2020</span>-01-01<span class="w"> </span>-e<span class="w"> </span><span class="m">2020</span>-06-01
 </code></pre></div>
+<p>O alvo <code>make airflow-backfill</code> também depende de <code>airflow-db-migrate</code>; assim a migração do
+metadatabase é aplicada e conferida antes de chamar o backfill. O container só fica saudável
+quando <code>airflow db check-migrations</code> passa, e a inicialização usa <code>set -e</code> para não ignorar
+falhas de <code>airflow db migrate</code>.</p>
 <p>No Windows com Git Bash, o <code>MSYS_NO_PATHCONV=1</code> é necessário. Sem ele, o Git Bash reescreve <code>/opt/...</code> como <code>C:/Program Files/Git/opt/...</code>.</p>
 <p>Para usar os dados reais, rode <code>make airflow-up</code>. Ele aponta para o banco <code>farmadata</code> e baixa os CSVs da Anvisa para <code>tmp/</code>.</p>
 <p>Há também um script sem Docker, para Linux/WSL sem root: <a href="https://github.com/gabrielfreitass1/FarmaData/blob/main/airflow/local/airflow_local.sh"><code>airflow/local/airflow_local.sh</code></a>.</p>

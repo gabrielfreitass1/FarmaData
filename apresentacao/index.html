@@ -604,7 +604,44 @@ if status == "ERRO":
         </table>
       </section>
 
-      <!-- SLIDE 14: Encerramento -->
+      <!-- SLIDE 14: Consumidor do ETL reverso -->
+      <section>
+        <span class="badge badge-green">Issue #45 · ETL reverso</span>
+        <h2>Uma métrica que chega a quem age</h2>
+        <div class="card" style="margin-top: 20px;">
+          <strong>Consumidor:</strong> vigilância sanitária municipal<br>
+          <strong>Ação:</strong> priorizar revisão documental e planejar fiscalização quando cabível<br>
+          <strong>Sinal:</strong> taxa mensal de antimicrobianos acima do P95 municipal
+        </div>
+        <p style="margin-top: 20px; color: var(--text-muted);">O percentil orienta a triagem; não é prova de irregularidade.</p>
+      </section>
+
+      <!-- SLIDE 15: Entrega e resiliência -->
+      <section>
+        <span class="badge badge-blue">Airflow · PostgreSQL operacional</span>
+        <h2>Push mensal com retry seguro</h2>
+        <div class="grid-3">
+          <div class="card"><div class="card-title">Origem única</div><p><code>mrt_metricas</code> define taxa e corte P95.</p></div>
+          <div class="card"><div class="card-title">Destino rastreável</div><p>Schema <code>operacional</code> guarda publicações e fila por município.</p></div>
+          <div class="card"><div class="card-title">Falha recuperável</div><p>Transação, chave período/município e retry sem duplicar a fila.</p></div>
+        </div>
+        <p style="margin-top: 18px;">O consumidor mínimo gera o CSV mensal para o processo de revisão.</p>
+      </section>
+
+      <!-- SLIDE 16: Evidências e decisão -->
+      <section>
+        <span class="badge badge-green">Como reproduzir</span>
+        <h2>Comparar antes de escolher</h2>
+        <p><code>make test-etl-reverso</code> confere destino × mart e testa idempotência.</p>
+        <p><code>make test-etl-reverso-airflow</code> injeta falhas e registra a recuperação.</p>
+        <p><code>make benchmark-etl-reverso</code> mede push e CSV agendado no mesmo período.</p>
+        <div class="card" style="margin-top: 20px; text-align: center; border-color: var(--accent-green);">
+          <strong>o que isso permite decidir</strong><br>
+          <span>Se o push justifica sua operação ou se o CSV agendado atende melhor ao consumidor.</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 17: Encerramento -->
       <section data-background-gradient="linear-gradient(to bottom, #161b22, #0d1117)">
         <h1>FarmaData</h1>
         <h3 style="color: #58a6ff;">Obrigado!</h3>
