@@ -8,7 +8,7 @@ from pathlib import Path
 import psycopg
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from etl_reverso import CONSULTA_LIMITE, publicar
+from etl_reverso import CONSULTA_LIMITE, POP_MIN, publicar
 
 
 def main() -> int:
@@ -27,10 +27,10 @@ def main() -> int:
             raise AssertionError(f"mart sem municípios elegíveis para {periodo}")
 
         esperados = conn.execute(
-            """SELECT id_municipio, populacao, dispensacoes_antimicrobiano, antimicrobianos_por_100k_hab
+            f"""SELECT id_municipio, populacao, dispensacoes_antimicrobiano, antimicrobianos_por_100k_hab
                FROM dbt_marts.mrt_metricas
                WHERE nivel_territorial='municipio' AND nivel_tempo='mes' AND id_periodo=%s
-                 AND populacao > 0 AND antimicrobianos_por_100k_hab > %s""",
+                 AND populacao > {POP_MIN} AND antimicrobianos_por_100k_hab > %s""",
             (periodo, p95),
         ).fetchall()
         assert esperados, "a fixture precisa produzir ao menos um município para demonstrar o consumidor"

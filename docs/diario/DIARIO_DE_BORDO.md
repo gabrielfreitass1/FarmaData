@@ -196,7 +196,7 @@ linhas sem duplicar. No grafo de linhagem, só o staging lê as tabelas de orige
 
 ## Semana 14 à 16 — 09/11 a 02/12 (entrega)
 
-## E4 — renda, PIB e escolaridade no lugar da temperatura (issue 2, Eduardo)
+### E4 — renda, PIB e escolaridade no lugar da temperatura (issue 2, Eduardo)
 
 **Hipótese climática: não serve para 2020.** Na avaliação da E3, a professora apontou que a correlação com temperatura não existia. Medimos de novo antes de tirar: na visão nacional, a correlação temperatura × antimicrobianos saiu **positiva** (Spearman 0,51), ou seja, os meses quentes venderam mais, o contrário do que a hipótese previa. Dentro de cada UF ela é fraca (mediana 0,31), e a série de 2020 é distorcida pela queda de abril na pandemia. A temperatura saiu do painel e dos modelos analíticos do dbt (o staging `stg_clima_mensal_uf` ficou, sem uso). A tabela `clima_mensal_uf` e o loader do INMET ficaram, para a carga continuar reproduzível e o histórico da decisão não se perder.
 
@@ -217,25 +217,36 @@ linhas sem duplicar. No grafo de linhagem, só o staging lê as tabelas de orige
 
 **Retrospectiva da frente.** A troca da temperatura pela renda mostrou o valor de medir antes de decidir: a hipótese climática parecia óbvia na E1 e não resistiu aos dados de 2020. Depois disso, a maior parte do trabalho foi tornar o resultado legível. Mapas e gráficos que pareciam claros precisaram de duas ou três rodadas até que alguém de fora conseguisse ler sem explicação. O que eu faria diferente: testar a leitura do painel com alguém de fora da squad mais cedo, e olhar os casos extremos (como Luís Correia) antes de colocá-los em destaque.
 
-## Retrospectiva E4 — releitura dos gatilhos dos ADRs (#41) —
+### Retrospectiva E4 — releitura dos gatilhos dos ADRs (#41)
 
-Releitura dos gatilhos de revisão de cada ADR no fim da E4: o que disparou e o que foi feito.
+Releitura dos gatilhos de revisão de cada ADR no fim da E4: o que disparou e o que foi feito. Os
+ADRs 001, 002 e 004 não tinham seção de gatilho na primeira releitura; a dívida foi paga em 01/12
+(PR #52), com valores de referência medidos na carga de 2020.
 
-| ADR | Gatilho | Disparou? | O que foi feito |
+| ADR | Gatilho | Disparou? | Situação medida / o que foi feito |
 |---|---|---|---|
-| 001 — modelagem do sistema de origem | O ADR não tem seção de gatilho | — | Nada a reler; fica a dívida de declarar um gatilho |
-| 002 — ingestão e formato aberto | O ADR não tem seção de gatilho | — | Idem |
-| 003 — dado atrasado | 1. Atrasados > 10% de um CSV mensal | A conferir na base completa | Medir com `select arquivo, eventos_atrasados from carga_arquivo` sobre os 12 meses de 2020 |
+| 001 — sistema de origem | 1. Anvisa republicar meses com linhas corrigidas | Não | Nenhuma republicação de mês observada no semestre |
+| 001 — sistema de origem | 2. Mais de 2 anos na base, ou agregação por UF no OLTP > 2 s | Não | 1 ano (68,3 M linhas, 11 GB) |
+| 001 — sistema de origem | 3. Rejeição da carga > 1% em um arquivo | Não | Máximo de 0,07% (`carga_arquivo`) |
+| 001 — sistema de origem | 4. Municípios sem `codigo_ibge` > 5% | Não | 48 de 5.088 (0,9%) |
+| 002 — ingestão e formato aberto | 1. Fonte publicar com frequência menor que mensal | Não | A Anvisa segue mensal |
+| 002 — ingestão e formato aberto | 2. CDC continuar sem consumidor | **Perto** | Os eventos ainda terminam no Kafka; registrado como dívida técnica no ADR |
+| 002 — ingestão e formato aberto | 3. Recarga não caber na DAG, ou > 20% de linhas mortas | Não | `n_dead_tup` em 0 após as recargas (medição do ADR-002) |
+| 002 — ingestão e formato aberto | 4. Segundo motor escrevendo na camada analítica | Não | O Delta Lake segue com um só escritor |
+| 003 — dado atrasado | 1. Atrasados > 10% de um CSV mensal | Não | 0 eventos atrasados nos 12 arquivos de 2020 (68,3 M linhas; `carga_arquivo.eventos_atrasados`, medido em 05/12) |
 | 003 — dado atrasado | 2. Anvisa publicar data de venda diária | Não | Os CSVs de 2020 seguem só com mês e ano |
-| 004 — modelo dimensional e SCD | O ADR não tem seção de gatilho | — | A dívida de `sk_*` persistida foi paga na emenda da #28 |
-| 005 — painel | 1. 1ª carga sem cache > 7,0 s | **Sim** (máx 58,0 s na E3) | Camada agregada `sql/16`–`sql/18` (PR #48, máx 0,95 s) e camada semântica `mrt_metricas`; ADR-005 revisado |
-| 005 — painel | 2. Concorrência degradar o freshness > 24 h | Não | Sem uso concorrente medido |
+| 004 — modelo dimensional e SCD | 1. Mudança territorial que não seja renome (1 para N) | Não | Nenhum município com mais de uma versão em `dim_municipio` |
+| 004 — modelo dimensional e SCD | 2. Outra dimensão passar a mudar | Não | Grafias diferentes do mesmo princípio ativo seguem sem normalização |
+| 004 — modelo dimensional e SCD | 3. Reconstrução da fato não caber na janela da DAG | Não | 1 ano (68,3 M linhas, 16 GB) |
+| 004 — modelo dimensional e SCD | 4. Consumidor precisar de índice nas `sk_*` das dimensões em view | Não | A dívida de `sk_*` persistida foi paga para tempo e medicamento (#28) |
+| 005 — disponibilização | 1. 1ª carga sem cache do painel > 7,0 s | **Sim** (máx 58,0 s na E3) | Camada agregada `sql/16`–`sql/18` (PR #48, máx 0,95 s) e camada semântica `mrt_metricas`; ADR-005 revisado |
+| 005 — disponibilização | 2. Mesma métrica com valores diferentes entre consumidores | Não | `make test-consumo-duplo` trava painel e camada semântica na mesma verdade |
+| 005 — disponibilização | 3. Mais de 3 dimensões novas, `mrt_metricas` > 1 M linhas ou export > 10 MB | Não | `mrt_metricas` com cerca de 66,6 mil linhas |
+| 005 — disponibilização | 4. Vigilância deixar de precisar de confirmação e status | Não | O push segue mantido; o CSV foi 2× mais rápido na medição da #45 |
+| 005 — disponibilização | 5. Concorrência degradar o freshness > 24 h | Não | Sem uso concorrente medido |
 
-Em 01/12, a dívida dos ADRs 001, 002 e 004 foi paga depois desta releitura (PR #52): os três ganharam uma seção de
-gatilhos de revisão, com valores de referência medidos na carga de 2020. Nenhum deles disparou:
-a rejeição máxima de um arquivo é 0,07% (gatilho em 1%), há 0,9% de municípios sem `codigo_ibge`
-(gatilho em 5%) e nenhum município tem mais de uma versão em `dim_municipio`. O gatilho 2 do
-ADR-002 (CDC sem consumidor) está perto de disparar: os eventos ainda terminam no Kafka.
+Só um gatilho disparou no semestre (o do painel, no ADR-005), e a decisão foi revista. O único
+perto de disparar é o do CDC sem consumidor (ADR-002).
 
 **Camada semântica (#41, João Paulo).** As métricas da E4 (`dispensacoes_total`,
 `dispensacoes_antimicrobiano`, `quantidade_total`, `dispensacoes_por_100k_hab`,
@@ -250,10 +261,7 @@ cruza todo município com todo mês. Um teste dbt confere que o total da métric
 todos os grãos, e o `make test-dbt` prova que ele falha quando uma linha diverge. Lista e regras de
 uso em `docs/METRICAS.md`; a decisão (mart dbt em vez de MetricFlow) está no ADR-005 revisado.
 
-
-**ETL reverso (#45, Gabriel Freitas).** Defini a vigilância sanitária municipal como consumidora: a lista mensal acima do P95 serve para ordenar revisão documental e possível fiscalização, nunca para afirmar irregularidade por si só. A DAG atualiza `mrt_metricas`, publica a fila no schema `operacional` e o script consumidor entrega CSV. Usei transação e chave por município/período para suportar retry sem duplicar itens nem apagar o status de revisão. O que eu faria diferente: fechar o contrato com o processo consumidor antes de definir o formato de saída e medir cedo o caminho de push frente ao CSV agendado; por isso deixei uma comparação repetível e os valores no ADR-005 devem vir da execução homologada, não de estimativa.
-
-## E4 — LGPD e privilégio mínimo (#47, João Pedro)
+### E4 — LGPD e privilégio mínimo (#47, João Pedro)
 
 **O que foi medido.** Carregamos o SNGPC 2020 completo (68,3 milhões de linhas) e medimos os grupos
 com k < 5. Município, mês, idade e sexo já deixam 86,2% das dispensações de
@@ -295,7 +303,7 @@ vez de confiar no primeiro resultado. O que eu faria diferente: definir os papé
 E4 tudo rodava como superusuário, e cada camada nova (dbt, lakehouse, CDC) criou mais uma cópia do dado
 sensível que só agora foi inventariada.
 
-## E4 — painel unificado, agregados de performance e camada semântica (#43, Ruan)
+### E4 — painel unificado, agregados de performance e camada semântica (#43, Ruan)
 
 **O que foi medido.** Na base completa do SNGPC 2020 (`68.264.756` dispensações), medimos o tempo
 antes e depois das views agregadas (`make benchmark-painel`): a mediana das consultas críticas do
@@ -344,7 +352,7 @@ estrutural do `app.py`, o que gerou retrabalho tanto na integração das abas qu
 para a `mrt_metricas`. O teste `test-consumo-duplo` fecha essa ponta mantendo painel e camada
 semântica travados na mesma verdade.
 
-## E4 — Catálogo, linhagem e dicionário de dados (#46, Paola)
+### E4 — Catálogo, linhagem e dicionário de dados (#46, Paola)
 
 **O que entrou.** Dicionário de dados completo de todas as bases e camadas em `docs/dicionario/` (SNGPC/OLTP, IBGE população 6579 e faixa etária 9514, DATASUS CID-10, indicadores socioeconômicos da issue 2, Star Schema SQL com SCD2, views materializadas `sql/16–18`, estruturas LGPD `sql/19–20`, marts do dbt, `mrt_metricas`, Delta Lake e CDC), descrições completas em todos os `schema.yml` e `sources.yml` do dbt, declaração das três `exposures` (`painel_streamlit`, `painel_github_pages` e `etl_reverso_vigilancia` em `dbt/models/exposures.yml`), linhagem de ponta a ponta com diagrama Mermaid e exemplo trabalhado em `docs/LINHAGEM.md`, geração reproduzível do catálogo estático (`make catalogo` → `docs/catalogo/index.html` com evidência em `docs/evidencias/catalogo_dbt.txt`) e publicação automática via `.github/workflows/pages.yml`.
 
@@ -358,6 +366,62 @@ semântica travados na mesma verdade.
 
 **Retrospectiva da frente.** Documentar a linhagem no fim do projeto funcionou como um teste de integração da arquitetura inteira: seguir uma coluna do painel até a URL pública obrigou a confrontar o que estava escrito nos documentos com o SQL que realmente roda em `queries.py`, nos loaders e nas views de LGPD. A ajuda do resumo deixado pelo Eduardo na issue agilizou muito o encaixe das bases novas do Censo 2022 e a escolha do card "Relação com a renda" como exemplo trabalhado. Parte da escrita, revisão cruzada dos schemas e scripts de validação contou com apoio de IA (`AI-USAGE.md`), sempre conferindo contra o banco real e os logs de evidência versionados. O que eu faria diferente: exigir descrições em `sources.yml` e um script simples de checagem de catálogo no CI já na E3, quando o dbt entrou, para a documentação crescer junto com cada PR em vez de acumular todas as camadas para a última entrega.
 
-**ETL reverso (#45, Gabriel Freitas).** Defini a vigilância sanitária municipal como consumidora: a lista mensal acima do P95 serve para ordenar revisão documental e possível fiscalização, nunca para afirmar irregularidade por si só. A DAG atualiza `mrt_metricas`, publica a fila no schema `operacional` e o script consumidor entrega CSV. Usei transação e chave por município/período para suportar retry sem duplicar itens nem apagar o status de revisão. O que eu faria diferente: fechar o contrato com o processo consumidor antes de definir o formato de saída e medir cedo o caminho de push frente ao CSV agendado; por isso deixei uma comparação repetível e os valores no ADR-005 devem vir da execução homologada, não de estimativa.
+### E4 — ETL reverso para a vigilância sanitária (#45, Gabriel)
 
+**Retrospectiva da frente.** Defini a vigilância sanitária municipal como consumidora: a lista mensal acima do P95 serve para ordenar revisão documental e possível fiscalização, nunca para afirmar irregularidade por si só. A DAG atualiza `mrt_metricas`, publica a fila no schema `operacional` e o script consumidor entrega CSV. Usei transação e chave por município/período para suportar retry sem duplicar itens nem apagar o status de revisão. O que eu faria diferente: fechar o contrato com o processo consumidor antes de definir o formato de saída e medir cedo o caminho de push frente ao CSV agendado; por isso deixei uma comparação repetível e os valores no ADR-005 devem vir da execução homologada, não de estimativa.
 
+### Retrospectiva do ciclo de vida (Squad)
+
+Releitura do caminho inteiro do dado, da fonte pública ao consumidor e de volta, olhando como a
+decisão de cada etapa sustentou as seguintes.
+
+**Fonte (Anvisa/SNGPC).** O domínio trouxe volume real (68,3 milhões de dispensações em 2020) e uma
+entidade territorial que permitiu cruzar com o IBGE. O primeiro desafio apareceu já na Semana 7:
+as colunas reais do CSV não batiam com a documentação da fonte, e o arquivo inteiro exigiu um
+parser preparado para esse tamanho. Resolver isso cedo deixou a carga dos 12 meses estável para
+todas as entregas seguintes.
+
+**Origem OLTP (E1).** O insert-only normalizado se pagou até o fim. A carga por arquivo, com
+rejeição registrada (máximo de 0,07%), virou a base da idempotência da E2, do tratamento de dado
+atrasado e do incremental do dbt na E3: as três etapas reaproveitaram a mesma chave,
+`arquivo_origem`, sem retrabalho.
+
+**Ingestão e armazenamento (E2).** O lote idempotente, com `DELETE` + `COPY` por arquivo, é o
+caminho que alimenta a plataforma: pode ser reexecutado sem duplicar e foi reaproveitado pela DAG
+do Airflow. O CDC por decodificação lógica (Debezium) e o Delta Lake particionado com ZSTD ficaram
+demonstrados como caminhos em formato aberto, e o ADR-002 registra com gatilhos medidos quando cada
+um deve ser revisto. O tratamento de dado atrasado foi validado na base completa: 0 eventos
+atrasados nos 12 arquivos de 2020, abaixo do gatilho de 10% do ADR-003.
+
+**Transformação (E3).** O plano de execução orientou a otimização: as surrogate keys com tipo
+diferente do da fato levavam a consulta crítica a 40,0 s, e persistir as chaves com o mesmo tipo
+levou a 4,9 s (−87,7%). O dbt organizou a transformação em camadas, com o SCD2 da `dim_municipio`
+mantido no PL/pgSQL, como decidido no ADR-004. Os testes que mais valeram foram os que provam que
+falham: o z-score que detecta um salto injetado na série e o teste da métrica que quebra quando uma
+linha diverge.
+
+**Consumo e volta (E4).** A camada semântica garantiu uma definição única para cada métrica: a taxa
+per capita é calculada em cada grão (soma das dispensações sobre a soma da população), e o painel,
+o Pages e o ETL reverso leem o mesmo número. A primeira carga do painel caiu de 58 s para 0,95 s com
+a camada agregada. A hipótese climática da E1 foi testada com os dados de 2020 e substituída pela
+renda, que explica onde se compra mais antimicrobiano (0,72): a plataforma permitiu medir antes de
+decidir. O ETL reverso fechou o ciclo com um consumidor concreto: a vigilância sanitária recebe, por
+mês, os municípios acima do P95, com o mesmo piso de 30 mil habitantes do painel.
+
+**Governança (E4).** O inventário de LGPD cobriu todas as camadas, da fonte ao consumo, e a medição
+de reidentificação orientou o desenho do painel: idade e sexo aparecem só por UF, nunca junto com o
+CID. A linhagem documentada da coluna do painel até a URL pública confrontou a documentação com o
+SQL que realmente roda, e o catálogo publicado valida que nenhum modelo fica sem descrição.
+
+**O que levamos do ciclo.**
+
+1. Decidir com medição. Cada ADR tem gatilhos com valores de referência medidos, e o único que
+   disparou no semestre (o do painel) levou à revisão da decisão.
+2. Testar a hipótese de gestão com o dado real. A troca do clima pela renda veio de uma medição,
+   não de opinião, e ficou registrada em `CORRELACOES.md`.
+3. Uma métrica, uma definição. A camada semântica e o teste de consumo duplo garantem que o mesmo
+   número aparece em todos os consumidores.
+
+**O que a plataforma permite decidir.** Onde a dispensação de antimicrobianos foge do esperado
+para a renda do município, e quais municípios a vigilância sanitária deve revisar primeiro a cada
+mês, com o mesmo número no painel, na camada semântica e na fila que chega a quem age.
