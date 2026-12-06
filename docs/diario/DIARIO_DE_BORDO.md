@@ -369,3 +369,63 @@ semântica travados na mesma verdade.
 ### E4 — ETL reverso para a vigilância sanitária (#45, Gabriel)
 
 **Retrospectiva da frente.** Defini a vigilância sanitária municipal como consumidora: a lista mensal acima do P95 serve para ordenar revisão documental e possível fiscalização, nunca para afirmar irregularidade por si só. A DAG atualiza `mrt_metricas`, publica a fila no schema `operacional` e o script consumidor entrega CSV. Usei transação e chave por município/período para suportar retry sem duplicar itens nem apagar o status de revisão. O que eu faria diferente: fechar o contrato com o processo consumidor antes de definir o formato de saída e medir cedo o caminho de push frente ao CSV agendado; por isso deixei uma comparação repetível e os valores no ADR-005 devem vir da execução homologada, não de estimativa.
+
+### Retrospectiva do ciclo de vida (Squad)
+
+Releitura do caminho inteiro do dado, da fonte pública ao consumidor e de volta, olhando como a
+decisão de cada etapa sustentou as seguintes.
+
+**Fonte (Anvisa/SNGPC).** O domínio trouxe volume real (68,3 milhões de dispensações em 2020) e uma
+entidade territorial que permitiu cruzar com o IBGE. O primeiro desafio apareceu já na Semana 7:
+as colunas reais do CSV não batiam com a documentação da fonte, e o arquivo inteiro exigiu um
+parser preparado para esse tamanho. Resolver isso cedo deixou a carga dos 12 meses estável para
+todas as entregas seguintes.
+
+**Origem OLTP (E1).** O insert-only normalizado se pagou até o fim. A carga por arquivo, com
+rejeição registrada (máximo de 0,07%), virou a base da idempotência da E2, do tratamento de dado
+atrasado e do incremental do dbt na E3: as três etapas reaproveitaram a mesma chave,
+`arquivo_origem`, sem retrabalho.
+
+**Ingestão e armazenamento (E2).** O lote idempotente, com `DELETE` + `COPY` por arquivo, é o
+caminho que alimenta a plataforma: pode ser reexecutado sem duplicar e foi reaproveitado pela DAG
+do Airflow. O CDC por decodificação lógica (Debezium) e o Delta Lake particionado com ZSTD ficaram
+demonstrados como caminhos em formato aberto, e o ADR-002 registra com gatilhos medidos quando cada
+um deve ser revisto. O tratamento de dado atrasado foi validado na base completa: 0 eventos
+atrasados nos 12 arquivos de 2020, abaixo do gatilho de 10% do ADR-003.
+
+**Transformação (E3).** O plano de execução orientou a otimização: as surrogate keys com tipo
+diferente do da fato levavam a consulta crítica a 40,0 s, e persistir as chaves com o mesmo tipo
+levou a 4,9 s (−87,7%). O dbt organizou a transformação em camadas, com o SCD2 da `dim_municipio`
+mantido no PL/pgSQL, como decidido no ADR-004. Os testes que mais valeram foram os que provam que
+falham: o z-score que detecta um salto injetado na série e o teste da métrica que quebra quando uma
+linha diverge.
+
+**Consumo e volta (E4).** A camada semântica garantiu uma definição única para cada métrica: a taxa
+per capita é calculada em cada grão (soma das dispensações sobre a soma da população), e o painel,
+o Pages e o ETL reverso leem o mesmo número. A primeira carga do painel caiu de 58 s para 0,95 s com
+a camada agregada. A hipótese climática da E1 foi testada com os dados de 2020 e substituída pela
+renda, que explica onde se compra mais antimicrobiano (0,72): a plataforma permitiu medir antes de
+decidir. O ETL reverso fechou o ciclo com um consumidor concreto: a vigilância sanitária recebe, por
+mês, os municípios acima do P95, com o mesmo piso de 30 mil habitantes do painel.
+
+**Governança (E4).** O inventário de LGPD cobriu todas as camadas, da fonte ao consumo, e a medição
+de reidentificação orientou o desenho do painel: idade e sexo aparecem só por UF, nunca junto com o
+CID. A linhagem documentada da coluna do painel até a URL pública confrontou a documentação com o
+SQL que realmente roda, e o catálogo publicado valida que nenhum modelo fica sem descrição.
+
+**O que levamos do ciclo.**
+
+1. Decidir com medição. Cada ADR tem gatilhos com valores de referência medidos, e o único que
+   disparou no semestre (o do painel) levou à revisão da decisão.
+2. Testar a hipótese de gestão com o dado real. A troca do clima pela renda veio de uma medição,
+   não de opinião, e ficou registrada em `CORRELACOES.md`.
+3. Uma métrica, uma definição. A camada semântica e o teste de consumo duplo garantem que o mesmo
+   número aparece em todos os consumidores.
+
+**Próximo ciclo.** Ampliar o recorte para anos mais recentes do SNGPC, normalizar as grafias dos
+princípios ativos (gatilho 2 do ADR-004) e estender a fila da vigilância aos municípios menores,
+exigindo que fiquem acima do P95 em vários meses seguidos.
+
+**O que a plataforma permite decidir.** Onde a dispensação de antimicrobianos foge do esperado
+para a renda do município, e quais municípios a vigilância sanitária deve revisar primeiro a cada
+mês, com o mesmo número no painel, na camada semântica e na fila que chega a quem age.
