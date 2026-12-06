@@ -2016,8 +2016,8 @@ sem cache continuasse acima de <strong>7,0 s</strong>.</p>
 </tr>
 <tr>
 <td>ETL reverso push × CSV agendado</td>
-<td>5 execuções, p50/máx e bytes; base real, período 202006, 252 municípios</td>
-<td>push <strong>0,0542 s / 0,0727 s</strong>; CSV <strong>0,0271 s / 0,0296 s</strong>; arquivo 11.789 bytes</td>
+<td>5 execuções, p50/máx e bytes; base real, período 202006, 57 municípios (piso de 30 mil hab.)</td>
+<td>push <strong>0,0448 s / 0,0570 s</strong>; CSV <strong>0,0233 s / 0,0252 s</strong>; arquivo 2.675 bytes</td>
 <td><code>make benchmark-etl-reverso</code>; <code>docs/evidencias/benchmark_etl_reverso.txt</code></td>
 </tr>
 </tbody>
@@ -2025,11 +2025,12 @@ sem cache continuasse acima de <strong>7,0 s</strong>.</p>
 <p>Para a issue #45, o benchmark compara a publicação transacional (seleção + upsert, rollback
 depois de medir) com a opção nula (mesma seleção + CSV gravado localmente). A validação funcional,
 o consumidor e o retry foram executados contra o banco real <code>farmadata</code>, que tinha 68.264.756
-vendas na origem: no mês 202006, 5.040 municípios elegíveis, P95 de 4.199,26 e 252 priorizados.
+vendas na origem: no mês 202006, 1.134 municípios elegíveis (mais de 30 mil habitantes, o mesmo
+piso do painel), P95 de 4.187,05 e 57 priorizados.
 O destino recebeu o mesmo conjunto que o mart; a task concluiu após duas tentativas falhas
 simuladas. O dbt build selecionado terminou em PASS=21, ERROR=0.</p>
 <p>O gatilho de desempenho disparou: o CSV local teve metade da latência mediana do push, mas ambos
-terminaram abaixo de 0,08 s para esta lista. Mantemos o push por uma razão operacional diferente
+terminaram abaixo de 0,06 s para esta lista. Mantemos o push por uma razão operacional diferente
 de velocidade: a tabela confirma a publicação, conserva a fila por período e permite que a equipe
 persista o status de revisão. A opção CSV permanece preferível se o consumidor deixar de precisar
 do estado operacional; o trade-off e a medição ficam explícitos, sem alegar ganho de latência.</p>
@@ -2047,7 +2048,7 @@ diferentes; a comparação que vale é antes/depois na mesma máquina, de 572 s 
    E3), agora sobre a camada agregada, o que resolve o gatilho 1 (máx 0,95 s). O Pages lê o export
    de <code>mrt_metricas</code>, gerado pelo mesmo <code>dbt build</code>, então mostra os mesmos números.</li>
 <li><strong>ETL reverso por push na DAG</strong>, com destino no schema <code>operacional</code>. No benchmark real o CSV
-   local foi mais rápido (p50 0,0271 s contra 0,0542 s); portanto o push não foi escolhido por
+   local foi mais rápido (p50 0,0233 s contra 0,0448 s); portanto o push não foi escolhido por
    velocidade. Ele foi mantido para confirmar a entrega, registrar cada publicação e preservar o
    estado de revisão do consumidor. Se o processo municipal não usar esse estado nem exigir uma
    confirmação de entrega, o gatilho de revisão volta a recomendar o CSV agendado.</li>
