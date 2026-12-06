@@ -1,0 +1,12 @@
+farmadata:
+  target: operacional
+  outputs:
+    operacional:
+      type: postgres
+      host: "{{ env_var('DBT_HOST', 'farmadata_db') }}"
+      port: 5432
+      user: "{{ env_var('DBT_USER', 'postgres') }}"
+      password: "{{ env_var('DBT_PASSWORD', 'postgres') }}"
+      dbname: "{{ env_var('DBT_DATABASE', 'farmadata') }}"
+      schema: dbt
+      threads: 4

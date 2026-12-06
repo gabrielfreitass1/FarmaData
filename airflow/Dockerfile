@@ -13,4 +13,4 @@ COPY --from=node_deps /deps/node_modules /opt/node_modules
 # Fallback de resolução de módulos para o repositório montado em /opt/farmadata
 ENV NODE_PATH=/opt/node_modules
 USER airflow
-RUN pip install --no-cache-dir "psycopg[binary]==3.2.3"
+RUN pip install --no-cache-dir "psycopg[binary]==3.2.3" "dbt-postgres==1.9.1"
