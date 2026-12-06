@@ -1,0 +1,10 @@
+{
+  "origem": "dbt_marts.mrt_metricas",
+  "ano": 2020,
+  "linhas": 10032,
+  "exportado_em": "2026-12-06T06:19:15Z",
+  "arquivos": {
+    "parquet": "mrt_metricas.parquet",
+    "json": "mrt_metricas.json"
+  }
+}

@@ -74,6 +74,32 @@
       return MESES[n - 1] || String(idPeriodo);
     }
 
+    function areaAssinada(anel) {
+      let soma = 0;
+      for (let i = 0; i < anel.length; i++) {
+        const [x1, y1] = anel[i];
+        const [x2, y2] = anel[(i + 1) % anel.length];
+        soma += x1 * y2 - x2 * y1;
+      }
+      return soma / 2;
+    }
+
+    // O IBGE entrega o anel no padrão GeoJSON. O Plotly pinta o lado de fora
+    // desse anel, e o mapa vira um retângulo. O mesmo ajuste está em analytics.py.
+    function corrigirMalha(malha) {
+      for (const feat of malha.features) {
+        const geom = feat.geometry;
+        const poligonos = geom.type === "MultiPolygon" ? geom.coordinates : [geom.coordinates];
+        for (const poligono of poligonos) {
+          poligono.forEach((anel, i) => {
+            const horario = areaAssinada(anel) < 0;
+            if (horario !== (i === 0)) anel.reverse();
+          });
+        }
+      }
+      return malha;
+    }
+
     function desenhar(linhas, malha) {
       const metrica = document.getElementById("metrica").value;
       const anualUf = linhas.filter(d => d.nivel_territorial === "uf" && d.nivel_tempo === "ano");
@@ -91,6 +117,7 @@
         text: anualUf.map(d => d.sigla_uf),
         featureidkey: "id",
         colorscale: "Blues",
+        marker: { line: { color: "#ffffff", width: 1 } },
         colorbar: { title: ROTULO[metrica], thickness: 12 },
         hovertemplate: "%{text}<br>%{z}<extra></extra>"
       }];
@@ -142,6 +169,7 @@
       buscar(["mrt_metricas.json", "../../data/painel/mrt_metricas.json"]),
       buscar(["br_uf.geojson", "../../data/geo/br_uf.geojson"])
     ]).then(([linhas, malha]) => {
+      corrigirMalha(malha);
       const selecionar = () => desenhar(linhas, malha);
       document.getElementById("metrica").addEventListener("change", selecionar);
       selecionar();

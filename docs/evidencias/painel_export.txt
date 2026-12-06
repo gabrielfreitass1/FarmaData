@@ -1,20 +1,24 @@
-=== Export da camada semântica — 2026-12-02T06:00:55-0300 ===
+=== Export da camada semântica — 2026-12-06T03:17:00-0300 ===
 
-farmadata_preview, fixture scripts/fixtures/dado_atrasado, mês 01.
-farmadata.venda_medicamento: 0 linhas. Medida da fixture, não do ano de 2020.
+farmadata, janeiro de 2020.
+venda_medicamento: 6.143.427 linhas (EDA_Industrializados_202001.csv).
+ibge_populacao_municipio: 4.853 municípios em 2020.
 
-dbt build --select +mrt_metricas
-  mrt_metricas criada.
-  assert_metricas_total_igual_fato: ERROR=1 (fct_venda_medicamento incremental não estava materializada nesse banco).
+dbt build --select +mrt_metricas fct_venda_medicamento
+  fct_venda_mensal_municipio: SELECT 4898
+  mrt_metricas: SELECT 10032
+  fct_venda_medicamento: INSERT 6143427
+  assert_metricas_total_igual_fato: PASS
+  Done. PASS=22 WARN=0 ERROR=0 SKIP=0
 
 Exportação:
-  dbt_marts.mrt_metricas: 8 linhas do ano 2020
-  mrt_metricas.parquet: 9543 bytes
-  mrt_metricas.json: 2981 bytes
+  dbt_marts.mrt_metricas: 10032 linhas do ano 2020
+  mrt_metricas.parquet: 324294 bytes
+  mrt_metricas.json: 3943557 bytes
 
 Medição, 5 repetições (make medir-painel-estatico):
-  warehouse: 8 linhas | p50 0.8 ms | máx 8.2 ms
-  mrt_metricas.json: 8 linhas | 2981 bytes | p50 1.7 ms | máx 3.5 ms
-  mrt_metricas.parquet: 8 linhas | 9543 bytes | p50 1.4 ms | máx 22.4 ms
+  warehouse: 10032 linhas | p50 39.6 ms | máx 112.8 ms
+  mrt_metricas.json: 10032 linhas | 3943557 bytes | p50 39.4 ms | máx 54.9 ms
+  mrt_metricas.parquet: 10032 linhas | 324294 bytes | p50 29.4 ms | máx 153.8 ms
 
-=== RESULTADO: JSON e Parquet com as mesmas 8 linhas da consulta ✓ ===
+=== RESULTADO: JSON e Parquet com as mesmas 10032 linhas da consulta ✓ ===
