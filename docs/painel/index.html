@@ -24,7 +24,7 @@
 <body>
   <header>
     <h1>Dispensação por território</h1>
-    <p>Gráficos de <code>data/painel/mrt_metricas.json</code>, com os números já agregados de <code>mrt_metricas</code>.</p>
+    <p>Dispensações por estado e por região, em janeiro de 2020. A taxa leva em conta a população.</p>
     <p style="margin-top:.75rem">
       <label for="metrica">Métrica</label>
       <select id="metrica">
@@ -42,6 +42,18 @@
       <section class="card"><h2>Volume por UF</h2><div id="volume"></div></section>
       <section class="card"><h2>Taxa por UF</h2><div id="taxa"></div></section>
       <section class="card largo"><h2>Série mensal por região</h2><div id="serie"></div></section>
+      <section class="card largo">
+        <h2>Quanto cada fator explica</h2>
+        <p>O quanto a renda, a idade e a escolaridade acompanham a venda de antibióticos e de psicotrópicos, em 2020.</p>
+        <p style="margin-top:.75rem">
+          <label for="recorte">Recorte</label>
+          <select id="recorte">
+            <option value="municipios">Municípios (n = 1.118)</option>
+            <option value="estados">Estados (n = 27)</option>
+          </select>
+        </p>
+        <div id="explica"></div>
+      </section>
     </div>
   </main>
   <script>
@@ -165,6 +177,18 @@
       }
       throw new Error("ausente");
     }
+    function desenharExplica(grupos) {
+      const grupo = grupos.find(g => g.id === document.getElementById("recorte").value) || grupos[0];
+      Plotly.react("explica", [
+        { type: "bar", name: "Antimicrobianos", x: grupo.modelos, y: grupo.antimicrobianos, marker: { color: "#257de0" }, hovertemplate: "%{x}<br>%{y:.2f}<extra>Antimicrobianos</extra>" },
+        { type: "bar", name: "Psicotrópicos (Portaria 344)", x: grupo.modelos, y: grupo.psicotropicos, marker: { color: "#f47230" }, hovertemplate: "%{x}<br>%{y:.2f}<extra>Psicotrópicos</extra>" }
+      ], {
+        ...layoutBase, barmode: "group", height: 380,
+        yaxis: { title: "Quanto explica (0 a 1)", range: [0, 1.05] },
+        legend: { orientation: "h" }
+      }, { responsive: true });
+    }
+
     Promise.all([
       buscar(["mrt_metricas.json", "../../data/painel/mrt_metricas.json"]),
       buscar(["br_uf.geojson", "../../data/geo/br_uf.geojson"])
@@ -175,6 +199,14 @@
       selecionar();
     }).catch(() => {
       aviso("Não achei o export. Na raiz do repositório, rode: make painel-estatico e abra http://localhost:8088/docs/painel/ . O JSON só existe depois de make exportar-metricas.");
+    });
+
+    buscar(["quanto_explica.json", "../../data/painel/quanto_explica.json"]).then(explica => {
+      const trocar = () => desenharExplica(explica.grupos);
+      document.getElementById("recorte").addEventListener("change", trocar);
+      trocar();
+    }).catch(() => {
+      document.getElementById("explica").textContent = "Não achei data/painel/quanto_explica.json.";
     });
   </script>
 </body>

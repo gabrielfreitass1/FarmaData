@@ -40,6 +40,9 @@ jobs:
           if [ -f data/painel/mrt_metricas.json ]; then
             cp data/painel/mrt_metricas.json docs/painel/mrt_metricas.json
           fi
+          if [ -f data/painel/quanto_explica.json ]; then
+            cp data/painel/quanto_explica.json docs/painel/quanto_explica.json
+          fi
 
       # docs/painel/index.html entra no site pelo mkdocs build.
       - name: Compilar site MkDocs + Catálogo dbt
@@ -69,6 +72,9 @@ jobs:
           cp data/geo/br_uf.geojson docs/painel/br_uf.geojson
           if [ -f data/painel/mrt_metricas.json ]; then
             cp data/painel/mrt_metricas.json docs/painel/mrt_metricas.json
+          fi
+          if [ -f data/painel/quanto_explica.json ]; then
+            cp data/painel/quanto_explica.json docs/painel/quanto_explica.json
           fi
 
       - name: Publicar na branch gh-pages
