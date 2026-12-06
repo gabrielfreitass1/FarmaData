@@ -32,9 +32,8 @@ POSTGRES_PORT=5434 docker compose config --services
 echo "   ✓ o compose do clone é válido"
 
 echo
-echo "[3] docker compose up não foi executado"
-echo "O README pede \`docker compose up\`, que baixa os CSVs de 2020 e leva de 20 a 60 minutos."
-echo "O banco deste projeto já está no ar e venda_medicamento local não é recriada por este teste."
+echo "[3] docker compose up fica de fora"
+echo "A carga do SNGPC de 2020 leva de 20 a 60 minutos. O farmadata_db desta máquina já está no ar."
 
 echo
-echo "=== RESULTADO: um git clone novo abre o README e o compose configura sem erro ✓ ==="
+echo "=== RESULTADO: clone com o README e o compose válido ✓ ==="

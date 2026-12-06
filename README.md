@@ -176,13 +176,15 @@ make catalogo
 
 ### Painel público (estático)
 
+Export de `dbt_marts.mrt_metricas` e a página em [`docs/painel/index.html`](docs/painel/index.html), com mapa por UF, volume, taxa e série mensal por região:
+
 ```bash
-make exportar-metricas       # data/painel/mrt_metricas.json e .parquet, a partir de mrt_metricas
-make painel-estatico         # http://localhost:8088/docs/painel/
+make exportar-metricas
+make painel-estatico          # http://localhost:8088/docs/painel/
 make medir-painel-estatico
 ```
 
-O mapa, o volume, a taxa por UF e a série mensal leem esse JSON. No GitHub Pages o workflow copia o JSON e a malha para junto da página antes do `mkdocs build`. Renda, idade, princípio ativo e CID-10 continuam no painel Streamlit.
+No GitHub Pages o workflow copia o JSON e a malha de UF para junto da página antes do `mkdocs build`. Renda, idade, princípio ativo e CID-10 ficam no painel Streamlit.
 
 ### Camada analítica (Delta Lake + Parquet)
 

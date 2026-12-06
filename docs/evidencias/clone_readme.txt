@@ -20,8 +20,7 @@ carga
 dashboard
    ✓ o compose do clone é válido
 
-[3] docker compose up não foi executado
-O README pede `docker compose up`, que baixa os CSVs de 2020 e leva de 20 a 60 minutos.
-O banco deste projeto já está no ar e venda_medicamento local não é recriada por este teste.
+[3] docker compose up fica de fora
+A carga do SNGPC de 2020 leva de 20 a 60 minutos. O farmadata_db desta máquina já está no ar.
 
-=== RESULTADO: um git clone novo abre o README e o compose configura sem erro ✓ ===
+=== RESULTADO: clone com o README e o compose válido ✓ ===

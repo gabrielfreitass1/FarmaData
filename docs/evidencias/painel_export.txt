@@ -1,10 +1,11 @@
 === Export da camada semântica — 2026-12-02T06:00:55-0300 ===
 
-Banco temporário farmadata_preview, fixture scripts/fixtures/dado_atrasado, mês 01.
-venda_medicamento do banco farmadata permaneceu com 0 linhas; por isso a medida não é a do ano de 2020.
+farmadata_preview, fixture scripts/fixtures/dado_atrasado, mês 01.
+farmadata.venda_medicamento: 0 linhas. Medida da fixture, não do ano de 2020.
 
 dbt build --select +mrt_metricas
-  mrt_metricas criada. O teste assert_metricas_total_igual_fato falhou porque a fato incremental não estava materializada nesse banco (ERROR=1).
+  mrt_metricas criada.
+  assert_metricas_total_igual_fato: ERROR=1 (fct_venda_medicamento incremental não estava materializada nesse banco).
 
 Exportação:
   dbt_marts.mrt_metricas: 8 linhas do ano 2020
@@ -16,4 +17,4 @@ Medição, 5 repetições (make medir-painel-estatico):
   mrt_metricas.json: 8 linhas | 2981 bytes | p50 1.7 ms | máx 3.5 ms
   mrt_metricas.parquet: 8 linhas | 9543 bytes | p50 1.4 ms | máx 22.4 ms
 
-=== RESULTADO: JSON e Parquet têm as mesmas 8 linhas da consulta; a leitura do arquivo ficou na mesma ordem de grandeza do warehouse nessa fixture ✓ ===
+=== RESULTADO: JSON e Parquet com as mesmas 8 linhas da consulta ✓ ===
