@@ -84,6 +84,7 @@
 ## 🧭 Navegação da Documentação
 
 ### Releases
+* [Release E4 — Painel público estático (Tag e4)](entregas/E4.md)
 * [Release Notes E3 — Modelo dimensional, orquestração e painel analítico (Tag e3)](entregas/E3.md)
 * [Release Notes E2 — Ingestão em Lote e Captura de Mudanças (Tag e2)](entregas/E2.md)
 * [Release Notes E1 — Sistema de Origem OLTP (Tag e1)](entregas/E1.md)
