@@ -131,11 +131,16 @@
       }), { ...layoutBase, height: 360, yaxis: { title: ROTULO[metrica] }, legend: { orientation: "h" } }, { responsive: true });
     }
 
-    // No servidor local a página fica em /docs/painel/; no Pages, em /painel/.
-    const prefixo = window.location.pathname.includes("/docs/painel") ? "../../" : "../";
+    async function buscar(caminhos) {
+      for (const caminho of caminhos) {
+        const resposta = await fetch(caminho);
+        if (resposta.ok) return resposta.json();
+      }
+      throw new Error("ausente");
+    }
     Promise.all([
-      fetch(prefixo + "data/painel/mrt_metricas.json").then(r => { if (!r.ok) throw new Error("json"); return r.json(); }),
-      fetch(prefixo + "data/geo/br_uf.geojson").then(r => { if (!r.ok) throw new Error("mapa"); return r.json(); })
+      buscar(["mrt_metricas.json", "../../data/painel/mrt_metricas.json"]),
+      buscar(["br_uf.geojson", "../../data/geo/br_uf.geojson"])
     ]).then(([linhas, malha]) => {
       const selecionar = () => desenhar(linhas, malha);
       document.getElementById("metrica").addEventListener("change", selecionar);

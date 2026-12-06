@@ -34,8 +34,14 @@ jobs:
           grep -q "painel_github_pages" docs/catalogo/index.html
           grep -q "etl_reverso_vigilancia" docs/catalogo/index.html
 
-      # Ponto de extensão para a Issue #44: páginas estáticas colocadas em docs/ (ex.: docs/painel/)
-      # são empacotadas automaticamente pelo mkdocs build abaixo.
+      - name: Incluir export e malha no painel estático
+        run: |
+          cp data/geo/br_uf.geojson docs/painel/br_uf.geojson
+          if [ -f data/painel/mrt_metricas.json ]; then
+            cp data/painel/mrt_metricas.json docs/painel/mrt_metricas.json
+          fi
+
+      # docs/painel/index.html entra no site pelo mkdocs build.
       - name: Compilar site MkDocs + Catálogo dbt
         run: mkdocs build
 
@@ -57,6 +63,13 @@ jobs:
 
       - name: Instalar MkDocs Material
         run: pip install --quiet "mkdocs-material>=9.5,<10"
+
+      - name: Incluir export e malha no painel estático
+        run: |
+          cp data/geo/br_uf.geojson docs/painel/br_uf.geojson
+          if [ -f data/painel/mrt_metricas.json ]; then
+            cp data/painel/mrt_metricas.json docs/painel/mrt_metricas.json
+          fi
 
       - name: Publicar na branch gh-pages
         run: |
