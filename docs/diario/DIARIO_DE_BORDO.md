@@ -217,25 +217,36 @@ linhas sem duplicar. No grafo de linhagem, só o staging lê as tabelas de orige
 
 **Retrospectiva da frente.** A troca da temperatura pela renda mostrou o valor de medir antes de decidir: a hipótese climática parecia óbvia na E1 e não resistiu aos dados de 2020. Depois disso, a maior parte do trabalho foi tornar o resultado legível. Mapas e gráficos que pareciam claros precisaram de duas ou três rodadas até que alguém de fora conseguisse ler sem explicação. O que eu faria diferente: testar a leitura do painel com alguém de fora da squad mais cedo, e olhar os casos extremos (como Luís Correia) antes de colocá-los em destaque.
 
-### Retrospectiva E4 — releitura dos gatilhos dos ADRs (#41) —
+### Retrospectiva E4 — releitura dos gatilhos dos ADRs (#41)
 
-Releitura dos gatilhos de revisão de cada ADR no fim da E4: o que disparou e o que foi feito.
+Releitura dos gatilhos de revisão de cada ADR no fim da E4: o que disparou e o que foi feito. Os
+ADRs 001, 002 e 004 não tinham seção de gatilho na primeira releitura; a dívida foi paga em 01/12
+(PR #52), com valores de referência medidos na carga de 2020.
 
-| ADR | Gatilho | Disparou? | O que foi feito |
+| ADR | Gatilho | Disparou? | Situação medida / o que foi feito |
 |---|---|---|---|
-| 001 — modelagem do sistema de origem | O ADR não tem seção de gatilho | — | Nada a reler; fica a dívida de declarar um gatilho |
-| 002 — ingestão e formato aberto | O ADR não tem seção de gatilho | — | Idem |
-| 003 — dado atrasado | 1. Atrasados > 10% de um CSV mensal | A conferir na base completa | Medir com `select arquivo, eventos_atrasados from carga_arquivo` sobre os 12 meses de 2020 |
+| 001 — sistema de origem | 1. Anvisa republicar meses com linhas corrigidas | Não | Nenhuma republicação de mês observada no semestre |
+| 001 — sistema de origem | 2. Mais de 2 anos na base, ou agregação por UF no OLTP > 2 s | Não | 1 ano (68,3 M linhas, 11 GB) |
+| 001 — sistema de origem | 3. Rejeição da carga > 1% em um arquivo | Não | Máximo de 0,07% (`carga_arquivo`) |
+| 001 — sistema de origem | 4. Municípios sem `codigo_ibge` > 5% | Não | 48 de 5.088 (0,9%) |
+| 002 — ingestão e formato aberto | 1. Fonte publicar com frequência menor que mensal | Não | A Anvisa segue mensal |
+| 002 — ingestão e formato aberto | 2. CDC continuar sem consumidor | **Perto** | Os eventos ainda terminam no Kafka; registrado como dívida técnica no ADR |
+| 002 — ingestão e formato aberto | 3. Recarga não caber na DAG, ou > 20% de linhas mortas | Não | `n_dead_tup` em 0 após as recargas (medição do ADR-002) |
+| 002 — ingestão e formato aberto | 4. Segundo motor escrevendo na camada analítica | Não | O Delta Lake segue com um só escritor |
+| 003 — dado atrasado | 1. Atrasados > 10% de um CSV mensal | Não | 0 eventos atrasados nos 12 arquivos de 2020 (68,3 M linhas; `carga_arquivo.eventos_atrasados`, medido em 05/12) |
 | 003 — dado atrasado | 2. Anvisa publicar data de venda diária | Não | Os CSVs de 2020 seguem só com mês e ano |
-| 004 — modelo dimensional e SCD | O ADR não tem seção de gatilho | — | A dívida de `sk_*` persistida foi paga na emenda da #28 |
-| 005 — painel | 1. 1ª carga sem cache > 7,0 s | **Sim** (máx 58,0 s na E3) | Camada agregada `sql/16`–`sql/18` (PR #48, máx 0,95 s) e camada semântica `mrt_metricas`; ADR-005 revisado |
-| 005 — painel | 2. Concorrência degradar o freshness > 24 h | Não | Sem uso concorrente medido |
+| 004 — modelo dimensional e SCD | 1. Mudança territorial que não seja renome (1 para N) | Não | Nenhum município com mais de uma versão em `dim_municipio` |
+| 004 — modelo dimensional e SCD | 2. Outra dimensão passar a mudar | Não | Grafias diferentes do mesmo princípio ativo seguem sem normalização |
+| 004 — modelo dimensional e SCD | 3. Reconstrução da fato não caber na janela da DAG | Não | 1 ano (68,3 M linhas, 16 GB) |
+| 004 — modelo dimensional e SCD | 4. Consumidor precisar de índice nas `sk_*` das dimensões em view | Não | A dívida de `sk_*` persistida foi paga para tempo e medicamento (#28) |
+| 005 — disponibilização | 1. 1ª carga sem cache do painel > 7,0 s | **Sim** (máx 58,0 s na E3) | Camada agregada `sql/16`–`sql/18` (PR #48, máx 0,95 s) e camada semântica `mrt_metricas`; ADR-005 revisado |
+| 005 — disponibilização | 2. Mesma métrica com valores diferentes entre consumidores | Não | `make test-consumo-duplo` trava painel e camada semântica na mesma verdade |
+| 005 — disponibilização | 3. Mais de 3 dimensões novas, `mrt_metricas` > 1 M linhas ou export > 10 MB | Não | `mrt_metricas` com cerca de 66,6 mil linhas |
+| 005 — disponibilização | 4. Vigilância deixar de precisar de confirmação e status | Não | O push segue mantido; o CSV foi 2× mais rápido na medição da #45 |
+| 005 — disponibilização | 5. Concorrência degradar o freshness > 24 h | Não | Sem uso concorrente medido |
 
-Em 01/12, a dívida dos ADRs 001, 002 e 004 foi paga depois desta releitura (PR #52): os três ganharam uma seção de
-gatilhos de revisão, com valores de referência medidos na carga de 2020. Nenhum deles disparou:
-a rejeição máxima de um arquivo é 0,07% (gatilho em 1%), há 0,9% de municípios sem `codigo_ibge`
-(gatilho em 5%) e nenhum município tem mais de uma versão em `dim_municipio`. O gatilho 2 do
-ADR-002 (CDC sem consumidor) está perto de disparar: os eventos ainda terminam no Kafka.
+Só um gatilho disparou no semestre (o do painel, no ADR-005), e a decisão foi revista. O único
+perto de disparar é o do CDC sem consumidor (ADR-002).
 
 **Camada semântica (#41, João Paulo).** As métricas da E4 (`dispensacoes_total`,
 `dispensacoes_antimicrobiano`, `quantidade_total`, `dispensacoes_por_100k_hab`,
