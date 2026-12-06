@@ -1,12 +1,12 @@
--- Em todo grão, a soma da métrica no ano tem de bater com a fato de dispensação.
--- Falha devolve o grão e o ano em que a camada semântica diverge da fato.
-with fato as (
+-- Em todo grão territorial, os totais anuais têm de bater com o agregado mensal
+-- de município (parent do mart), sem materializar uma segunda fato de 68M linhas.
+with fato_mensal as (
     select
-        extract(year from data_venda)::int              as ano,
-        count(*)                                        as dispensacoes_total,
-        count(*) filter (where eh_antimicrobiano)       as dispensacoes_antimicrobiano,
-        coalesce(sum(quantidade_vendida), 0)            as quantidade_total
-    from {{ ref('fct_venda_medicamento') }}
+        ano,
+        sum(total_dispensacoes)                         as dispensacoes_total,
+        sum(dispensacoes_antimicrobiano)                as dispensacoes_antimicrobiano,
+        coalesce(sum(quantidade_total), 0)              as quantidade_total
+    from {{ ref('fct_venda_mensal_municipio') }}
     group by 1
 ),
 
@@ -24,7 +24,7 @@ metrica as (
 
 select m.*, f.dispensacoes_total as fato_dispensacoes_total
 from metrica m
-full join fato f on f.ano = m.ano
+full join fato_mensal f on f.ano = m.ano
 where m.ano is null
    or f.ano is null
    or m.dispensacoes_total          <> f.dispensacoes_total

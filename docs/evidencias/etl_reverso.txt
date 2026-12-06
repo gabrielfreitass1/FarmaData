@@ -1,0 +1,15 @@
+=== Teste ETL reverso — 2026-12-01T20:02:27-03:00 ===
+Banco: farmadata | período: 202006
+Período: 202006
+Municípios elegíveis no mart: 5040
+P95 (antimicrobianos/100 mil hab.): 4199.26
+Municípios acima do P95 e iguais no destino: 252
+Retry/idempotência: sem duplicação; status do operador preservado
+Resultado: PASSOU (alterações do teste revertidas)
+Consumidor: 252 municípios na fila de revisão para 202006.
+Amostra gerada pelo consumidor:
+periodo,municipio,uf,regiao,populacao,dispensacoes_antimicrobianas,taxa_por_100k_hab,limite_p95,status
+202006,ESTAÇÃO,RS,Sul,5940,909,15303.03,4199.26,PENDENTE
+202006,RUBIÁCEA,SP,Sudeste,3162,454,14358.00,4199.26,PENDENTE
+202006,SABINO,SP,Sudeste,5614,776,13822.59,4199.26,PENDENTE
+=== RESULTADO: equivalência semântica, idempotência e consumidor aprovados ✓ ===
