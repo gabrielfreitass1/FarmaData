@@ -3,16 +3,22 @@ from __future__ import annotations
 
 from pathlib import Path
 
+# Mesmo corte do painel (POP_MIN_PER_CAPITA em src/dashboard/queries.py) e do
+# docs/CORRELACOES.md: abaixo de 30 mil habitantes, poucas vendas viram taxas extremas
+# e a fila ficaria dominada por ruído de cidades pequenas. Copiado, e não importado,
+# porque queries.py depende do streamlit, que não existe no container do Airflow.
+POP_MIN = 30_000
 
-CONSULTA_LIMITE = """
+
+CONSULTA_LIMITE = f"""
 SELECT count(*)::integer,
        percentile_cont(0.95) WITHIN GROUP (ORDER BY antimicrobianos_por_100k_hab)::numeric(12, 2)
 FROM dbt_marts.mrt_metricas
 WHERE nivel_territorial = 'municipio' AND nivel_tempo = 'mes'
-  AND id_periodo = %s AND populacao > 0 AND antimicrobianos_por_100k_hab IS NOT NULL
+  AND id_periodo = %s AND populacao > {POP_MIN} AND antimicrobianos_por_100k_hab IS NOT NULL
 """
 
-CONSULTA = """
+CONSULTA = f"""
 WITH municipios AS (
     SELECT id_municipio, sigla_uf, regiao, populacao,
            dispensacoes_antimicrobiano, antimicrobianos_por_100k_hab
@@ -20,7 +26,7 @@ WITH municipios AS (
     WHERE nivel_territorial = 'municipio'
       AND nivel_tempo = 'mes'
       AND id_periodo = %s
-      AND populacao > 0
+      AND populacao > {POP_MIN}
       AND antimicrobianos_por_100k_hab IS NOT NULL
 )
 SELECT m.id_municipio, d.nome_municipio, m.sigla_uf, m.regiao, m.populacao,
@@ -31,7 +37,7 @@ WHERE m.antimicrobianos_por_100k_hab > %s
 ORDER BY m.antimicrobianos_por_100k_hab DESC, m.id_municipio
 """
 
-INSERIR_FILA = """
+INSERIR_FILA = f"""
 INSERT INTO operacional.municipio_fiscalizacao
     (id_periodo, id_municipio, nome_municipio, sigla_uf, regiao, populacao,
      dispensacoes_antimicrobiano, antimicrobianos_por_100k_hab, limite_p95)
@@ -40,7 +46,7 @@ SELECT %s, m.id_municipio, d.nome_municipio, m.sigla_uf, m.regiao, m.populacao,
 FROM dbt_marts.mrt_metricas m
 JOIN public.municipio d USING (id_municipio)
 WHERE m.nivel_territorial = 'municipio' AND m.nivel_tempo = 'mes'
-  AND m.id_periodo = %s AND m.populacao > 0
+  AND m.id_periodo = %s AND m.populacao > {POP_MIN}
   AND m.antimicrobianos_por_100k_hab > %s
 ON CONFLICT (id_periodo, id_municipio) DO UPDATE SET
     nome_municipio = EXCLUDED.nome_municipio,
@@ -66,11 +72,11 @@ def publicar(conn, periodo: int, sql_migracao: str | Path | None = None) -> dict
         avaliados, p95 = conn.execute(CONSULTA_LIMITE, (periodo,)).fetchone()
         if not avaliados:
             # Um conjunto elegível vazio costuma indicar período ou dbt incorreto.
-            raise ValueError(f"Nenhum município com população válida no período {periodo}")
+            raise ValueError(f"Nenhum município com mais de {POP_MIN} habitantes no período {periodo}")
         priorizados = conn.execute(
-            """SELECT count(*) FROM dbt_marts.mrt_metricas
+            f"""SELECT count(*) FROM dbt_marts.mrt_metricas
                WHERE nivel_territorial='municipio' AND nivel_tempo='mes'
-                 AND id_periodo=%s AND populacao>0 AND antimicrobianos_por_100k_hab>%s""",
+                 AND id_periodo=%s AND populacao>{POP_MIN} AND antimicrobianos_por_100k_hab>%s""",
             (periodo, p95),
         ).fetchone()[0]
         conn.execute(
@@ -86,12 +92,12 @@ def publicar(conn, periodo: int, sql_migracao: str | Path | None = None) -> dict
         )
         conn.execute(INSERIR_FILA, (periodo, p95, periodo, p95))
         conn.execute(
-            """UPDATE operacional.municipio_fiscalizacao f SET ativo=false, atualizado_em=now()
+            f"""UPDATE operacional.municipio_fiscalizacao f SET ativo=false, atualizado_em=now()
                WHERE f.id_periodo=%s AND f.ativo AND NOT EXISTS (
                    SELECT 1 FROM dbt_marts.mrt_metricas m
                    WHERE m.nivel_territorial='municipio' AND m.nivel_tempo='mes'
                      AND m.id_periodo=f.id_periodo AND m.id_municipio=f.id_municipio
-                     AND m.populacao>0 AND m.antimicrobianos_por_100k_hab>%s
+                     AND m.populacao>{POP_MIN} AND m.antimicrobianos_por_100k_hab>%s
                )""",
             (periodo, p95),
         )

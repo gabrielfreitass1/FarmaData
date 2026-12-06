@@ -1,12 +1,12 @@
-[2026-12-01T22:43:42.088+0000] {dagbag.py:588} INFO - Filling up the DagBag from /opt/***/dags/farmadata_pipeline.py
-[2026-12-01T22:43:42.267+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: farmadata_pipeline.publicar_fiscalizacao __***_temporary_run_2026-12-01T22:43:42.230211+00:00__ [None]>
-[2026-12-01T22:43:42.276+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: farmadata_pipeline.publicar_fiscalizacao __***_temporary_run_2026-12-01T22:43:42.230211+00:00__ [None]>
-[2026-12-01T22:43:42.277+0000] {taskinstance.py:2867} INFO - Starting attempt 0 of 4
-[2026-12-01T22:43:42.278+0000] {taskinstance.py:2948} WARNING - cannot record queued_duration for task publicar_fiscalizacao because previous state change time has not been saved
-[2026-12-01T22:43:42.281+0000] {taskinstance.py:2890} INFO - Executing <Task(PythonOperator): publicar_fiscalizacao> on 2020-07-01 00:00:00+00:00
-[2026-12-01T22:43:42.731+0000] {taskinstance.py:3134} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='farmadata' AIRFLOW_CTX_DAG_ID='farmadata_pipeline' AIRFLOW_CTX_TASK_ID='publicar_fiscalizacao' AIRFLOW_CTX_EXECUTION_DATE='2020-07-01T00:00:00+00:00' AIRFLOW_CTX_DAG_RUN_ID='__***_temporary_run_2026-12-01T22:43:42.230211+00:00__'
-[2026-12-01T22:43:42.735+0000] {taskinstance.py:732} INFO - ::endgroup::
-[2026-12-01T22:43:42.965+0000] {farmadata_pipeline.py:258} INFO - Publicação operacional concluída: {"periodo": 202006, "p95": "4199.26", "municipios_avaliados": 5040, "municipios_priorizados": 252}
-[2026-12-01T22:43:42.965+0000] {python.py:240} INFO - Done. Returned value was: {'periodo': 202006, 'p95': Decimal('4199.26'), 'municipios_avaliados': 5040, 'municipios_priorizados': 252}
-[2026-12-01T22:43:42.977+0000] {taskinstance.py:341} INFO - ::group::Post task execution logs
-[2026-12-01T22:43:42.978+0000] {taskinstance.py:353} INFO - Marking task as SUCCESS. dag_id=farmadata_pipeline, task_id=publicar_fiscalizacao, run_id=__***_temporary_run_2026-12-01T22:43:42.230211+00:00__, execution_date=20200701T000000, start_date=, end_date=20261201T224342
+[2026-12-05T22:01:50.345+0000] {dagbag.py:588} INFO - Filling up the DagBag from /opt/***/dags
+[2026-12-05T22:01:58.977+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: farmadata_pipeline.publicar_fiscalizacao __***_temporary_run_2026-12-05T22:01:58.943278+00:00__ [None]>
+[2026-12-05T22:01:58.986+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: farmadata_pipeline.publicar_fiscalizacao __***_temporary_run_2026-12-05T22:01:58.943278+00:00__ [None]>
+[2026-12-05T22:01:58.987+0000] {taskinstance.py:2867} INFO - Starting attempt 0 of 4
+[2026-12-05T22:01:58.987+0000] {taskinstance.py:2948} WARNING - cannot record queued_duration for task publicar_fiscalizacao because previous state change time has not been saved
+[2026-12-05T22:01:58.991+0000] {taskinstance.py:2890} INFO - Executing <Task(PythonOperator): publicar_fiscalizacao> on 2020-07-01 00:00:00+00:00
+[2026-12-05T22:01:59.575+0000] {taskinstance.py:3134} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='farmadata' AIRFLOW_CTX_DAG_ID='farmadata_pipeline' AIRFLOW_CTX_TASK_ID='publicar_fiscalizacao' AIRFLOW_CTX_EXECUTION_DATE='2020-07-01T00:00:00+00:00' AIRFLOW_CTX_DAG_RUN_ID='__***_temporary_run_2026-12-05T22:01:58.943278+00:00__'
+[2026-12-05T22:01:59.581+0000] {taskinstance.py:732} INFO - ::endgroup::
+[2026-12-05T22:02:00.191+0000] {etl_reverso_operator.py:33} INFO - Publicação operacional concluída: {"periodo": 202006, "p95": "4187.05", "municipios_avaliados": 1134, "municipios_priorizados": 57}
+[2026-12-05T22:02:00.192+0000] {python.py:240} INFO - Done. Returned value was: {'periodo': 202006, 'p95': Decimal('4187.05'), 'municipios_avaliados': 1134, 'municipios_priorizados': 57}
+[2026-12-05T22:02:00.208+0000] {taskinstance.py:341} INFO - ::group::Post task execution logs
+[2026-12-05T22:02:00.209+0000] {taskinstance.py:353} INFO - Marking task as SUCCESS. dag_id=farmadata_pipeline, task_id=publicar_fiscalizacao, run_id=__***_temporary_run_2026-12-05T22:01:58.943278+00:00__, execution_date=20200701T000000, start_date=, end_date=20261205T220200

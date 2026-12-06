@@ -1,4 +1,4 @@
-Banco: farmadata | período: 202006 | municípios por caminho: 252 | CSV: 11789 bytes
-Push (seleção + upsert; rollback após medir): p50=0.0542s max=0.0727s n=5
-CSV agendado (seleção + gravação local): p50=0.0271s max=0.0296s n=5
+Banco: farmadata | período: 202006 | municípios por caminho: 57 | CSV: 2675 bytes
+Push (seleção + upsert; rollback após medir): p50=0.0448s max=0.0570s n=5
+CSV agendado (seleção + gravação local): p50=0.0233s max=0.0252s n=5
 Ambos consultam o mesmo mrt_metricas e o mesmo corte P95; cinco execuções.
