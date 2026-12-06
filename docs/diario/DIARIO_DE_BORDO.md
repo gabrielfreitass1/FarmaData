@@ -422,10 +422,6 @@ SQL que realmente roda, e o catálogo publicado valida que nenhum modelo fica se
 3. Uma métrica, uma definição. A camada semântica e o teste de consumo duplo garantem que o mesmo
    número aparece em todos os consumidores.
 
-**Próximo ciclo.** Ampliar o recorte para anos mais recentes do SNGPC, normalizar as grafias dos
-princípios ativos (gatilho 2 do ADR-004) e estender a fila da vigilância aos municípios menores,
-exigindo que fiquem acima do P95 em vários meses seguidos.
-
 **O que a plataforma permite decidir.** Onde a dispensação de antimicrobianos foge do esperado
 para a renda do município, e quais municípios a vigilância sanitária deve revisar primeiro a cada
 mês, com o mesmo número no painel, na camada semântica e na fila que chega a quem age.
