@@ -33,6 +33,31 @@ markdown_extensions:
 nav:
   - Início: index.md
   - Painel Público: painel/index.html
+  - Camada Semântica: METRICAS.md
+  - ETL Reverso: ETL_REVERSO.md
+  - Plataforma:
+    - Arquitetura: ARQUITETURA.md
+    - Modelo Dimensional: MODELO_DIMENSIONAL.md
+    - Orquestração: orchestration/README.md
+    - Qualidade dos Dados: QUALIDADE_DADOS.md
+    - Captura de Mudanças (CDC): CDC.md
+    - Camada Analítica: CAMADA_ANALITICA.md
+    - Otimização de Performance: performance/RELATORIO_PERFORMANCE.md
+  - Dados e Governança:
+    - Bases de Dados: BASES_PUBLICAS.md
+    - Correlação Socioeconômica: CORRELACOES.md
+    - LGPD e Controle de Acesso: LGPD.md
+    - Linhagem Ponta a Ponta e Exemplo Trabalhado: LINHAGEM.md
+    - Catálogo Interativo (dbt docs): catalogo/index.html
+    - Consultas: QUERIES.md
+    - Dicionário de Dados:
+      - Visão Geral do Dicionário: dicionario/README.md
+      - "SNGPC e OLTP": dicionario/SNGPC_E_OLTP.md
+      - "IBGE População e Demografia": dicionario/IBGE_POPULACAO_E_DEMOGRAFIA.md
+      - "DATASUS CID-10": dicionario/DATASUS_CID10.md
+      - "IBGE socioeconômico": dicionario/IBGE_SOCIOECONOMICO.md
+      - "Dimensional, Agregados, LGPD, Lakehouse e CDC": dicionario/DIMENSIONAL_AGREGADOS_E_LGPD.md
+      - "Modelos dbt e Camada Semântica": dicionario/DBT_E_MARTS.md
   - ADR:
     - adr/ADR-001.md
     - adr/ADR-002.md
@@ -44,27 +69,5 @@ nav:
     - entregas/E2.md
     - entregas/E3.md
     - entregas/E4.md
-  - Diario de Bordo: diario/DIARIO_DE_BORDO.md
-  - Bases de Dados: BASES_PUBLICAS.md
-  - Correlação Socioeconômica: CORRELACOES.md
-  - Catálogo, Linhagem e Dicionário:
-    - Visão Geral do Dicionário: dicionario/README.md
-    - "Dicionário: SNGPC e OLTP": dicionario/SNGPC_E_OLTP.md
-    - "Dicionário: IBGE População e Demografia": dicionario/IBGE_POPULACAO_E_DEMOGRAFIA.md
-    - "Dicionário: DATASUS CID-10": dicionario/DATASUS_CID10.md
-    - "Dicionário: IBGE socioeconômico": dicionario/IBGE_SOCIOECONOMICO.md
-    - "Dicionário: Dimensional, Agregados, LGPD, Lakehouse e CDC": dicionario/DIMENSIONAL_AGREGADOS_E_LGPD.md
-    - "Dicionário: Modelos dbt e Camada Semântica": dicionario/DBT_E_MARTS.md
-    - Linhagem Ponta a Ponta e Exemplo Trabalhado: LINHAGEM.md
-    - Catálogo Interativo (dbt docs): catalogo/index.html
-    - Consultas: QUERIES.md
-  - Camada Analítica: CAMADA_ANALITICA.md
-  - Métricas: METRICAS.md
-  - ETL Reverso: ETL_REVERSO.md
-  - Modelo Dimensional: MODELO_DIMENSIONAL.md
-  - Qualidade dos Dados: QUALIDADE_DADOS.md
-  - LGPD e Controle de Acesso: LGPD.md
-  - Otimização de Performance: performance/RELATORIO_PERFORMANCE.md
-  - Orquestração: orchestration/README.md
-  - Arquitetura: ARQUITETURA.md
-  
+    - Diário de Bordo: diario/DIARIO_DE_BORDO.md
+
