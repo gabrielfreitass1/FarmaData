@@ -7,6 +7,8 @@
 
 > Na E4 a hipótese de sazonalidade climática (INMET) foi retirada: a correlação com temperatura não se sustentou. Medição e substituição em [`docs/CORRELACOES.md`](docs/CORRELACOES.md).
 
+**[📊 Abrir o painel público (2020)](painel/)**: mapa por estado, série mensal por região e o que explica cada remédio, sem precisar instalar nada.
+
 <center>
 <table style="width: 100%;">
     <tr>
