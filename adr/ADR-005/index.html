@@ -1062,6 +1062,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../entregas/E4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes 4 — Banco de Dados 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2010,9 +2038,9 @@ sem cache continuasse acima de <strong>7,0 s</strong>.</p>
 </tr>
 <tr>
 <td>Pages (arquivo exportado) × warehouse</td>
-<td>latência e tamanho</td>
-<td><em>pendente</em></td>
-<td>issue #44</td>
+<td>latência p50 e tamanho, 5 repetições</td>
+<td>warehouse 39,6 ms (máx 112,8 ms); JSON 3.943.557 bytes e 39,4 ms; Parquet 324.294 bytes e 29,4 ms (10.032 linhas, iguais à consulta)</td>
+<td><code>make medir-painel-estatico</code>, janeiro de 2020, 6.143.427 vendas em <code>farmadata</code></td>
 </tr>
 <tr>
 <td>ETL reverso push × CSV agendado</td>
