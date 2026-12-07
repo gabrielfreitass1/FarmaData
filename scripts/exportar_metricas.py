@@ -33,24 +33,32 @@ def url_banco() -> str:
     return url
 
 
+# A página usa só estes dois. Município e os outros grãos ficam no warehouse.
+GRAOS_PAGES = (
+    "(nivel_territorial = 'uf' and nivel_tempo = 'ano') "
+    "or (nivel_territorial = 'regiao' and nivel_tempo = 'mes')"
+)
+
+
+def sql_export(origem: str):
+    return text(
+        f"""
+        select id_metrica, nivel_territorial, nivel_tempo, ano, id_periodo,
+               regiao, sigla_uf, id_municipio, populacao,
+               dispensacoes_total, dispensacoes_antimicrobiano, quantidade_total,
+               dispensacoes_por_100k_hab, antimicrobianos_por_100k_hab, pct_antimicrobianos
+        from {origem}
+        where ano = :ano
+          and ({GRAOS_PAGES})
+        order by id_metrica
+        """
+    )
+
+
 def main() -> None:
     origem = f"{schema()}.mrt_metricas"
     engine = create_engine(url_banco())
-    df = pd.read_sql(
-        text(
-            f"""
-            select id_metrica, nivel_territorial, nivel_tempo, ano, id_periodo,
-                   regiao, sigla_uf, id_municipio, populacao,
-                   dispensacoes_total, dispensacoes_antimicrobiano, quantidade_total,
-                   dispensacoes_por_100k_hab, antimicrobianos_por_100k_hab, pct_antimicrobianos
-            from {origem}
-            where ano = :ano
-            order by id_metrica
-            """
-        ),
-        engine,
-        params={"ano": ANO},
-    )
+    df = pd.read_sql(sql_export(origem), engine, params={"ano": ANO})
     if df.empty:
         raise SystemExit(f"{origem} não tem linhas para o ano {ANO}. Rode o dbt antes de exportar.")
 
@@ -74,6 +82,7 @@ def main() -> None:
     manifesto = {
         "origem": origem,
         "ano": ANO,
+        "graos": ["uf/ano", "regiao/mes"],
         "linhas": int(len(df)),
         "exportado_em": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "arquivos": {

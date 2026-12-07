@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Clona o repositório num diretório novo e confere o que o README manda rodar
-# (gera docs/evidencias/clone_readme.txt).
-# O `docker compose up` sobe o banco e o dashboard do clone na porta 5435.
-# O serviço carga fica de fora: ele baixa o SNGPC do ano inteiro.
+# Clona o repositório num diretório novo e confere o compose (gera
+# docs/evidencias/clone_readme.txt). Sobe só o banco e o dashboard, na porta 5435.
+# Não sobe a carga, não roda o dbt e não abre o painel com números.
+# Isso se confere à mão, depois que a branch está na main: clonar a main,
+# seguir o README com um mês (SNGPC_MESES) e registrar o painel na evidência.
 set -euo pipefail
 cd "$(dirname "$0")"
 export COMPOSE_IGNORE_ORPHANS=1
@@ -70,4 +71,6 @@ echo "   ✓ o clone subiu o PostgreSQL e o schema inicial"
 echo "   containers do clone removidos ao final do teste"
 
 echo
-echo "=== RESULTADO: clone com o README, compose válido e docker compose up do banco ✓ ==="
+echo "=== RESULTADO: clone com compose válido e banco vazio no ar ✓ ==="
+echo "Fora deste script, depois do merge na main: clonar a main, carregar um mês"
+echo "(SNGPC_MESES), rodar o dbt e conferir o painel com números. Registrar na evidência."

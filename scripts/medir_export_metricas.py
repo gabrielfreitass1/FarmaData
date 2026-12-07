@@ -19,7 +19,7 @@ import pandas as pd
 from sqlalchemy import create_engine, text
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from exportar_metricas import ANO, SAIDA, schema, url_banco
+from exportar_metricas import ANO, SAIDA, schema, sql_export, url_banco
 
 REPETICOES = int(os.environ.get("BENCHMARK_REPETICOES", "5"))
 
@@ -42,17 +42,10 @@ def main() -> None:
     origem = f"{schema()}.mrt_metricas"
     json_path = SAIDA / "mrt_metricas.json"
     parquet_path = SAIDA / "mrt_metricas.parquet"
-    consulta = text(
-        """
-        select * from """
-        + origem
-        + """
-        where ano = :ano
-        """
-    )
+    consulta = sql_export(origem)
 
     print(f"Medição do painel estático — {REPETICOES} repetições — ano {ANO}")
-    print(f"Warehouse: {origem}")
+    print(f"Warehouse: {origem} (só UF/ano e região/mês, o que o Pages lê)")
 
     try:
         engine = create_engine(url_banco())

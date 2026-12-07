@@ -35,14 +35,7 @@ jobs:
           grep -q "etl_reverso_vigilancia" docs/catalogo/index.html
 
       - name: Incluir export e malha no painel estático
-        run: |
-          cp data/geo/br_uf.geojson docs/painel/br_uf.geojson
-          if [ -f data/painel/mrt_metricas.json ]; then
-            cp data/painel/mrt_metricas.json docs/painel/mrt_metricas.json
-          fi
-          if [ -f data/painel/quanto_explica.json ]; then
-            cp data/painel/quanto_explica.json docs/painel/quanto_explica.json
-          fi
+        run: bash scripts/copiar_painel_pages.sh
 
       # docs/painel/index.html entra no site pelo mkdocs build.
       - name: Compilar site MkDocs + Catálogo dbt
@@ -68,14 +61,7 @@ jobs:
         run: pip install --quiet "mkdocs-material>=9.5,<10"
 
       - name: Incluir export e malha no painel estático
-        run: |
-          cp data/geo/br_uf.geojson docs/painel/br_uf.geojson
-          if [ -f data/painel/mrt_metricas.json ]; then
-            cp data/painel/mrt_metricas.json docs/painel/mrt_metricas.json
-          fi
-          if [ -f data/painel/quanto_explica.json ]; then
-            cp data/painel/quanto_explica.json docs/painel/quanto_explica.json
-          fi
+        run: bash scripts/copiar_painel_pages.sh
 
       - name: Publicar na branch gh-pages
         run: |

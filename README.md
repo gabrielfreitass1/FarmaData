@@ -176,7 +176,7 @@ make catalogo
 
 ### Painel público (estático)
 
-Export de `dbt_marts.mrt_metricas` e a página em [`docs/painel/index.html`](docs/painel/index.html), com mapa por UF, volume, taxa e série mensal por região:
+Export de `dbt_marts.mrt_metricas` (só UF/ano e região/mês) e a página em [`docs/painel/index.html`](docs/painel/index.html), com mapa por UF, volume, taxa e série mensal por região:
 
 ```bash
 make exportar-metricas
