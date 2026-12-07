@@ -1,0 +1,28 @@
+=== Clone da main com um mês — 2026-12-07T03:05:00-0300 ===
+Diretório: /tmp/farmadata-clone
+HEAD 4fb8f43 (main, igual a origin/main, merge do PR #61)
+Porta do banco: 5435 (farmadata_clone_db). O farmadata da 5434 e o shio da 5432 não entraram.
+SNGPC_MESES=202001. O compose não subiu o ano inteiro.
+
+[1] Carga
+  carga_arquivo: EDA_Industrializados_202001.csv, 6.143.427 linhas
+  Total no banco: 6.143.427 vendas em 1 arquivo
+  IBGE (população, faixa, PIB, renda, escolaridade) e INMET de 2020 gravados no mesmo comando do README
+
+[2] dbt
+  dbt build --select +mrt_metricas
+  Done. PASS=21 WARN=0 ERROR=0 SKIP=0 TOTAL=21
+  assert_metricas_total_igual_fato PASS
+  Brasil/ano em mrt_metricas: 6.143.427 dispensações
+
+[3] Modelo dimensional e agregados
+  fato_venda_medicamento: 6.143.427 linhas
+  views do painel atualizadas (sql/16, sql/17 e sql/18)
+
+[4] Painel
+  http://localhost:8501 respondeu 200
+  Aba territorial aberta com número: Dispensações (2020) = 6.143.427
+  Dispensações / 100 mil hab = 3.010,61
+  A fonte exibida é dbt_marts.mrt_metricas
+
+RESULTADO: clone da main, um mês, dbt e painel com números ✓
