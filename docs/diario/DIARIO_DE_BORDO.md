@@ -370,6 +370,21 @@ semântica travados na mesma verdade.
 
 **Retrospectiva da frente.** Defini a vigilância sanitária municipal como consumidora: a lista mensal acima do P95 serve para ordenar revisão documental e possível fiscalização, nunca para afirmar irregularidade por si só. A DAG atualiza `mrt_metricas`, publica a fila no schema `operacional` e o script consumidor entrega CSV. Usei transação e chave por município/período para suportar retry sem duplicar itens nem apagar o status de revisão. O que eu faria diferente: fechar o contrato com o processo consumidor antes de definir o formato de saída e medir cedo o caminho de push frente ao CSV agendado; por isso deixei uma comparação repetível e os valores no ADR-005 devem vir da execução homologada, não de estimativa.
 
+### E4 — painel público estático no GitHub Pages (#44, Pedro Augusto)
+
+**O que foi medido.** O export do Pages é o ano de 2020, nos grãos que a página desenha (UF/ano e região/mês). São 87 linhas. A soma das UFs é 68.264.756 dispensações, a mesma da fato. O JSON fica em 34.439 bytes e o Parquet em 14.315, abaixo dos 10 MB do gatilho do ADR-005. A série mensal tem os 12 meses.
+
+**O que entrou.** `scripts/exportar_metricas.py` (`make exportar-metricas`) grava JSON e Parquet em `data/painel/`. `docs/painel/index.html` desenha o mapa por UF, o volume, a taxa e a série mensal por região, e o gráfico "Quanto cada fator explica" com os números já medidos da aba 3 (0,72 / 0,40 / 0,67 por município e 0,68 / 0,52 / 0,79 por estado). O workflow do Pages copia a malha e o export para junto da página em `scripts/copiar_painel_pages.sh`. O clone da `main` com um mês (`SNGPC_MESES=202001`) está em `docs/evidencias/clone_main_um_mes.txt`: o `dbt build` passou com PASS=21 e o painel em http://localhost:8501 abriu com o total da carga. A tag `e4` aponta para esse commit.
+
+**O que surpreendeu.**
+- O mapa por UF virou um retângulo azul. A página inverte o anel na leitura, a mesma correção de `analytics.py`.
+- A página só usa UF no ano e região no mês. Exportar `mrt_metricas` inteira inchava o arquivo sem mudar o gráfico. Com esses dois grãos o ano cabe em 34 KB e a soma das UFs continua 68.264.756.
+- Subir o clone só com o banco e o dashboard deixa o painel vazio. O que quebra num clone novo é a carga, o dbt e a fato dimensional: sem `fato_venda_medicamento`, o painel para no freshness mesmo com `mrt_metricas` pronta.
+
+**Decisões.** O Pages lê arquivo, ao invés do warehouse. A página não recalcula taxa: a taxa da UF já vem como soma das dispensações sobre a soma da população. Ficam de fora do export idade, sexo, CID e qualquer linha de paciente. O mapa de acima ou abaixo do esperado pela renda continua no Streamlit; a série por estado desse desvio não estava gravada na evidência, e inventar a cor de cada UF seria pior do que deixar o gráfico de fora.
+
+**Retrospectiva da frente.** O painel público publica o ano de 2020, o mesmo total da fato, 68.264.756 dispensações. O que eu faria diferente: combinar desde o início quais grãos o Pages desenha e não exportar a tabela inteira. Parte da página, do script e desta escrita contou com apoio de IA (`AI-USAGE.md`), conferido contra o total da fato e contra o painel aberto no clone.
+
 ### Retrospectiva do ciclo de vida (Squad)
 
 Releitura do caminho inteiro do dado, da fonte pública ao consumidor e de volta, olhando como a
