@@ -5,7 +5,7 @@
 
 **Pergunta de gestão:** Quais princípios ativos, classes terapêuticas e municípios concentram o maior volume de dispensações no Brasil, e de que forma indicadores demográficos per capita (IBGE População e Faixa Etária), condições clínicas diagnósticas (DATASUS CID-10) e fatores socioeconômicos (IBGE PIB dos Municípios e renda e escolaridade do Censo 2022) explicam as diferenças de consumo entre municípios e entre estados?
 
-> Na E4 a hipótese de sazonalidade climática (INMET) foi retirada: a correlação com temperatura não se sustentou. Medição e substituição em [`docs/CORRELACOES.md`](docs/CORRELACOES.md).
+> Na E4 a hipótese de sazonalidade climática (INMET) foi retirada: a correlação com temperatura não se sustentou. Medição e substituição em [`docs/CORRELACOES.md`](CORRELACOES.md).
 
 **[📊 Abrir o painel público (2020)](painel/)**: mapa por estado, série mensal por região e o que explica cada remédio, sem precisar instalar nada.
 
@@ -57,7 +57,7 @@
                 <sub><b>João Paulo Lima da Silva</b></sub>
             </a>
             <br />
-            <sub><b>Membro da Squad</b></sub>
+            <sub><b>190030755</b></sub>
         </td>
         <td align="center" style="width: 25%;">
             <a href="https://github.com/paolaalim">
@@ -99,11 +99,13 @@
 * [ADR-005: Disponibilização — camada semântica, painel e ETL reverso (revisado na E4)](adr/ADR-005.md)
 
 ### Execução e Arquitetura
-* [Diário de Bordo (Semanas 7 a 13)](diario/DIARIO_DE_BORDO.md)
+* [Diário de Bordo (Semanas 7 a 16)](diario/DIARIO_DE_BORDO.md)
 * [Arquitetura da Plataforma](ARQUITETURA.md)
 * [Captura de Mudanças no OLTP — CDC](CDC.md)
 * [Camada Analítica Lakehouse e Benchmark](CAMADA_ANALITICA.md)
-* [Métricas — camada semântica](METRICAS.md)
+* [Camada semântica — métricas](METRICAS.md)
+* [ETL reverso — fila mensal da vigilância sanitária](ETL_REVERSO.md)
+* [Painel público (GitHub Pages)](painel/)
 * [Modelo Dimensional e SCD2](MODELO_DIMENSIONAL.md)
 * [Suíte de Qualidade dos Dados](QUALIDADE_DADOS.md)
 * [Otimização de Performance e Planos de Execução (EXPLAIN)](performance/RELATORIO_PERFORMANCE.md)
@@ -180,6 +182,32 @@ Filtros da barra lateral, aplicados às abas: **região**, **UF**, **comparar UF
 
 Decisão e benchmark em [`docs/adr/ADR-005.md`](adr/ADR-005.md).
 
+### Camada semântica (`dbt_marts.mrt_metricas`)
+
+Cada métrica é calculada uma vez, no modelo dbt `mrt_metricas`, e os três consumidores só leem dali: o painel Streamlit, o painel público do GitHub Pages e o ETL reverso. Assim o mesmo número aparece em todo lugar.
+
+| Métrica | Fórmula | Unidade |
+|---|---|---|
+| `dispensacoes_total` | contagem de vendas | dispensações |
+| `dispensacoes_antimicrobiano` | contagem de vendas de antimicrobianos | dispensações |
+| `quantidade_total` | soma das quantidades vendidas | embalagens |
+| `populacao` | população IBGE do grão | habitantes |
+| `dispensacoes_por_100k_hab` | total × 100.000 / população | por 100 mil hab. |
+| `antimicrobianos_por_100k_hab` | antimicrobianos × 100.000 / população | por 100 mil hab. |
+| `pct_antimicrobianos` | antimicrobianos × 100 / total | % |
+
+- **Grãos:** município, UF, região e Brasil, por mês e por ano.
+- **Regra:** as taxas são recalculadas em cada grão como soma/soma. O consumidor filtra o grão (`nivel_territorial`, `nivel_tempo`) e nunca reagrega uma taxa, porque a média das taxas dos municípios não é a taxa da UF.
+- **Testes:** `assert_metricas_total_igual_fato` confere, em todo grão, que a soma bate com a tabela de origem; `assert_metricas_faixas_validas` confere faixas e preenchimento. `make test-dbt` prova que o primeiro falha quando uma linha diverge, e `make test-consumo-duplo` confere que painel, `mrt_metricas` e `sql/18` dão o mesmo número.
+
+Na DAG mensal, a task `atualizar_semantica` reconstrói o mart. Para construir à mão, com o Airflow no ar (`make airflow-up`):
+
+```bash
+docker exec -w /opt/farmadata/dbt farmadata_airflow dbt build --select +mrt_metricas --profiles-dir /opt/farmadata/airflow/dbt_profiles
+```
+
+Sem o mart, o painel usa os agregados do `sql/18` como contingência. Lista completa, granularidade e exemplos de consulta em [`docs/METRICAS.md`](METRICAS.md); decisão (mart dbt em vez de MetricFlow) no [`docs/adr/ADR-005.md`](adr/ADR-005.md).
+
 ### Indicadores socioeconômicos (PIB, renda e escolaridade)
 
 O `docker compose up` já carrega o PIB dos Municípios e a renda e a escolaridade do Censo 2022. Num banco carregado antes da E4:
@@ -235,6 +263,29 @@ Para regenerar o catálogo estático e validar 100% das descrições em banco te
 make catalogo
 ```
 
+### Painel público (estático)
+
+Export de `dbt_marts.mrt_metricas` (só UF/ano e região/mês) e a página em [`painel/`](painel/), com mapa por UF, volume, taxa e série mensal por região:
+
+```bash
+make exportar-metricas
+make painel-estatico          # http://localhost:8088/docs/painel/
+make medir-painel-estatico
+```
+
+No GitHub Pages o workflow copia o JSON e a malha de UF para junto da página antes do `mkdocs build`. Renda, idade, princípio ativo e CID-10 ficam no painel Streamlit.
+
+### ETL reverso (fila da vigilância sanitária)
+
+Todo mês, a task `publicar_fiscalizacao` da DAG lê `dbt_marts.mrt_metricas` e grava no schema `operacional` (`sql/21_etl_reverso.sql`) os municípios com mais de 30 mil habitantes acima do P95 de antimicrobianos por 100 mil habitantes. A publicação é transacional e idempotente e preserva o status de revisão. Detalhes em [`docs/ETL_REVERSO.md`](ETL_REVERSO.md).
+
+```bash
+make test-etl-reverso PERIODO_ETL_REVERSO=202006   # mesma lista do mart, sem duplicar, status preservado
+make test-etl-reverso-airflow                      # destino falha duas vezes e a task publica no retry
+make benchmark-etl-reverso PERIODO_ETL_REVERSO=202006   # push × CSV agendado
+docker exec farmadata_airflow python /opt/farmadata/scripts/consumir_fiscalizacao.py 202006 --saida /tmp/fiscalizacao_202006.csv
+```
+
 ### Camada analítica (Delta Lake + Parquet)
 
 Com o banco já carregado:
@@ -264,19 +315,33 @@ FarmaData/
 │   ├── 08_ibge_populacao_municipio.sql # Estrutura: população por município/ano (IBGE)
 │   ├── 09_clima_mensal_uf.sql      # Estrutura: clima mensal por UF (INMET)
 │   ├── 10_ibge_populacao_faixa_etaria_municipio.sql # Estrutura: população por faixa etária/município (IBGE)
-│   ├── 15_ibge_socioeconomico.sql  # Estrutura: PIB e renda por município, renda por UF (IBGE)
+│   ├── 11_dimensional_dim_municipio_scd.sql # dim_municipio com histórico (SCD2)
+│   ├── 12_dimensional_fato_venda.sql # Fato do modelo estrela
+│   ├── 13_controle_build.sql       # Quando cada tabela foi construída (usado pelo freshness)
+│   ├── 14_otimizacao_performance.sql # Índices e estatísticas da camada de consumo
+│   ├── 15_ibge_socioeconomico.sql  # Estrutura: PIB, renda e escolaridade por município e UF (IBGE)
+│   ├── 16_agregado_perfil_etario.sql # Agregado do painel: idade e sexo
+│   ├── 17_agregado_portaria_344.sql # Agregado do painel: psicotrópicos por classe
+│   ├── 18_agregados_painel_consumo.sql # Agregados do painel: mensal, princípios ativos e CID-10
 │   ├── 19_lgpd_acesso.sql          # LGPD: papéis, GRANT por coluna, RLS e views suprimidas
-│   └── 20_lgpd_retencao.sql        # LGPD: prazos de retenção e função de descarte
+│   ├── 20_lgpd_retencao.sql        # LGPD: prazos de retenção e função de descarte
+│   └── 21_etl_reverso.sql          # Destino operacional do ETL reverso (schema operacional)
 ├── scripts/
 │   ├── carregar_cid10.js           # Gera 05_carga_catalogo_cid10.sql
 │   ├── carregar_sngpc.js           # Download + carga dos CSVs SNGPC
 │   ├── carregar_ibge_populacao.js  # codigo_ibge + população por município (IBGE/SIDRA)
 │   ├── carregar_ibge_faixa_etaria.js # População por faixa etária/município (IBGE/SIDRA, Censo 2022)
-│   ├── carregar_ibge_socioeconomico.js # PIB dos Municípios e renda do Censo 2022 (IBGE/SIDRA)
-│   ├── correlacao_socioeconomica.py # Correlação dispensação per capita × PIB/renda
+│   ├── carregar_ibge_socioeconomico.js # PIB dos Municípios, renda e escolaridade do Censo 2022 (IBGE/SIDRA)
+│   ├── correlacao_socioeconomica.py # Correlação dispensação per capita × PIB, renda e escolaridade
+│   ├── exportar_metricas.py        # Export de mrt_metricas para o painel público (JSON e Parquet)
+│   ├── etl_reverso.py              # Publicação da fila da vigilância no schema operacional
+│   ├── consumir_fiscalizacao.py    # Consumidor da fila: gera o CSV do mês
 │   └── carregar_inmet.js           # Clima mensal por UF (INMET, dados históricos por estação)
+├── dbt/                            # Staging, intermediate e marts, inclusive mrt_metricas
+├── airflow/                        # DAG mensal: carga, modelo dimensional, dbt e ETL reverso
+├── src/dashboard/                  # Painel Streamlit
+├── docs/                           # ADRs, entregas, dicionário, evidências e painel público
 ├── docker-compose.yml
-├── ADR.md                          # Decisão de modelagem
 └── README.md
 ```
 
@@ -306,6 +371,7 @@ cid10 ────────────────────────�
 | População por faixa etária/município (IBGE/SIDRA, Censo 2022) | https://servicodados.ibge.gov.br/api/v3/agregados/9514 | `scripts/carregar_ibge_faixa_etaria.js` |
 | PIB dos Municípios (IBGE/SIDRA, tabela 5938, variável 37) | https://sidra.ibge.gov.br/tabela/5938 | `scripts/carregar_ibge_socioeconomico.js` |
 | Renda domiciliar per capita (IBGE/SIDRA, Censo 2022, tabela 10295, variável 13431) | https://sidra.ibge.gov.br/tabela/10295 | `scripts/carregar_ibge_socioeconomico.js` |
+| Escolaridade das pessoas de 25 anos ou mais (IBGE/SIDRA, Censo 2022, tabela 10061) | https://sidra.ibge.gov.br/tabela/10061 | `scripts/carregar_ibge_socioeconomico.js` |
 | Clima mensal por UF (INMET) | https://portal.inmet.gov.br/dadoshistoricos | `scripts/carregar_inmet.js` |
 
 ### Bases complementares ao SNGPC
