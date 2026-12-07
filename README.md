@@ -174,6 +174,18 @@ Para regenerar o catálogo estático e validar 100% das descrições em banco te
 make catalogo
 ```
 
+### Painel público (estático)
+
+Export de `dbt_marts.mrt_metricas` (só UF/ano e região/mês) e a página em [`docs/painel/index.html`](docs/painel/index.html), com mapa por UF, volume, taxa e série mensal por região:
+
+```bash
+make exportar-metricas
+make painel-estatico          # http://localhost:8088/docs/painel/
+make medir-painel-estatico
+```
+
+No GitHub Pages o workflow copia o JSON e a malha de UF para junto da página antes do `mkdocs build`. Renda, idade, princípio ativo e CID-10 ficam no painel Streamlit.
+
 ### Camada analítica (Delta Lake + Parquet)
 
 Com o banco já carregado:

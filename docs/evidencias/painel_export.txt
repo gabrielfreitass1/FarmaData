@@ -1,0 +1,24 @@
+=== Export da camada semântica — 2026-12-06T03:17:00-0300 ===
+
+farmadata, janeiro de 2020.
+venda_medicamento: 6.143.427 linhas (EDA_Industrializados_202001.csv).
+ibge_populacao_municipio: 4.853 municípios em 2020.
+
+dbt build --select +mrt_metricas fct_venda_medicamento
+  fct_venda_mensal_municipio: SELECT 4898
+  mrt_metricas: SELECT 10032
+  fct_venda_medicamento: INSERT 6143427
+  assert_metricas_total_igual_fato: PASS
+  Done. PASS=22 WARN=0 ERROR=0 SKIP=0
+
+Exportação:
+  dbt_marts.mrt_metricas: 10032 linhas do ano 2020
+  mrt_metricas.parquet: 324294 bytes
+  mrt_metricas.json: 3943557 bytes
+
+Medição, 5 repetições (make medir-painel-estatico):
+  warehouse: 10032 linhas | p50 39.6 ms | máx 112.8 ms
+  mrt_metricas.json: 10032 linhas | 3943557 bytes | p50 39.4 ms | máx 54.9 ms
+  mrt_metricas.parquet: 10032 linhas | 324294 bytes | p50 29.4 ms | máx 153.8 ms
+
+=== RESULTADO: JSON e Parquet com as mesmas 10032 linhas da consulta ✓ ===

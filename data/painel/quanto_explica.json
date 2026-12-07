@@ -1,0 +1,20 @@
+{
+  "fonte": "docs/evidencias/correlacao_socioeconomica.txt, seção [6]",
+  "regras": "Correlação entre os postos do consumo e o previsto pela regressão dos postos dos fatores. Psicotrópico = total de dispensações − antimicrobianos. Municípios: mais de 30 mil habitantes, sem os de menos de 10 vendas por 1.000 hab no ano. Estados: per capita por soma/soma; renda e escolaridade prontas do IBGE por UF.",
+  "grupos": [
+    {
+      "id": "municipios",
+      "rotulo": "Municípios (n = 1.118)",
+      "modelos": ["Só a renda", "Renda + idade", "Renda + idade + escolaridade"],
+      "antimicrobianos": [0.719, 0.751, 0.764],
+      "psicotropicos": [0.395, 0.516, 0.674]
+    },
+    {
+      "id": "estados",
+      "rotulo": "Estados (n = 27)",
+      "modelos": ["Só a renda", "Renda + idade", "Renda + idade + escolaridade"],
+      "antimicrobianos": [0.682, 0.693, 0.731],
+      "psicotropicos": [0.518, 0.648, 0.791]
+    }
+  ]
+}

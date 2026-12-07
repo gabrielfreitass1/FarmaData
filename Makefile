@@ -1,4 +1,4 @@
-.PHONY: up down logs ps psql carga reset carga-sngpc carga-incremental test-idempotencia test-idempotencia-dimensoes simular-atraso reprocessar-janela lakehouse lakehouse-export lakehouse-compact lakehouse-validate lakehouse-bench modelo-dimensional test-scd2 otimizar-performance benchmark-performance checar-freshness test-dbt catalogo test-freshness test-freshness-airflow airflow-up airflow-demo airflow-down airflow-db-migrate airflow-backfill airflow-falha airflow-sem-falha test-qualidade test-etl-reverso test-etl-reverso-airflow benchmark-etl-reverso dashboard benchmark-painel carga-socioeconomico correlacao agregados-painel malhas lgpd-acesso lgpd-senha-painel lgpd-reidentificacao lgpd-descarte test-lgpd test-lgpd-acesso test-lgpd-descarte test-consumo-duplo
+.PHONY: up down logs ps psql carga reset carga-sngpc carga-incremental test-idempotencia test-idempotencia-dimensoes simular-atraso reprocessar-janela lakehouse lakehouse-export lakehouse-compact lakehouse-validate lakehouse-bench modelo-dimensional test-scd2 otimizar-performance benchmark-performance checar-freshness test-dbt catalogo test-freshness test-freshness-airflow airflow-up airflow-demo airflow-down airflow-db-migrate airflow-backfill airflow-falha airflow-sem-falha test-qualidade test-etl-reverso test-etl-reverso-airflow benchmark-etl-reverso dashboard benchmark-painel exportar-metricas painel-estatico medir-painel-estatico test-clone-readme carga-socioeconomico correlacao agregados-painel malhas lgpd-acesso lgpd-senha-painel lgpd-reidentificacao lgpd-descarte test-lgpd test-lgpd-acesso test-lgpd-descarte test-consumo-duplo
 
 # Sobe o banco + roda a carga (build implícito, detached)
 up:
@@ -185,6 +185,22 @@ dashboard:
 
 benchmark-painel:
 	docker compose run --rm dashboard sh -c "pip install -q -r src/dashboard/requirements.txt duckdb==1.1.3 && python scripts/benchmark_painel.py"
+
+# Retrato da camada semântica para o painel estático (data/painel).
+exportar-metricas:
+	docker compose run --rm dashboard sh -c "pip install -q -r src/dashboard/requirements.txt pyarrow && python scripts/exportar_metricas.py"
+
+# Abre o painel estático na raiz do repositório, de onde ele lê data/painel e data/geo.
+painel-estatico:
+	python3 -m http.server 8088
+
+# Latência e tamanho: warehouse contra o JSON/Parquet (ADR-005).
+medir-painel-estatico:
+	docker compose run --rm dashboard sh -c "pip install -q -r src/dashboard/requirements.txt pyarrow && python scripts/medir_export_metricas.py"
+
+# Clone limpo: confere o README num diretório novo (gera docs/evidencias/clone_readme.txt).
+test-clone-readme:
+	bash ./test_clone_readme.sh
 
 # Reconciliação de consumo duplo: painel x dbt_marts.mrt_metricas x sql/18 (gera docs/evidencias/consumo_duplo.txt)
 test-consumo-duplo:

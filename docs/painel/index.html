@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FarmaData — Painel público</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root { color-scheme: light; }
+    body { margin: 0; font: 16px/1.45 system-ui, sans-serif; color: #1c2430; background: #f4f7fb; }
+    header, main { max-width: 1100px; margin: 0 auto; padding: 1.25rem 1.25rem 0; }
+    h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
+    p { margin: .25rem 0 0; color: #445066; }
+    label { font-weight: 600; }
+    select { margin-left: .5rem; font: inherit; padding: .25rem .4rem; }
+    .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+    .card { background: #fff; border-radius: 12px; padding: .75rem 1rem 1rem; box-shadow: 0 1px 2px rgba(20, 40, 80, .06); }
+    .card.largo { grid-column: 1 / -1; }
+    h2 { font-size: 1rem; margin: 0 0 .5rem; }
+    #aviso { margin: 1rem 0; padding: .75rem 1rem; background: #fff6e8; border-radius: 8px; }
+    @media (max-width: 800px) { .grade { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Dispensação por território</h1>
+    <p>Dispensações por estado e por região, em 2020. A taxa leva em conta a população.</p>
+    <p style="margin-top:.75rem">
+      <label for="metrica">Métrica</label>
+      <select id="metrica">
+        <option value="dispensacoes_por_100k_hab">Dispensações por 100 mil habitantes</option>
+        <option value="antimicrobianos_por_100k_hab">Antimicrobianos por 100 mil habitantes</option>
+        <option value="pct_antimicrobianos">Percentual de antimicrobianos</option>
+        <option value="dispensacoes_total">Dispensações (volume)</option>
+      </select>
+    </p>
+    <div id="aviso" hidden></div>
+  </header>
+  <main>
+    <div class="grade">
+      <section class="card largo"><h2>Mapa por UF</h2><div id="mapa"></div></section>
+      <section class="card"><h2>Volume por UF</h2><div id="volume"></div></section>
+      <section class="card"><h2>Taxa por UF</h2><div id="taxa"></div></section>
+      <section class="card largo"><h2>Série mensal por região</h2><div id="serie"></div></section>
+      <section class="card largo">
+        <h2>Quanto cada fator explica</h2>
+        <p>O quanto a renda, a idade e a escolaridade acompanham a venda de antibióticos e de psicotrópicos, em 2020.</p>
+        <p style="margin-top:.75rem">
+          <label for="recorte">Recorte</label>
+          <select id="recorte">
+            <option value="municipios">Municípios (n = 1.118)</option>
+            <option value="estados">Estados (n = 27)</option>
+          </select>
+        </p>
+        <div id="explica"></div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const CODIGO_UF = {
+      RO: "11", AC: "12", AM: "13", RR: "14", PA: "15", AP: "16", TO: "17",
+      MA: "21", PI: "22", CE: "23", RN: "24", PB: "25", PE: "26", AL: "27", SE: "28", BA: "29",
+      MG: "31", ES: "32", RJ: "33", SP: "35",
+      PR: "41", SC: "42", RS: "43",
+      MS: "50", MT: "51", GO: "52", DF: "53"
+    };
+    const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+    const CORES = { Norte: "#00b894", Nordeste: "#f47230", "Centro-Oeste": "#f2a600", Sudeste: "#257de0", Sul: "#6c5ce7" };
+    const ROTULO = {
+      dispensacoes_por_100k_hab: "por 100 mil hab.",
+      antimicrobianos_por_100k_hab: "por 100 mil hab.",
+      pct_antimicrobianos: "%",
+      dispensacoes_total: "dispensações"
+    };
+
+    const layoutBase = { margin: { l: 48, r: 16, t: 8, b: 32 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", font: { family: "system-ui", size: 12 } };
+
+    function aviso(texto) {
+      const el = document.getElementById("aviso");
+      el.hidden = false;
+      el.textContent = texto;
+    }
+
+    function mes(idPeriodo) {
+      const n = Number(String(idPeriodo).slice(4));
+      return MESES[n - 1] || String(idPeriodo);
+    }
+
+    function areaAssinada(anel) {
+      let soma = 0;
+      for (let i = 0; i < anel.length; i++) {
+        const [x1, y1] = anel[i];
+        const [x2, y2] = anel[(i + 1) % anel.length];
+        soma += x1 * y2 - x2 * y1;
+      }
+      return soma / 2;
+    }
+
+    // O IBGE entrega o anel no padrão GeoJSON. O Plotly pinta o lado de fora
+    // desse anel, e o mapa vira um retângulo. O mesmo ajuste está em analytics.py.
+    function corrigirMalha(malha) {
+      for (const feat of malha.features) {
+        const geom = feat.geometry;
+        const poligonos = geom.type === "MultiPolygon" ? geom.coordinates : [geom.coordinates];
+        for (const poligono of poligonos) {
+          poligono.forEach((anel, i) => {
+            const horario = areaAssinada(anel) < 0;
+            if (horario !== (i === 0)) anel.reverse();
+          });
+        }
+      }
+      return malha;
+    }
+
+    function desenhar(linhas, malha) {
+      const metrica = document.getElementById("metrica").value;
+      const anualUf = linhas.filter(d => d.nivel_territorial === "uf" && d.nivel_tempo === "ano");
+      const mensalRegiao = linhas.filter(d => d.nivel_territorial === "regiao" && d.nivel_tempo === "mes");
+      if (!anualUf.length) {
+        aviso("O arquivo não tem o grão anual por UF.");
+        return;
+      }
+
+      const mapa = [{
+        type: "choropleth",
+        geojson: malha,
+        locations: anualUf.map(d => CODIGO_UF[d.sigla_uf]),
+        z: anualUf.map(d => d[metrica]),
+        text: anualUf.map(d => d.sigla_uf),
+        featureidkey: "id",
+        colorscale: "Blues",
+        marker: { line: { color: "#ffffff", width: 1 } },
+        colorbar: { title: ROTULO[metrica], thickness: 12 },
+        hovertemplate: "%{text}<br>%{z}<extra></extra>"
+      }];
+      Plotly.react("mapa", mapa, {
+        ...layoutBase,
+        margin: { l: 0, r: 0, t: 0, b: 0 },
+        geo: { fitbounds: "locations", visible: false },
+        height: 420
+      }, { responsive: true });
+
+      const ordenado = [...anualUf].sort((a, b) => b.dispensacoes_total - a.dispensacoes_total);
+      Plotly.react("volume", [{
+        type: "bar",
+        x: ordenado.map(d => d.sigla_uf),
+        y: ordenado.map(d => d.dispensacoes_total),
+        marker: { color: "#257de0" },
+        hovertemplate: "%{x}<br>%{y:,}<extra></extra>"
+      }], { ...layoutBase, height: 320, yaxis: { title: "dispensações" } }, { responsive: true });
+
+      const porTaxa = [...anualUf].sort((a, b) => (b[metrica] || 0) - (a[metrica] || 0));
+      Plotly.react("taxa", [{
+        type: "bar",
+        x: porTaxa.map(d => d.sigla_uf),
+        y: porTaxa.map(d => d[metrica]),
+        marker: { color: "#f47230" },
+        hovertemplate: "%{x}<br>%{y}<extra></extra>"
+      }], { ...layoutBase, height: 320, yaxis: { title: ROTULO[metrica] } }, { responsive: true });
+
+      const regioes = [...new Set(mensalRegiao.map(d => d.regiao))];
+      Plotly.react("serie", regioes.map(regiao => {
+        const pontos = mensalRegiao.filter(d => d.regiao === regiao).sort((a, b) => a.id_periodo - b.id_periodo);
+        return {
+          type: "scatter", mode: "lines+markers", name: regiao,
+          x: pontos.map(d => mes(d.id_periodo)),
+          y: pontos.map(d => d[metrica]),
+          line: { color: CORES[regiao] }
+        };
+      }), { ...layoutBase, height: 360, yaxis: { title: ROTULO[metrica] }, legend: { orientation: "h" } }, { responsive: true });
+    }
+
+    async function buscar(caminhos) {
+      for (const caminho of caminhos) {
+        const resposta = await fetch(caminho);
+        if (resposta.ok) return resposta.json();
+      }
+      throw new Error("ausente");
+    }
+    function desenharExplica(grupos) {
+      const grupo = grupos.find(g => g.id === document.getElementById("recorte").value) || grupos[0];
+      Plotly.react("explica", [
+        { type: "bar", name: "Antimicrobianos", x: grupo.modelos, y: grupo.antimicrobianos, marker: { color: "#257de0" }, hovertemplate: "%{x}<br>%{y:.2f}<extra>Antimicrobianos</extra>" },
+        { type: "bar", name: "Psicotrópicos (Portaria 344)", x: grupo.modelos, y: grupo.psicotropicos, marker: { color: "#f47230" }, hovertemplate: "%{x}<br>%{y:.2f}<extra>Psicotrópicos</extra>" }
+      ], {
+        ...layoutBase, barmode: "group", height: 380,
+        yaxis: { title: "Quanto explica (0 a 1)", range: [0, 1.05] },
+        legend: { orientation: "h" }
+      }, { responsive: true });
+    }
+
+    Promise.all([
+      buscar(["mrt_metricas.json", "../../data/painel/mrt_metricas.json"]),
+      buscar(["br_uf.geojson", "../../data/geo/br_uf.geojson"])
+    ]).then(([linhas, malha]) => {
+      corrigirMalha(malha);
+      const selecionar = () => desenhar(linhas, malha);
+      document.getElementById("metrica").addEventListener("change", selecionar);
+      selecionar();
+    }).catch(() => {
+      aviso("Não achei o export. Na raiz do repositório, rode: make painel-estatico e abra http://localhost:8088/docs/painel/ . O JSON só existe depois de make exportar-metricas.");
+    });
+
+    buscar(["quanto_explica.json", "../../data/painel/quanto_explica.json"]).then(explica => {
+      const trocar = () => desenharExplica(explica.grupos);
+      document.getElementById("recorte").addEventListener("change", trocar);
+      trocar();
+    }).catch(() => {
+      document.getElementById("explica").textContent = "Não achei data/painel/quanto_explica.json.";
+    });
+  </script>
+</body>
+</html>
